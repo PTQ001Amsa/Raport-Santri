@@ -474,7 +474,7 @@ table.leger th:first-child{min-width:0}table.leger th:nth-child(2){min-width:200
    KONFIGURASI SERVER — isi setelah project Supabase dibuat
    (Project Settings -> API: Project URL dan anon public key)
    ===================================================================== */
-const SB_URL = "";
+const SB_URL = "https://vcanselwuueudjvidvmb.supabase.co";
 const SB_KEY = "";
 const SERVER_SIAP = !!(SB_URL && SB_KEY);
 
@@ -694,7 +694,7 @@ function viewLogin(){
     <img src="icon-192.png" alt="Logo Raport Digital" id="llogo">
     <h1>Raport Digital</h1><p class="sub">Pesantren Tadabbur Al-Qur'an Amsa001 · Mu'adalah Mu'allimien</p>
     <label for="akun">Masuk sebagai</label><select id="akun" onchange="ikonPeran(AKUN.find(x => x.id === this.value).role)">${opsi}</select>
-    <label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" maxlength="12" placeholder="••••••" onkeydown="if(event.key==='Enter')masuk()">
+    <label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="••••••" onkeydown="if(event.key==='Enter')masuk()">
     <button class="btn" id="bmasuk" onclick="masuk()">Masuk</button>
     <div class="msg" id="lmsg">${SERVER_SIAP ? "" : "Server belum disambungkan. Gunakan mode coba di bawah."}</div>
     <div class="demo"><button class="linkbtn" onclick="masukDemo()">Coba tanpa server (mode coba)</button><br><span class="small">Mode coba memakai nilai contoh dan menyimpan data hanya di perangkat ini.</span></div>
@@ -709,7 +709,7 @@ async function masuk(){
     const j = await sbAuth("token?grant_type=password", { email:a.email, password:pin });
     const meta = jwt(j.access_token).app_metadata || {};
     if (meta.role !== a.role || (a.role === "wali" && meta.kelas !== a.kelas)) throw new Error("Akun belum diberi peran yang sesuai. Hubungi Bagian Pengajaran.");
-    sesi = { mode:"server", role:a.role, kelas:a.kelas || null, label:a.label, email:a.email, access_token:j.access_token, refresh_token:j.refresh_token, expires_at:Math.floor(Date.now()/1000) + j.expires_in };
+    sesi = { mode:"server", role:a.role, kelas:a.kelas || null, label:a.label, email:a.email, wajib:!!meta.wajib_ganti_pin, access_token:j.access_token, refresh_token:j.refresh_token, expires_at:Math.floor(Date.now()/1000) + j.expires_in };
     localStorage.setItem(K_SESI, JSON.stringify(sesi)); outbox = []; localStorage.setItem(K_OUT, "[]");
     S = stateDariSeed(); S.nilai = {}; ui.tab = "ringkasan"; ui.kelas = a.kelas || null; mulai(); await tarik();
   } catch(e){ m.textContent = e.status === 400 ? "PIN salah." : (e instanceof TypeError ? "Tidak ada koneksi internet." : e.message); }
@@ -1022,6 +1022,7 @@ function mulai(){
   if (role() === "wali") ui.kelas = sesi.kelas;
   if (!ui.kelas || !kelasBy(ui.kelas)) ui.kelas = urutKelas()[0]?.id;
   render(); updSync();
+  if (sesi.wajib && !isDemo()) bukaDialogPin(true);
 }
 function render(){
   if (!sesi || !S) return mulai();
@@ -1470,7 +1471,7 @@ function vAtur(){
       <div class="small" style="margin:0 0 8px"><div><span class="muted">Kepala Mu'adalah:</span> <b>${esc(guruBy(P.kepala_kode)?.nama || "—")}</b></div><div><span class="muted">Pengasuh:</span> <b>${esc(guruBy(P.pengasuh_kode)?.nama || "—")}</b></div></div>
       <p class="small muted" style="margin:0">Nilai disimpan terpisah per semester. Mengganti tahun ajaran/semester berarti mulai mengisi nilai semester baru; nilai semester lama tetap tersimpan.</p></div>
     ${!isDemo() ? `<div class="card"><b>PIN akun ini</b><div class="toolbar" style="margin-top:8px"><button class="btn sec" onclick="gantiPinSendiri()">Ganti PIN saya</button></div>
-      ${ad ? `<b>PIN akun lain</b><div class="toolbar" style="margin-top:8px"><select id="pinAkun">${akunLain.map(a => `<option value="${a.email}">${esc(a.label)}</option>`).join("")}</select><button class="btn sec" onclick="gantiPinAkun()">Tetapkan PIN baru</button></div>` : ""}</div>`
+      ${ad ? `<div style="margin-top:12px"><b>Lupa PIN? Atur ulang PIN akun lain</b><div class="small muted">PIN dikembalikan ke PIN awal dan pemiliknya wajib membuat PIN baru. Bagian Pengajaran tidak pernah mengetahui PIN akun lain.</div><div class="toolbar" style="margin-top:8px"><select id="pinAkun">${akunLain.map(a => `<option value="${a.email}">${esc(a.label)}</option>`).join("")}</select><button class="btn sec" onclick="resetPinAkun()">Kembalikan ke PIN awal</button></div></div>` : ""}</div>`
       : `<div class="card"><b>Mode coba</b><p class="small muted">Data mode coba hanya tersimpan di perangkat ini.</p><button class="btn warn" onclick="resetDemo()">Kembalikan data contoh</button></div>`}`;
 }
 function ubahAtur(k, v){
@@ -1479,16 +1480,41 @@ function ubahAtur(k, v){
   simpan("pengaturan", { ...bersih(S.pengaturan), id:1, [k]:typeof v === "string" ? v.trim() : v });
   if ((k === "tahun_ajaran" || k === "semester") && !isDemo()) tarik(); else render();
 }
-async function gantiPinSendiri(){
-  const n = prompt("PIN baru (6–12 angka):"); if (n == null) return; if (!/^\d{6,12}$/.test(n.trim())) return alert("PIN harus 6 sampai 12 angka.");
-  try { const t = await token(); const r = await fetch(SB_URL + "/auth/v1/user", { method:"PUT", headers:{ apikey:SB_KEY, Authorization:"Bearer " + t, "Content-Type":"application/json" }, body:JSON.stringify({ password:n.trim() }) }); if (!r.ok) throw 0; alert("PIN diperbarui."); }
-  catch(e){ alert("Gagal mengubah PIN. Periksa koneksi internet."); }
+/* ---------- PIN: 6 angka, bukan 123456, tidak boleh sama dengan PIN akun lain (dijaga di server) ---------- */
+function pesanServer(e){ const m = (e.message || "").match(/"message":"([^"]+)"/); return m ? m[1] : (e instanceof TypeError ? "Tidak ada koneksi internet." : e.message); }
+function bukaDialogPin(wajib){
+  const d = $("#dlg");
+  d.innerHTML = `<div class="dlg-h"><h3>${wajib ? "Buat PIN baru" : "Ganti PIN"}</h3>${wajib ? "" : `<button class="btn sec sm" onclick="$('#dlg').close()">Tutup</button>`}</div>
+    <div class="dlg-b"><div class="note ${wajib ? "" : "info"}">${wajib ? "Akun ini masih memakai <b>PIN awal (123456)</b>. Demi keamanan, buat PIN baru sebelum melanjutkan." : "Buat PIN baru untuk akun ini."} PIN terdiri dari <b>6 angka</b>, tidak boleh 123456, dan <b>tidak boleh sama dengan PIN akun lain</b>. Jika sudah dipakai akun lain, sistem akan menolaknya.</div>
+      <label class="small" style="display:block;font-weight:600;margin:8px 0 4px">PIN baru</label><input id="pinBaru" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" style="width:100%" placeholder="6 angka">
+      <label class="small" style="display:block;font-weight:600;margin:8px 0 4px">Ulangi PIN baru</label><input id="pinUlang" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" style="width:100%" placeholder="6 angka" onkeydown="if(event.key==='Enter')simpanPin(${!!wajib})">
+      <div class="small" id="pinMsg" style="color:var(--danger);min-height:20px;margin-top:8px"></div></div>
+    <div class="dlg-f"><button class="btn" id="pinBtn" onclick="simpanPin(${!!wajib})">Simpan PIN</button></div>`;
+  d.oncancel = e => { if (wajib) e.preventDefault(); };
+  d.showModal(); $("#pinBaru").focus();
 }
-async function gantiPinAkun(){
-  const sel = $("#pinAkun"), nama = sel.options[sel.selectedIndex].text, n = prompt("PIN baru untuk " + nama + " (6–12 angka):"); if (n == null) return;
-  if (!/^\d{6,12}$/.test(n.trim())) return alert("PIN harus 6 sampai 12 angka.");
-  try { await api("rpc/set_pin", { method:"POST", body:JSON.stringify({ target_email:sel.value, pin_baru:n.trim() }) }); alert("PIN " + nama + " diperbarui."); }
-  catch(e){ const m = (e.message.match(/"message":"([^"]+)"/) || [])[1]; alert("Gagal: " + (m || (e instanceof TypeError ? "tidak ada koneksi internet." : e.message))); }
+async function simpanPin(wajib){
+  const a = $("#pinBaru").value.trim(), b = $("#pinUlang").value.trim(), m = $("#pinMsg"), btn = $("#pinBtn");
+  if (!/^\d{6}$/.test(a)) { m.textContent = "PIN harus tepat 6 angka."; return; }
+  if (a === "123456") { m.textContent = "PIN 123456 adalah PIN awal dan tidak boleh dipakai."; return; }
+  if (a !== b) { m.textContent = "Pengulangan PIN tidak sama."; return; }
+  btn.disabled = true; btn.textContent = "Menyimpan…"; m.textContent = "";
+  try {
+    await api("rpc/ganti_pin", { method:"POST", body:JSON.stringify({ pin_baru:a }) });
+    const j = await sbAuth("token?grant_type=refresh_token", { refresh_token:sesi.refresh_token });   // token baru tanpa tanda wajib ganti PIN
+    sesi = { ...sesi, wajib:false, access_token:j.access_token, refresh_token:j.refresh_token, expires_at:Math.floor(Date.now()/1000) + j.expires_in };
+    localStorage.setItem(K_SESI, JSON.stringify(sesi));
+    $("#dlg").oncancel = null; $("#dlg").close(); alert("PIN berhasil diganti. Gunakan PIN baru saat masuk berikutnya.");
+  } catch(e){ m.textContent = pesanServer(e); btn.disabled = false; btn.textContent = "Simpan PIN"; }
+}
+const gantiPinSendiri = () => bukaDialogPin(false);
+async function resetPinAkun(){
+  const sel = $("#pinAkun"), nama = sel.options[sel.selectedIndex].text;
+  if (!confirm(`Kembalikan PIN akun "${nama}" ke PIN awal (123456)?
+
+Akun itu wajib membuat PIN baru saat masuk berikutnya.`)) return;
+  try { await api("rpc/reset_pin", { method:"POST", body:JSON.stringify({ target_email:sel.value }) }); alert(`PIN ${nama} dikembalikan ke PIN awal. Beri tahu pemilik akun agar masuk dan membuat PIN baru.`); }
+  catch(e){ alert("Gagal: " + pesanServer(e)); }
 }
 function resetDemo(){ if (!confirm("Kembalikan semua data mode coba ke data contoh awal?")) return; S = dataContoh(); simpanLokal(); render(); }
 

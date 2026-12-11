@@ -19,7 +19,7 @@ Wali kelas menginput nilai dari para pengajar, sistem menghitung rata-rata, nila
 | Wali Kelas (8 akun) | `wali.1pa@`, `wali.2pa@`, `wali.3pa@`, `wali.intpa@`, `wali.5pa@`, `wali.1pi@`, `wali.2pi@`, `wali.3pi@` (domain `ptqamsa.id`) | Input nilai, absensi, akhlak, nasihat, dan menerbitkan raport kelasnya |
 | Pengasuh / Kepala Mu'adalah | `pimpinan@ptqamsa.id` | Hanya melihat dan mencetak |
 
-PIN adalah password akun di Supabase Auth (6–12 angka).
+PIN adalah password akun di Supabase Auth: **tepat 6 angka**. PIN awal semua akun adalah `123456`, dan setiap akun **wajib membuat PIN baru** saat pertama masuk. PIN baru tidak boleh `123456`, tidak boleh sama dengan PIN saat ini, dan **tidak boleh sama dengan PIN akun lain** (ditolak oleh server). Bagian Pengajaran bisa mengembalikan PIN akun lain ke PIN awal (tab Pengaturan), tanpa pernah mengetahui PIN barunya.
 
 ## Cara memasang
 
@@ -28,14 +28,13 @@ PIN adalah password akun di Supabase Auth (6–12 angka).
    1. `supabase/schema.sql`: tabel, aturan akses, dan fungsi.
    2. `supabase/seed.sql`: data awal (kelas, guru, mapel per kelas, santri beserta NIK, bank kalimat).
    3. `supabase/patch-01.sql`: **hanya** bila `seed.sql` versi lama (sebelum 11 Des 2026) sudah terlanjur dijalankan. Isinya NIK santri, ejaan nama guru, nama Arab Kepala Mu'adalah, dan 5 template nasihat. Aman diulang.
-3. Buka **Authentication → Users → Add user** (centang *Auto Confirm User*), lalu buat 10 akun di atas. Password = PIN awal.
-4. Jalankan `supabase/akun.sql` untuk memberi peran pada setiap akun.
-5. Buka **Project Settings → API**, salin *Project URL* dan *anon public key* ke `Raport Digital.html`, di bagian:
+3. Jalankan `supabase/patch-02.sql` (fungsi PIN), lalu `supabase/akun.sql` (membuat 10 akun; ganti `PIN_AWAL` dengan PIN awal 6 angka sebelum menjalankan).
+4. Buka **Project Settings → API**, salin *Project URL* dan *anon public key* ke `Raport Digital.html`, di bagian:
    ```js
    const SB_URL = "";
    const SB_KEY = "";
    ```
-6. Aktifkan GitHub Pages: **Settings → Pages → Deploy from branch → `main` / root**.
+5. Aktifkan GitHub Pages: **Settings → Pages → Deploy from branch → `main` / root**.
 
 NIK santri ikut disimpan di repositori ini atas keputusan pesantren (11 Des 2026). NIK hanya untuk arsip internal dan tidak dicetak di raport.
 

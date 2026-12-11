@@ -241,24 +241,50 @@ create policy terbit_tulis on public.terbit for all to authenticated
 drop policy if exists terbit_log_baca on public.terbit_log;
 create policy terbit_log_baca on public.terbit_log for select to authenticated using (public.boleh_baca_kelas(kelas_id));
 
--- 5) GANTI PIN AKUN LAIN (khusus Bagian Pengajaran) -------------------------
+-- 5) PIN AKUN: ganti PIN sendiri + atur ulang PIN akun lain (lihat patch-02.sql) ----
 create extension if not exists pgcrypto with schema extensions;
-create or replace function public.set_pin(target_email text, pin_baru text)
+create or replace function public.ganti_pin(pin_baru text)
+returns text language plpgsql security definer set search_path = public, auth, extensions as $$
+declare uid uuid := auth.uid(); lama text;
+begin
+  if uid is null then raise exception 'Belum masuk.'; end if;
+  if pin_baru !~ '^[0-9]{6}$' then raise exception 'PIN harus tepat 6 angka.'; end if;
+  if pin_baru = '123456' then raise exception 'PIN 123456 adalah PIN awal dan tidak boleh dipakai. Pilih PIN lain.'; end if;
+  select encrypted_password into lama from auth.users where id = uid;
+  if lama is not null and lama = extensions.crypt(pin_baru, lama) then
+    raise exception 'PIN baru harus berbeda dari PIN saat ini.';
+  end if;
+  if exists (select 1 from auth.users u where u.id <> uid and u.email like '%@ptqamsa.id'
+             and u.encrypted_password = extensions.crypt(pin_baru, u.encrypted_password)) then
+    raise exception 'PIN ini sudah dipakai akun lain. Pilih PIN yang berbeda.';
+  end if;
+  update auth.users
+     set encrypted_password = extensions.crypt(pin_baru, extensions.gen_salt('bf')),
+         raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) - 'wajib_ganti_pin',
+         updated_at = now()
+   where id = uid;
+  return 'ok';
+end $$;
+revoke all on function public.ganti_pin(text) from public, anon;
+grant execute on function public.ganti_pin(text) to authenticated;
+
+create or replace function public.reset_pin(target_email text)
 returns text language plpgsql security definer set search_path = public, auth, extensions as $$
 begin
   if coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') <> 'admin' then
-    raise exception 'Hanya Bagian Pengajaran yang boleh mengganti PIN akun lain.';
+    raise exception 'Hanya Bagian Pengajaran yang boleh mengatur ulang PIN akun lain.';
   end if;
   if target_email !~ '^(wali\.[a-z0-9]+|pimpinan)@ptqamsa\.id$' then
     raise exception 'Akun tidak dikenal.';
   end if;
-  if pin_baru !~ '^[0-9]{6,12}$' then
-    raise exception 'PIN harus 6 sampai 12 angka.';
-  end if;
-  update auth.users set encrypted_password = extensions.crypt(pin_baru, extensions.gen_salt('bf')), updated_at = now()
+  update auth.users
+     set encrypted_password = extensions.crypt('123456', extensions.gen_salt('bf')),
+         raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"wajib_ganti_pin":true}'::jsonb,
+         updated_at = now()
    where email = target_email;
-  if not found then raise exception 'Akun % belum dibuat di dasbor.', target_email; end if;
+  if not found then raise exception 'Akun % belum dibuat.', target_email; end if;
   return 'ok';
 end $$;
-revoke all on function public.set_pin(text, text) from public, anon;
-grant execute on function public.set_pin(text, text) to authenticated;
+revoke all on function public.reset_pin(text) from public, anon;
+grant execute on function public.reset_pin(text) to authenticated;
+
