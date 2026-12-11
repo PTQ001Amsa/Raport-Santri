@@ -11,21 +11,21 @@ insert into public.guru (kode, nama, nama_ar, pp, nik) values
   ('AM', 'KH. Drs. M. Aminullah Tsamud', 'كياهي الحاج دكتوراندوس محمد أمين الله ثمود', 'Pa', null),
   ('ZB', 'KH. Drs. Zubaidi, MM', 'كياهي الحاج دكتوراندوس زبيدي الماجستير', 'Pa', null),
   ('SM', 'Ny. Siti Maemunah', null, 'Pi', null),
-  ('BN', 'Bezghy Nur', 'بِيزْغِي نُور', 'Pa', null),
-  ('NH', 'Naqib Hashief', 'نَقِيب حَشِيف', 'Pa', null),
+  ('BN', 'Bezghy Nur, B.Des.', 'بِيزْغِي نُور', 'Pa', null),
+  ('NH', 'Naqib Hashief, S.Tr.Ak., CAAT., CTT.', 'نَقِيب حَشِيف', 'Pa', null),
   ('RI', 'Raihan Ibnu Rusydi', 'رَيْحَان ابْنُ رُشْدِي', 'Pa', null),
   ('AA', 'Achmad Alfarisi', 'أَحْمَد الْفَارِسِي', 'Pa', null),
   ('AF', 'Arif Ainul Yaqin', 'عَارِف عَيْنُ الْيَقِين', 'Pa', null),
   ('IM', 'Ihsan Mujahidin', 'إِحْسَان مُجَاهِدِين', 'Pa', null),
   ('IL', 'Ilham Kurniawan', 'إِلْهَام كُورْنِيَاوَان', 'Pa', null),
   ('AZ', 'Azmi Najat Daraini', 'عَزْمِي نَجَات دَارَيْنِي', 'Pa', null),
-  ('IB', 'Muhammad Imron Bisri', 'مُحَمَّد عِمْرَان بِسْرِي', 'Pa', null),
-  ('YP', 'Yuni Permatasari, M.Pd', 'يُونِي بِيرْمَاتَاسَارِي', 'Pi', null),
+  ('IB', 'Muhammad Imron Bisri, S.Pd.I.', 'مُحَمَّد عِمْرَان بِسْرِي', 'Pa', null),
+  ('YP', 'Yuni Permatasari, M.Pd.', 'يُونِي بِيرْمَاتَاسَارِي', 'Pi', null),
   ('NA', 'Nur Ainabillah', 'نُور عَيْنَا بِاللّٰه', 'Pi', null),
-  ('NS', 'Nana Suciana, S.Ag', 'نَانَا سُوتْشِيَانَا', 'Pi', null),
-  ('RH', 'Rini Hidayah', 'رِينِي هِدَايَة', 'Pi', null),
-  ('AH', 'Andi Hismahilda', 'أَنْدِي حِسْمَا هِيلْدَا', 'Pi', null),
-  ('RV', 'Revina', 'رِيفِينَا', 'Pi', null)
+  ('NS', 'Nana Suciana, S.Ag.', 'نَانَا سُوتْشِيَانَا', 'Pi', null),
+  ('RH', 'Rini Hidayah, S.Ag.', 'رِينِي هِدَايَة', 'Pi', null),
+  ('AH', 'Andi Hismahilda, S.Pd.', 'أَنْدِي حِسْمَا هِيلْدَا', 'Pi', null),
+  ('RV', 'Revina, S.Pd.', 'رِيفِينَا', 'Pi', null)
 on conflict (kode) do nothing;
 
 insert into public.kelas (id, nama, nama_ar, pp, wali_kode, urutan) values
