@@ -210,9 +210,9 @@ create policy kelas_mapel_baca on public.kelas_mapel for select to authenticated
 drop policy if exists kelas_mapel_tulis on public.kelas_mapel;
 create policy kelas_mapel_tulis on public.kelas_mapel for all to authenticated using (public.is_admin()) with check (public.is_admin());
 drop policy if exists kelas_mapel_wali on public.kelas_mapel;
+-- pengaturan Maharah per mapel hanya diubah Bagian Pengajaran (keputusan 11 Des 2026)
 create policy kelas_mapel_wali on public.kelas_mapel for update to authenticated
-  using (public.app_role() = 'wali' and kelas_id = public.app_kelas())
-  with check (public.app_role() = 'wali' and kelas_id = public.app_kelas());
+  using (public.is_admin()) with check (public.is_admin());
 
 -- santri: wali hanya melihat kelasnya; hanya admin yang mengubah data santri
 drop policy if exists santri_baca on public.santri;

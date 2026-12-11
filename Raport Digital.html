@@ -138,7 +138,11 @@ dialog::backdrop{background:rgba(20,30,40,.45)}
 .login-box .btn{width:100%;justify-content:center;margin-top:14px;padding:10px}
 .login-box .msg{color:var(--danger);font-size:13px;min-height:20px;margin-top:8px;text-align:center}
 .login-box .demo{text-align:center;margin-top:6px;font-size:12.5px;color:var(--subtle)}
-footer.sf{text-align:center;color:var(--subtle);font-size:11.5px;padding:16px 10px 24px}
+footer.sf{text-align:center;color:var(--muted);font-size:12px;padding:22px 14px 26px;margin-top:26px;background:var(--surface);border-top:1px solid var(--line);line-height:1.5}
+footer.sf::before{content:"";display:block;width:44px;height:2px;margin:0 auto 14px;background:var(--accent)}
+footer.sf .t1{font-family:Georgia,"Times New Roman",serif;font-weight:700;color:var(--ink);font-size:15.5px}
+footer.sf .t2{color:var(--heading);font-weight:600;font-size:12.5px;margin:4px 0 8px}
+footer.sf .t3{font-size:12px;margin-top:4px}footer.sf b{color:var(--heading)}
 /* pratinjau raport */
 .rp-holder{background:var(--bg-secondary);border-radius:var(--radius);padding:14px;overflow:hidden}
 .rp-holder .rp-page{margin:0 auto 12px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
@@ -457,7 +461,7 @@ table.leger th:first-child{min-width:0}table.leger th:nth-child(2){min-width:200
 </header>
 <nav class="bnav hidden" id="bnav" aria-label="Menu utama"></nav>
 <main id="app"></main>
-<footer class="sf" id="sfoot">Pesantren Tadabbur Al-Qur'an Amsa001 · Mu'adalah Mu'allimien · Sistem Raport Digital<br>Jl. Cikopo Selatan, Gg. Yulias, Kampung Sukabirus, Desa Gadog, Kec. Megamendung, Kab. Bogor 16770 · www.ptqamsa.id</footer>
+<footer class="sf" id="sfoot"><div class="t1">Pesantren Tadabbur Al-Qur'an Amsa001 (PTQ Amsa001)</div><div class="t2">Bagian Pengajaran · Sistem Raport Digital PTQ Amsa</div><div class="t3">Jl. Cikopo Selatan, Gg. Yulias, Sukabirus, Desa Gadog, Kec. Megamendung, Kab. Bogor, Jawa Barat 16770</div><div class="t3">Website: <b>www.ptqamsa.id</b></div></footer>
 <dialog id="dlg"></dialog>
 <div id="print-area"></div>
 
@@ -532,6 +536,9 @@ const ASPEK = [
   { k:"sosial", ar:"المواقف الاجتماعية", id:"Sikap Sosial" },
   { k:"nazhafah", ar:"النظافة", id:"Kebersihan" }
 ];
+/* nama guru bergelar: Ust./Usth. untuk pengajar; nama yang sudah bergelar (KH., Ny., dst.) dibiarkan */
+const gelarGuru = g => !g ? "" : /^(KH|K\.H|Ny|Hj|H|Dr|Prof)\.?\s/i.test(g.nama) ? g.nama : (g.pp === "Pi" ? "Usth. " : "Ust. ") + g.nama;
+const namaGuru = kode => gelarGuru(guruBy(kode));
 const KAT_NASIHAT = { A:"Sangat Baik (≥ 90)", B:"Baik (80–89)", C:"Lumayan (70–79)", D:"Buruk (60–69)", E:"Sangat Buruk (< 60)" };
 const katNilai = x => x == null ? null : x >= 90 ? "A" : x >= 80 ? "B" : x >= 70 ? "C" : x >= 60 ? "D" : "E";
 function nilaiNasihat(s){ const h = hitung(s); return h.rataAkhir ?? h.rataMapel; }   // dasar pemilihan template nasihat
@@ -686,7 +693,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 /* ===================== MASUK / KELUAR ===================== */
 function viewLogin(){
   const opsi = AKUN.map(a => { const k = a.kelas && SEED.kelas.find(x => x.id === a.kelas); const g = k && SEED.guru.find(x => x.kode === k.wali_kode);
-    return `<option value="${a.id}">${esc(a.label)}${g ? " — " + esc(g.nama) : ""}</option>`; }).join("");
+    return `<option value="${a.id}">${esc(a.label)}${g ? " — " + esc(gelarGuru(g)) : ""}</option>`; }).join("");
   return `<div class="login"><div class="login-box">
     <img src="icon-192.png" alt="Logo Raport Digital" id="llogo">
     <h1>Raport Digital</h1><p class="sub">Pesantren Tadabbur Al-Qur'an Amsa001 · Mu'adalah Mu'allimien</p>
@@ -732,24 +739,48 @@ function muatUlang(){ if (isDemo()) { render(); return; } tarik(); }
 
 /* ---------- nilai contoh untuk mode coba ---------- */
 function dataContoh(){
+  /* Nilai contoh (bukan nilai sebenarnya). Tiap santri diberi "profil" agar datanya bervariasi:
+     pintar, tekun, rajin, aktif, biasa, bandel, malas, sangat kurang, sebagian terisi, dan belum diisi sama sekali. */
   const st = stateDariSeed(); let seed = 7;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const r = (a, b) => Math.round(a + rnd() * (b - a));
+  const cap = (x, lo = 0) => Math.max(lo, Math.min(100, x));
   const MAH = new Set(["tajwid","khat","insya","imla","muhadatsah","mutholaah","mahfuzhat","b_inggris","conversation","b_indo","tik"]);
   st.kelas_mapel.forEach(k => k.pakai_maharah = MAH.has(k.mapel_id));
   const sem = `${st.pengaturan.tahun_ajaran}-${st.pengaturan.semester}`;
+  // n = nilai mapel, q = Al-Qur'an, akh = [ibadah, suluk, sosial, kebersihan], abs = [sakit, izin, alpa]
+  const PROFIL = {
+    pintar: { n:[89,97], q:[88,97], akh:[[86,95],[84,94],[82,92],[82,92]], abs:[[0,1],[0,1],[0,0]] },
+    tekun:  { n:[83,90], q:[86,95], akh:[[90,97],[88,96],[85,93],[86,94]], abs:[[0,1],[0,1],[0,0]] },
+    rajin:  { n:[79,87], q:[80,90], akh:[[88,95],[86,94],[84,92],[88,96]], abs:[[0,2],[0,1],[0,0]] },
+    aktif:  { n:[78,88], q:[76,88], akh:[[80,88],[76,85],[90,97],[78,88]], abs:[[0,2],[1,3],[0,1]] },
+    biasa:  { n:[73,82], q:[72,84], akh:[[78,86],[78,86],[78,86],[76,86]], abs:[[0,3],[0,2],[0,1]] },
+    bandel: { n:[66,78], q:[62,76], akh:[[58,70],[52,66],[64,76],[62,74]], abs:[[0,2],[1,3],[3,6]] },
+    malas:  { n:[58,70], q:[60,72], akh:[[60,72],[68,78],[70,80],[58,70]], abs:[[1,4],[2,4],[4,8]] },
+    kurang: { n:[42,58], q:[50,64], akh:[[82,90],[84,92],[80,90],[80,88]], abs:[[1,3],[0,2],[0,1]] }
+  };
+  const URUT = ["pintar","biasa","rajin","bandel","tekun","biasa","aktif","malas","rajin","kosong","kurang","biasa","sebagian","aktif","tekun","bandel"];
+  const LENGKAP = new Set(["2Pa","3Pi"]);   // dua kelas dibuat lengkap agar alur terbit bisa dicoba
+  const idx = {};
   st.santri.forEach(s => {
-    if (s.kelas_id === "1Pi") return; // dibiarkan kosong untuk mencoba input
-    const base = r(70, 92), kms = st.kelas_mapel.filter(k => k.kelas_id === s.kelas_id);
-    kms.forEach(k => {
-      const u = Math.min(100, Math.max(55, base + r(-9, 8)));
-      st.nilai[`${sem}|${s.id}|${k.mapel_id}`] = { semester:sem, santri_id:s.id, mapel_id:k.mapel_id, ulum:u, maharah:(k.pakai_maharah && k.mapel_id !== "quran") ? Math.min(100, u + r(-2, 6)) : null };
+    if (s.kelas_id === "1Pi") return;   // satu kelas dibiarkan kosong untuk mencoba input
+    const i = idx[s.kelas_id] = (idx[s.kelas_id] ?? -1) + 1;
+    let nm = URUT[(i + s.kelas_id.length) % URUT.length];
+    if (LENGKAP.has(s.kelas_id) && (nm === "kosong" || nm === "sebagian")) nm = "biasa";
+    if (nm === "kosong") return;   // belum diisi sama sekali
+    const P = PROFIL[nm === "sebagian" ? "biasa" : nm], base = r(...P.n);
+    const kms = st.kelas_mapel.filter(k => k.kelas_id === s.kelas_id);
+    kms.forEach((k, j) => {
+      if (nm === "sebagian" && j % 3 === 2) return;   // sebagian mapel belum diisi
+      const q = k.mapel_id === "quran", u = q ? r(...P.q) : cap(base + r(-7, 7), 30);
+      const m = (k.pakai_maharah && !q) ? cap(u + (nm === "kurang" ? r(2, 12) : r(-4, 6)), 30) : null;
+      st.nilai[`${sem}|${s.id}|${k.mapel_id}`] = { semester:sem, santri_id:s.id, mapel_id:k.mapel_id, ulum:u, maharah:m };
     });
-    st.rapor[`${sem}|${s.id}`] = { semester:sem, santri_id:s.id, sakit:r(0,3), izin:r(0,2), alpa:0,
-      ibadah:Math.min(98, base + r(-2, 8)), suluk:Math.min(98, base + r(-2, 8)), sosial:Math.min(98, base + r(-3, 7)), nazhafah:Math.min(98, base + r(-3, 8)),
-      deskripsi:{}, tanbih_ar:null, tanbih_id:null };
+    if (nm === "sebagian") return;   // absensi & akhlak belum diisi
+    st.rapor[`${sem}|${s.id}`] = { semester:sem, santri_id:s.id, sakit:r(...P.abs[0]), izin:r(...P.abs[1]), alpa:r(...P.abs[2]),
+      ibadah:r(...P.akh[0]), suluk:r(...P.akh[1]), sosial:r(...P.akh[2]), nazhafah:r(...P.akh[3]), deskripsi:{}, tanbih_ar:null, tanbih_id:null };
   });
-  const S0 = S; S = st;   // pilih nasihat sesuai nilai tiap santri
+  const S0 = S; S = st;   // nasihat sesuai nilai tiap santri
   st.santri.forEach(s => { const R = st.rapor[`${sem}|${s.id}`], t = R && templateUntuk(s); if (t) { R.tanbih_ar = t.teks_ar; R.tanbih_id = t.teks_id; } });
   S = S0; return st;
 }
@@ -1005,7 +1036,8 @@ function bukaLainnya(){
 }
 function bukaAkun(){
   const s = $("#hsync");
-  bukaSheet("Akun", `<div class="akun-info"><b>${esc(sesi.label)}</b>${isDemo() ? '<span class="pill warn" style="margin-top:4px">MODE COBA</span>' : ""}
+  const kw = role() === "wali" && kelasBy(sesi.kelas);
+  bukaSheet("Akun", `<div class="akun-info"><b>${esc(sesi.label)}</b>${kw ? `<div class="small" style="color:var(--muted);margin:2px 0 4px">${esc(namaGuru(kw.wali_kode) || "—")}</div>` : ""}${isDemo() ? '<span class="pill warn" style="margin-top:4px">MODE COBA</span>' : ""}
       <div class="small ${s.className}" style="margin-top:6px">${esc(s.textContent)}</div></div>
     <div class="sheet-list"><button onclick="$('#dlg').close();muatUlang()">${ic("segar")}<span class="nm"><b>Muat ulang data</b><span>Ambil data terbaru dari server</span></span></button>
       ${tombolTema("sheet")}<button onclick="$('#dlg').close();keTab('atur')">${ic("atur")}<span class="nm"><b>Pengaturan</b></span></button>
@@ -1013,7 +1045,7 @@ function bukaAkun(){
 }
 function mulai(){
   const login = !sesi || !S;
-  $("#hdr").classList.toggle("hidden", login); document.body.classList.toggle("is-login", login); $("#bnav").classList.toggle("hidden", login); $("#sfoot").classList.toggle("hidden", !login);
+  $("#hdr").classList.toggle("hidden", login); document.body.classList.toggle("is-login", login); $("#bnav").classList.toggle("hidden", login);
   if (login) { $("#app").innerHTML = viewLogin(); ikonPeran(AKUN[0].role); return; }
   ikonPeran(role());
   if (role() === "wali") ui.kelas = sesi.kelas;
@@ -1052,7 +1084,7 @@ function vRingkasan(){
   if (role() === "wali") return ringkasKelas(ui.kelas, true);
   const rows = urutKelas().map(k => {
     const p = progresKelas(k.id), t = getT(k.id), w = guruBy(k.wali_kode);
-    return `<tr><td class="nama"><b>${esc(k.nama)}</b><span class="m-sub">${esc(w?.nama || "—")} · ${p.ss.length} santri</span></td><td class="only-d">${esc(w?.nama || "—")}</td><td class="c only-d">${p.ss.length}</td>
+    return `<tr><td class="nama"><b>${esc(k.nama)}</b><span class="m-sub">${esc(gelarGuru(w) || "—")} · ${p.ss.length} santri</span></td><td class="only-d">${esc(gelarGuru(w) || "—")}</td><td class="c only-d">${p.ss.length}</td>
       <td class="full"><div style="display:flex;align-items:center;gap:8px"><div class="prog" style="flex:1"><i style="width:${p.persen}%"></i></div><span class="small">${p.persen}%</span></div></td>
       <td class="c meta" data-l="Akhlak">${p.akhlak}/${p.ss.length}</td><td class="c meta" data-l="Nasihat">${p.tanbih}/${p.ss.length}</td>
       <td class="meta">${t ? `<span class="pill ok">Terbit ${(() => { const x = wib(t.diterbitkan_at); return x.d + " " + BLN_ID[x.m].slice(0, 3) + " " + x.jam; })()}</span>` : `<span class="pill">Belum terbit</span>`}</td>
@@ -1069,7 +1101,7 @@ function ringkasDataKurang(){
   const ak = S.santri.filter(s => s.aktif !== false);
   const tanpaNisn = ak.filter(s => !s.nisn).length, tanpaAr = ak.filter(s => !s.nama_ar).length;
   const peng = [S.pengaturan.kepala_kode, S.pengaturan.pengasuh_kode, ...S.kelas.map(k => k.wali_kode)].filter((v, i, a) => v && a.indexOf(v) === i).map(guruBy).filter(Boolean);
-  const gNik = peng.filter(g => !g.nik).map(g => g.nama), gAr = peng.filter(g => !g.nama_ar).map(g => g.nama);
+  const gNik = peng.filter(g => !g.nik).map(gelarGuru), gAr = peng.filter(g => !g.nama_ar).map(gelarGuru);
   const item = [];
   if (tanpaNisn) item.push(`<li><b>${tanpaNisn}</b> santri belum memiliki NISN</li>`);
   if (tanpaAr) item.push(`<li><b>${tanpaAr}</b> santri belum memiliki nama Arab</li>`);
@@ -1095,12 +1127,12 @@ function ringkasKelas(kid, wali){
   else if (tulis && now === 2) aksi = `<button class="btn" onclick="ui.seg='nasihat';keTab('akhlak')">${ic("bank", 18)}Isi nasihat wali kelas</button><span>${n - p.tanbih} santri belum ada nasihat</span>`;
   else if (tulis && now === 3) aksi = `<button class="btn" onclick="keTab('raport')">${ic("raport", 18)}Periksa &amp; terbitkan raport</button><span>Semua data sudah terisi. Periksa pratinjau sebelum terbit.</span>`;
   const urut = [...p.perMapel.filter(x => x.c < x.n), ...p.perMapel.filter(x => x.c === x.n)];   // yang belum lengkap di atas
-  const rows = urut.map(x => { const g = esc(guruBy(x.km.guru_kode)?.nama || (x.km.mapel_id === "quran" ? "Musyrif penguji" : "—"));
+  const rows = urut.map(x => { const g = esc(namaGuru(x.km.guru_kode) || (x.km.mapel_id === "quran" ? "Musyrif penguji" : "—"));
     return `<tr><td class="nama">${esc(x.km.m.nama_id)} <span class="ar small muted">${esc(x.km.m.nama_ar)}</span><span class="m-sub">${g}</span></td><td class="only-d">${g}</td>
     <td class="full"><div style="display:flex;align-items:center;gap:8px"><div class="prog" style="flex:1"><i style="width:${x.n ? x.c / x.n * 100 : 0}%"></i></div><span class="small">${x.c}/${x.n}</span></div></td>
     <td class="only-d">${x.c === x.n ? '<span class="pill ok">Lengkap</span>' : x.c ? '<span class="pill warn">Sebagian</span>' : '<span class="pill">Belum</span>'}</td>
     <td class="act">${tulis ? `<button class="btn sec sm" onclick="pilihMapel('${x.km.mapel_id}')">${x.c === x.n ? "Lihat" : "Isi"}</button>` : ""}</td></tr>`; }).join("");
-  return `<h2>${esc(k.nama)}</h2><p class="lead">Wali kelas: ${esc(guruBy(k.wali_kode)?.nama || "—")} · ${n} santri · ${M} mapel di raport</p>
+  return `<h2>${esc(k.nama)}</h2><p class="lead">Wali kelas: ${esc(namaGuru(k.wali_kode) || "—")} · ${n} santri · ${M} mapel di raport</p>
     ${isDemo() ? `<div class="note">Mode coba: nilai yang tampil adalah nilai contoh.</div>` : ""}${infoKunci(kid)}
     ${langkah}${aksi ? `<div class="next-act">${aksi}</div>` : ""}
     <h3 style="font-size:15px;margin:4px 0 8px;color:var(--ink)">Kelengkapan per mapel</h3>
@@ -1120,7 +1152,7 @@ function daftarMapel(kid){
   const p = progresKelas(kid); let last = "", h = "";
   p.perMapel.forEach(x => {
     const g = x.km.m.kelompok; if (g !== last) { h += `<div class="grp">${KELOMPOK[g]}</div>`; last = g; }
-    h += `<button class="${x.km.mapel_id === ui.mapel ? "on" : ""}" onclick="gantiMapel('${x.km.mapel_id}')"><span class="nm"><b>${esc(x.km.m.nama_id)}</b><span>${esc(guruBy(x.km.guru_kode)?.nama || (x.km.mapel_id === "quran" ? "Musyrif penguji" : ""))}</span></span>
+    h += `<button class="${x.km.mapel_id === ui.mapel ? "on" : ""}" onclick="gantiMapel('${x.km.mapel_id}')"><span class="nm"><b>${esc(x.km.m.nama_id)}</b><span>${esc(namaGuru(x.km.guru_kode) || (x.km.mapel_id === "quran" ? "Musyrif penguji" : ""))}</span></span>
       <span class="small ${x.c === x.n ? "" : "muted"}">${x.c === x.n ? "✓" : x.c + "/" + x.n}</span></button>`;
   });
   return h;
@@ -1147,8 +1179,9 @@ function panelNilai(km, ss, lock){
   }).join("");
   return `<div class="card panel"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px">
       <div style="flex:1;min-width:200px"><div style="font-size:17px;font-weight:700">${esc(km.m.nama_id)} <span class="ar" style="font-weight:600">${esc(km.m.nama_ar)}</span></div>
-      <div class="small muted">${q ? "Nilai dari ujian Al-Qur'an (musyrif penguji) · satu nilai · bobot " + (S.pengaturan.bobot_quran) + "% dari Rata-rata Akhir" : "Pengajar: " + esc(guruBy(km.guru_kode)?.nama || "—")} · KKM ${kkm}</div></div>
-      ${q ? "" : `<label class="small" style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" ${km.pakai_maharah ? "checked" : ""} ${dis} onchange="setMaharah('${km.kelas_id}','${km.mapel_id}',this.checked)"> Mapel ini punya nilai Maharah</label>`}</div>
+      <div class="small muted">${q ? "Nilai dari ujian Al-Qur'an (musyrif penguji) · satu nilai · bobot " + (S.pengaturan.bobot_quran) + "% dari Rata-rata Akhir" : "Pengajar: " + esc(namaGuru(km.guru_kode) || "—")} · KKM ${kkm}</div></div>
+      ${q ? "" : isAdmin() ? `<label class="small" style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" ${km.pakai_maharah ? "checked" : ""} ${dis} onchange="setMaharah('${km.kelas_id}','${km.mapel_id}',this.checked)"> Mapel ini punya nilai Maharah</label>`
+        : `<span class="pill ${km.pakai_maharah ? "ok" : ""}" title="Diatur oleh Bagian Pengajaran">${km.pakai_maharah ? "Dengan nilai Maharah" : "Tanpa nilai Maharah"}</span>`}</div>
     <div class="note info small">Ketik nilai lalu tekan <b>Enter</b> untuk turun ke santri berikutnya. Bisa juga <b>menempel satu kolom nilai</b> sekaligus dari Excel/WhatsApp (urutan sama seperti daftar ini)${M ? "; tempel dua kolom (Ulum ⇥ Maharah) juga bisa" : ""}. Tersimpan otomatis.</div>
     <div class="wrap-x tcards"><table class="grid"><thead><tr><th class="c">No</th><th>Nama santri</th><th class="c">${q ? "Nilai Ujian" : "Ulum"}</th>${M ? '<th class="c">Maharah</th>' : ""}<th class="c">Nilai Akhir</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
@@ -1186,7 +1219,7 @@ function setMaharah(kid, mid, on){
 
 /* ---------- Absensi & Akhlak ---------- */
 const F_RAPOR = ["sakit","izin","alpa","ibadah","suluk","sosial","nazhafah"];
-const F_LABEL = ["Sakit","Izin","Alpa","Ibadah","Suluk","Sosial","Bersih"];
+const F_LABEL = ["Sakit","Izin","Alpa","Ibadah","Suluk","Sosial","Kebersihan"];
 const SEG = [["absen","Absensi"],["akhlak","Akhlak"],["nasihat","Nasihat"]];
 function gantiSeg(v){ ui.seg = v; const w = $("#akhWrap"); if (w) w.className = "seg-" + v; document.querySelectorAll(".seg button").forEach(b => { const on = b.dataset.v === v; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); }); }
 function vAkhlak(){
@@ -1279,7 +1312,7 @@ function cekKelas(kid){
   const nisn = ss.filter(s => !s.nisn); if (nisn.length) warn.push(`NISN belum diisi: ${nisn.length} santri`);
   const nar = ss.filter(s => !s.nama_ar); if (nar.length) warn.push(`Nama Arab belum diisi: ${nar.length} santri`);
   const k = kelasBy(kid), P = S.pengaturan;
-  [["Wali kelas", k.wali_kode], ["Kepala Mu'adalah", P.kepala_kode], ["Pengasuh", P.pengasuh_kode]].forEach(([j, kd]) => { const g = guruBy(kd); if (!g) blok.push(`${j} belum ditentukan`); else { if (!g.nik) warn.push(`NIK ${j} (${g.nama}) belum diisi`); if (!g.nama_ar) warn.push(`Nama Arab ${j} (${g.nama}) belum diisi`); } });
+  [["Wali kelas", k.wali_kode], ["Kepala Mu'adalah", P.kepala_kode], ["Pengasuh", P.pengasuh_kode]].forEach(([j, kd]) => { const g = guruBy(kd); if (!g) blok.push(`${j} belum ditentukan`); else { if (!g.nik) warn.push(`NIK ${j} (${gelarGuru(g)}) belum diisi`); if (!g.nama_ar) warn.push(`Nama Arab ${j} (${gelarGuru(g)}) belum diisi`); } });
   if (!P.tanggal_raport) warn.push("Tanggal raport belum diisi (Pengaturan)");
   return { blok, warn };
 }
@@ -1393,7 +1426,7 @@ function tambahGuru(){
 /* ---------- Kelas & Mapel (admin) ---------- */
 function vKelas(){
   const kid = ui.kelas, k = kelasBy(kid), kms = mapelKelas(kid), lock = terkunci(kid);
-  const guruOpt = sel => `<option value="">—</option>` + [...S.guru].filter(g => g.aktif !== false || g.kode === sel).sort((a, b) => a.nama.localeCompare(b.nama)).map(g => `<option value="${g.kode}" ${g.kode === sel ? "selected" : ""}>${esc(g.nama)} (${g.kode})</option>`).join("");
+  const guruOpt = sel => `<option value="">—</option>` + [...S.guru].filter(g => g.aktif !== false || g.kode === sel).sort((a, b) => a.nama.localeCompare(b.nama)).map(g => `<option value="${g.kode}" ${g.kode === sel ? "selected" : ""}>${esc(gelarGuru(g))} (${g.kode})</option>`).join("");
   const rows = kms.map(x => `<tr><td>${esc(x.m.nama_id)}</td><td class="ar">${esc(x.m.nama_ar)}</td><td class="small muted">${KELOMPOK[x.m.kelompok]}</td>
     <td>${x.mapel_id === "quran" ? '<span class="small muted">Musyrif penguji</span>' : `<select onchange="ubahKM('${kid}','${x.mapel_id}','guru_kode',this.value||null)">${guruOpt(x.guru_kode)}</select>`}</td>
     <td class="c">${x.mapel_id === "quran" ? "" : `<input type="checkbox" ${x.pakai_maharah ? "checked" : ""} onchange="ubahKM('${kid}','${x.mapel_id}','pakai_maharah',this.checked)">`}</td>
@@ -1406,7 +1439,7 @@ function vKelas(){
   return `<div class="toolbar"><h2 style="margin:0;flex:1">Kelas & Mapel</h2>${pilihKelasHtml()}</div>${infoKunci(kid)}
     <div class="card"><div class="toolbar" style="margin:0"><label>Wali kelas <select onchange="ubahKelas('${kid}','wali_kode',this.value||null)">${guruOpt(k.wali_kode)}</select></label>
       <label>Nama Arab kelas <input dir="rtl" class="ar" value="${esc(k.nama_ar || "")}" style="width:240px" onchange="ubahKelas('${kid}','nama_ar',this.value)"></label></div></div>
-    <p class="lead">Hanya mapel dalam daftar ini yang tampil di raport ${esc(k.nama)}. Centang <b>Maharah</b> bila mapel memiliki nilai keterampilan (wali kelas juga bisa mengubahnya di Input Nilai).</p>
+    <p class="lead">Hanya mapel dalam daftar ini yang tampil di raport ${esc(k.nama)}. Centang <b>Maharah</b> bila mapel memiliki nilai keterampilan. Pengaturan ini hanya bisa diubah oleh Bagian Pengajaran.</p>
     <div class="wrap-x"><table class="grid"><thead><tr><th>Mapel</th><th>Nama di raport Arab</th><th>Kelompok</th><th>Pengajar</th><th class="c">Maharah</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="toolbar" style="margin-top:10px"><select id="kmBaru">${sisa.map(m => `<option value="${m.id}">${esc(m.nama_id)} — ${KELOMPOK[m.kelompok]}</option>`).join("")}</select><button class="btn sec" onclick="tambahKM('${kid}')" ${sisa.length ? "" : "disabled"}>+ Tambah mapel ke kelas ini</button></div>
     <details class="card" style="margin-top:14px"><summary><b>Katalog mapel (nama baris raport)</b> — berlaku untuk semua kelas</summary>
