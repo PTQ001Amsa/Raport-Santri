@@ -288,3 +288,38 @@ end $$;
 revoke all on function public.reset_pin(text) from public, anon;
 grant execute on function public.reset_pin(text) to authenticated;
 
+-- Bagian Pengajaran boleh menetapkan PIN akun siapa pun (6 angka, bukan 123456, tidak kembar)
+create or replace function public.set_pin(target_email text, pin_baru text)
+returns text language plpgsql security definer set search_path = public, auth, extensions as $$
+declare tid uuid;
+begin
+  if coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') <> 'admin' then
+    raise exception 'Hanya Bagian Pengajaran yang boleh mengganti PIN akun lain.';
+  end if;
+  if target_email !~ '^(wali\.[a-z0-9]+|pimpinan)@ptqamsa\.id$' then raise exception 'Akun tidak dikenal.'; end if;
+  if pin_baru !~ '^[0-9]{6}$' then raise exception 'PIN harus tepat 6 angka.'; end if;
+  if pin_baru = '123456' then raise exception 'Untuk PIN awal gunakan tombol "Kembalikan ke PIN awal".'; end if;
+  select id into tid from auth.users where email = target_email;
+  if tid is null then raise exception 'Akun % belum dibuat.', target_email; end if;
+  if exists (select 1 from auth.users u where u.id <> tid and u.email like '%@ptqamsa.id'
+             and u.encrypted_password = extensions.crypt(pin_baru, u.encrypted_password)) then
+    raise exception 'PIN ini sudah dipakai akun lain. Pilih PIN yang berbeda.';
+  end if;
+  update auth.users
+     set encrypted_password = extensions.crypt(pin_baru, extensions.gen_salt('bf')),
+         raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) - 'wajib_ganti_pin',
+         updated_at = now()
+   where id = tid;
+  return 'ok';
+end $$;
+revoke all on function public.set_pin(text, text) from public, anon;
+grant execute on function public.set_pin(text, text) to authenticated;
+
+-- 6) HAK AKSES TABEL (baris tetap dibatasi RLS) ----------------------------
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.pengaturan, public.guru, public.kelas, public.mapel, public.kelas_mapel,
+  public.santri, public.bank_kalimat, public.nilai, public.rapor, public.terbit to authenticated;
+grant select on public.terbit_log to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+-- tidak dipakai aplikasi; TRUNCATE juga melewati RLS
+revoke truncate, trigger, references on all tables in schema public from authenticated, anon;

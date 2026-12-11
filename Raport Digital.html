@@ -475,7 +475,7 @@ table.leger th:first-child{min-width:0}table.leger th:nth-child(2){min-width:200
    (Project Settings -> API: Project URL dan anon public key)
    ===================================================================== */
 const SB_URL = "https://vcanselwuueudjvidvmb.supabase.co";
-const SB_KEY = "";
+const SB_KEY = "sb_publishable_4oQyRE5EHdERle0tuw9voQ_E2GiHzdy";   // publishable key (aman untuk browser; data dijaga RLS)
 const SERVER_SIAP = !!(SB_URL && SB_KEY);
 
 const PESANTREN = {
@@ -485,10 +485,10 @@ const PESANTREN = {
   alamat2: "Kec. Megamendung, Kab. Bogor, Jawa Barat 16770",
   kontak: "NSP: 510232011646 | Telp. (0251) 8262913 | Website: www.ptqamsa.id"
 };
-const AKUN = [
-  { id:"admin", role:"admin", label:"Bagian Pengajaran", email:"pengajaran@ptqamsa.id" },
+const AKUN = [   // urutan di dropdown "Masuk sebagai": Pengasuh, para wali kelas, lalu Bagian Pengajaran
   { id:"pembaca", role:"pembaca", label:"Pengasuh / Kepala Mu'adalah", email:"pimpinan@ptqamsa.id" },
-  ...SEED.kelas.map(k => ({ id:"wali-"+k.id, role:"wali", kelas:k.id, label:"Wali " + k.nama, email:"wali."+k.id.toLowerCase()+"@ptqamsa.id" }))
+  ...SEED.kelas.map(k => ({ id:"wali-"+k.id, role:"wali", kelas:k.id, label:"Wali " + k.nama, email:"wali."+k.id.toLowerCase()+"@ptqamsa.id" })),
+  { id:"admin", role:"admin", label:"Bagian Pengajaran", email:"pengajaran@ptqamsa.id" }
 ];
 const K_SESI = "raportDigital.sesi", K_CACHE = "raportDigital.cache", K_OUT = "raportDigital.outbox", K_DEMO = "raportDigital.demo";
 
@@ -1471,7 +1471,7 @@ function vAtur(){
       <div class="small" style="margin:0 0 8px"><div><span class="muted">Kepala Mu'adalah:</span> <b>${esc(guruBy(P.kepala_kode)?.nama || "—")}</b></div><div><span class="muted">Pengasuh:</span> <b>${esc(guruBy(P.pengasuh_kode)?.nama || "—")}</b></div></div>
       <p class="small muted" style="margin:0">Nilai disimpan terpisah per semester. Mengganti tahun ajaran/semester berarti mulai mengisi nilai semester baru; nilai semester lama tetap tersimpan.</p></div>
     ${!isDemo() ? `<div class="card"><b>PIN akun ini</b><div class="toolbar" style="margin-top:8px"><button class="btn sec" onclick="gantiPinSendiri()">Ganti PIN saya</button></div>
-      ${ad ? `<div style="margin-top:12px"><b>Lupa PIN? Atur ulang PIN akun lain</b><div class="small muted">PIN dikembalikan ke PIN awal dan pemiliknya wajib membuat PIN baru. Bagian Pengajaran tidak pernah mengetahui PIN akun lain.</div><div class="toolbar" style="margin-top:8px"><select id="pinAkun">${akunLain.map(a => `<option value="${a.email}">${esc(a.label)}</option>`).join("")}</select><button class="btn sec" onclick="resetPinAkun()">Kembalikan ke PIN awal</button></div></div>` : ""}</div>`
+      ${ad ? `<div style="margin-top:12px"><b>Lupa PIN? Atur ulang PIN akun lain</b><div class="small muted"><b>Tetapkan PIN</b>: Bagian Pengajaran menentukan PIN baru (6 angka, tidak boleh sama dengan PIN akun lain). <b>Kembalikan ke PIN awal</b>: PIN menjadi 123456 dan pemiliknya wajib membuat PIN baru saat masuk.</div><div class="toolbar" style="margin-top:8px"><select id="pinAkun">${akunLain.map(a => `<option value="${a.email}">${esc(a.label)}</option>`).join("")}</select><button class="btn sec" onclick="tetapkanPinAkun()">Tetapkan PIN</button><button class="btn sec" onclick="resetPinAkun()">Kembalikan ke PIN awal</button></div></div>` : ""}</div>`
       : `<div class="card"><b>Mode coba</b><p class="small muted">Data mode coba hanya tersimpan di perangkat ini.</p><button class="btn warn" onclick="resetDemo()">Kembalikan data contoh</button></div>`}`;
 }
 function ubahAtur(k, v){
@@ -1508,6 +1508,12 @@ async function simpanPin(wajib){
   } catch(e){ m.textContent = pesanServer(e); btn.disabled = false; btn.textContent = "Simpan PIN"; }
 }
 const gantiPinSendiri = () => bukaDialogPin(false);
+async function tetapkanPinAkun(){
+  const sel = $("#pinAkun"), nama = sel.options[sel.selectedIndex].text, n = (prompt(`PIN baru untuk ${nama} (6 angka):`) || "").trim(); if (!n) return;
+  if (!/^\d{6}$/.test(n)) return alert("PIN harus tepat 6 angka.");
+  try { await api("rpc/set_pin", { method:"POST", body:JSON.stringify({ target_email:sel.value, pin_baru:n }) }); alert(`PIN ${nama} diperbarui. Sampaikan PIN ini langsung kepada pemilik akun.`); }
+  catch(e){ alert("Gagal: " + pesanServer(e)); }
+}
 async function resetPinAkun(){
   const sel = $("#pinAkun"), nama = sel.options[sel.selectedIndex].text;
   if (!confirm(`Kembalikan PIN akun "${nama}" ke PIN awal (123456)?
