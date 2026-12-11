@@ -1,6 +1,6 @@
 /* Service worker: menyimpan aplikasi di perangkat agar bisa dibuka tanpa internet.
    Naikkan VERSI setiap kali file HTML diperbarui supaya perangkat guru mengambil versi terbaru. */
-const VERSI = "raport-v5";
+const VERSI = "raport-v6";
 const BERKAS = ["./Raport%20Digital.html", "./manifest.webmanifest", "./logo-ptq.png", "./icon-192.png", "./icon-512.png", "./icon-admin-192.png", "./favicon.png", "./favicon-admin.png"];
 
 self.addEventListener("install", e => {
