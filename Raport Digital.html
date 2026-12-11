@@ -258,9 +258,6 @@ table.leger th:nth-child(2){background:var(--sage);z-index:2}
   .seg-absen .tcards.akh .s-absen,.seg-akhlak .tcards.akh .s-akhlak,.seg-nasihat .tcards.akh .s-nasihat{display:block}
   .tcards.akh td.s-nasihat.full{grid-column:1/-1;text-align:left}
   .tcards.akh td.s-nasihat .btn{width:100%;justify-content:center;margin-top:4px}
-  .seg-absen .bulk,.seg-akhlak .bulk{display:none}
-  .bulk label{flex-direction:column;align-items:stretch;width:100%}
-  .bulk select{width:100%}.bulk .btn{width:100%;justify-content:center}
   .tanbih-pv{display:block;font-size:12.5px;color:var(--muted);line-height:1.4;max-height:2.8em;overflow:hidden}
   /* ringkasan: kartu mapel & kelas */
   .tcards.rk .nama{order:1}.tcards.rk .act{order:2}
@@ -1194,7 +1191,6 @@ const SEG = [["absen","Absensi"],["akhlak","Akhlak"],["nasihat","Nasihat"]];
 function gantiSeg(v){ ui.seg = v; const w = $("#akhWrap"); if (w) w.className = "seg-" + v; document.querySelectorAll(".seg button").forEach(b => { const on = b.dataset.v === v; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); }); }
 function vAkhlak(){
   const kid = ui.kelas, ss = santriKelas(kid), lock = terkunci(kid), dis = lock || !bolehTulis() ? "disabled" : "";
-  const tb = S.bank_kalimat.filter(b => b.jenis === "tanbih");
   const rows = ss.map((s, i) => { const R = getR(s.id) || {};
     return `<tr><td class="c muted no">${i + 1}</td><td class="nama">${esc(s.nama)}<span class="sv"></span></td>${F_RAPOR.map((f, j) => `<td class="c ${j < 3 ? "s-absen" : "s-akhlak"}" data-l="${F_LABEL[j]}"><input class="n" style="width:${j < 3 ? 46 : 58}px" inputmode="numeric" aria-label="${F_LABEL[j]} ${esc(s.nama)}" value="${R[f] ?? ""}" data-sid="${s.id}" data-f="${f}" data-r="${i}" data-c="${j}" ${dis} onchange="ubahRapor(this)" onkeydown="navNilai(event,this)" onpaste="tempelNilai2(event,this)">${j >= 3 ? `<div class="small muted" id="pr-${s.id}-${f}">${predikat(num(R[f])) || ""}</div>` : ""}</td>`).join("")}
       <td class="c s-nasihat full">${R.tanbih_ar || R.tanbih_id ? '<span class="pill ok">✓</span>' : '<span class="pill">—</span>'}<span class="tanbih-pv">${R.tanbih_ar || R.tanbih_id ? esc(R.tanbih_id || R.tanbih_ar) : "Belum ada nasihat."}</span></td>
@@ -1203,7 +1199,6 @@ function vAkhlak(){
     <div class="note info small">Isi jumlah hari <b>Sakit / Izin / Alpa</b> dan nilai 4 aspek akhlak (0–100). Predikat dan deskripsi terisi otomatis dari Bank Kalimat; ubah per santri lewat tombol <b>Deskripsi & Nasihat</b>. Predikat: A ≥ 90 · B 80–89 · C 70–79 · D &lt; 70.</div>
     <div class="seg" role="tablist" aria-label="Bagian yang diisi">${SEG.map(([v, t]) => `<button role="tab" data-v="${v}" class="${(ui.seg || "absen") === v ? "on" : ""}" aria-selected="${(ui.seg || "absen") === v}" onclick="gantiSeg('${v}')">${t}</button>`).join("")}</div>
     <div id="akhWrap" class="seg-${ui.seg || "absen"}">
-    ${!dis ? `<div class="toolbar bulk"><label>Isi nasihat yang masih kosong dengan <select id="tbAll"><option value="auto">Otomatis sesuai nilai tiap santri (disarankan)</option>${tb.map((b, i) => `<option value="${b.id}">${esc(labelTemplate(b, i))}</option>`).join("")}</select></label><button class="btn sec sm" onclick="isiNasihatMassal()">Terapkan</button></div>` : ""}
     <div class="wrap-x tcards akh"><table class="grid"><thead><tr><th class="c">No</th><th>Nama santri</th><th class="c">Sakit</th><th class="c">Izin</th><th class="c">Alpa</th><th class="c">Ibadah</th><th class="c">Suluk</th><th class="c">Sosial</th><th class="c">Kebersihan</th><th class="c">Nasihat</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 function rowRapor(sid){ const sem = SEM(); return { semester:sem, santri_id:sid, sakit:0, izin:0, alpa:0, ibadah:null, suluk:null, sosial:null, nazhafah:null, deskripsi:{}, tanbih_ar:null, tanbih_id:null, ...bersih(getR(sid) || {}) }; }
@@ -1219,14 +1214,6 @@ function tempelNilai2(e, el){ // tempel untuk tabel akhlak (ubahRapor)
   const txt = (e.clipboardData || window.clipboardData).getData("text"); if (!/[\n\t]/.test(txt.trim())) return;
   e.preventDefault(); const baris = txt.replace(/\r/g, "").replace(/\n+$/, "").split("\n"), r0 = +el.dataset.r, c0 = +el.dataset.c;
   baris.forEach((b, i) => b.split("\t").forEach((v, j) => { const t = document.querySelector(`input[data-r="${r0 + i}"][data-c="${c0 + j}"]`); if (t) { t.value = v.trim(); ubahRapor(t); } }));
-}
-function isiNasihatMassal(){
-  const v = $("#tbAll").value, tetap = S.bank_kalimat.find(x => x.id === v); let n = 0, lewat = 0;
-  santriKelas(ui.kelas).forEach(s => { const R = getR(s.id); if (R?.tanbih_ar || R?.tanbih_id) return;
-    const b = v === "auto" ? templateUntuk(s) : tetap; if (!b) { lewat++; return; }
-    simpan("rapor", { ...rowRapor(s.id), tanbih_ar:b.teks_ar, tanbih_id:b.teks_id }); n++; });
-  alert((n ? `Nasihat diisi untuk ${n} santri.` : "Tidak ada nasihat yang diisi.") + (lewat ? `
-${lewat} santri dilewati karena nilainya belum ada.` : "")); render();
 }
 function bukaDeskripsi(sid){
   const s = S.santri.find(x => x.id === sid), R = getR(sid) || {}, lock = terkunci(s.kelas_id) || !bolehTulis(), dis = lock ? "disabled" : "";
