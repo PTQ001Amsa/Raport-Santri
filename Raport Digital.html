@@ -22,13 +22,13 @@
   /* ===== Tema "Editorial" (Growth Journal / Academic Editorial) — MODE SIANG ===== */
   color-scheme:light;
   --bg-primary:#F1EBDD; --bg-surface:#FFFCF5; --bg-secondary:#E8E2D4; --bg-hover:#EAE5D9;
-  --text-primary:#292B27; --text-secondary:#77786C; --text-muted:#969487;
+  --text-primary:#292B27; --text-secondary:#5F6055; --text-muted:#86847A;
   --border:#DCD5C6;
   --primary:#737B54; --primary-hover:#626B46; --primary-soft:#E5E8D9;
   --accent:#C7835D; --accent-soft:#F3DFD1;
   --success:#63794F; --warning:#C7835D; --danger:#B45E50;
   /* turunan dari palet di atas */
-  --on-primary:#FFFCF5; --border-strong:#CBC3B1; --zebra:#F8F3E8; --danger-soft:#F4E0DA; --accent-ink:#97562F; --shadow-c:41,43,39;
+  --heading:#4A5232; --on-primary:#FFFCF5; --border-strong:#BDB4A0; --zebra:#F8F3E8; --danger-soft:#F4E0DA; --accent-ink:#97562F; --shadow-c:41,43,39;
   /* nama token lama dipetakan ke palet Editorial */
   --forest:var(--primary); --forest-600:var(--primary-hover); --forest-100:var(--primary-soft); --forest-50:var(--primary-soft);
   --navy:var(--primary); --navy-600:var(--text-secondary); --navy-50:var(--bg-secondary);
@@ -44,12 +44,12 @@
   /* ===== Tema "Editorial" — MODE MALAM ===== */
   color-scheme:dark;
   --bg-primary:#292B27; --bg-surface:#34372F; --bg-secondary:#3C4037; --bg-hover:#41453B;
-  --text-primary:#F1EBDD; --text-secondary:#B7B5A9; --text-muted:#929287;
+  --text-primary:#F6F1E6; --text-secondary:#D3D1C6; --text-muted:#AEAEA3;
   --border:#494C42;
   --primary:#879267; --primary-hover:#9AA77A; --primary-soft:#414936;
   --accent:#D99570; --accent-soft:#593F32;
   --success:#A2B783; --warning:#D99570; --danger:#D78373;
-  --on-primary:#20221E; --border-strong:#5A5E52; --zebra:#383B33; --danger-soft:#4A2F2A; --accent-ink:#EBB393; --shadow-c:0,0,0;
+  --heading:#C3CE9C; --on-primary:#20221E; --border-strong:#6A6E61; --zebra:#383B33; --danger-soft:#4A2F2A; --accent-ink:#EBB393; --shadow-c:0,0,0;
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--ivory);font-size:14px;line-height:1.5}
@@ -80,12 +80,12 @@ textarea{width:100%;resize:vertical;min-height:54px}
 textarea.ar{font-size:15px;line-height:1.7}
 .btn{display:inline-flex;align-items:center;gap:6px;background:var(--forest);color:var(--on-primary);border:1px solid var(--forest);border-radius:var(--radius-sm);padding:7px 14px;cursor:pointer;font-weight:600;font-size:13px}
 .btn:hover{background:var(--forest-600)}
-.btn.sec{background:var(--surface);color:var(--forest);border-color:var(--sage-300)}
+.btn.sec{background:var(--surface);color:var(--heading);border-color:var(--sage-300)}
 .btn.sec:hover{background:var(--forest-50)}
 .btn.warn{background:var(--danger);border-color:var(--danger)}
 .btn.sm{padding:4px 10px;font-size:12px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.linkbtn{background:none;border:0;color:var(--forest-600);cursor:pointer;padding:2px 4px;font-size:12.5px;text-decoration:underline}
+.linkbtn{background:none;border:0;color:var(--heading);cursor:pointer;padding:2px 4px;font-size:12.5px;text-decoration:underline}
 .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--sage);color:var(--ink)}
 .pill.ok{background:var(--forest-100);color:var(--forest)}
 .pill.warn{background:var(--amber-50);color:var(--amber)}
@@ -282,7 +282,7 @@ table.leger th:nth-child(2){background:var(--sage);z-index:2}
 :root{
   --orn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cg fill='none' stroke='%23C7835D' stroke-width='1.1'%3E%3Crect x='2.6' y='2.6' width='6.8' height='6.8'/%3E%3Crect x='2.6' y='2.6' width='6.8' height='6.8' transform='rotate(45 6 6)'/%3E%3C/g%3E%3C/svg%3E");
 }
-h2,.login-box h1,.dlg-h h3{font-family:var(--serif);color:var(--forest);font-weight:700;letter-spacing:.1px}
+h2,.login-box h1,.dlg-h h3{font-family:var(--serif);color:var(--heading);font-weight:700;letter-spacing:.1px}
 h2{font-size:23px;line-height:1.25}
 h2::after,.login-box h1::after{content:"";display:block;width:70px;height:12px;margin-top:5px;
   background:var(--orn) left center/12px 12px no-repeat,linear-gradient(var(--gold),var(--gold)) 17px 50%/52px 1px no-repeat}
@@ -297,16 +297,19 @@ header.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4p
 .brand img{height:40px;width:40px;object-fit:contain}
 .who{color:var(--muted)}.who b{color:var(--ink)}
 .top .linkbtn{color:var(--primary-hover)}
+.hbtn{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:999px;padding:3px 11px;font-size:12px;font-weight:600;cursor:pointer;line-height:1.5}
+.hbtn:hover{background:var(--hover)}.hbtn.out{color:var(--danger);border-color:var(--danger)}
+.who .acts{display:flex;gap:6px;justify-content:flex-end;align-items:center;margin-top:4px}
 .top .sync.ok{color:var(--success)}.top .sync.busy,.top .sync.off{color:var(--accent-ink)}.top .sync.err{color:var(--danger)}
 .top .pill.warn{background:var(--accent-soft);color:var(--accent-ink)}
 nav.tabs{padding-bottom:4px}
 nav.tabs button{color:var(--muted);border-bottom-width:3px}
 nav.tabs button:hover{color:var(--ink)}
-nav.tabs button.on{color:var(--primary);border-bottom-color:var(--accent)}
+nav.tabs button.on{color:var(--heading);border-bottom-color:var(--accent)}
 .akun-btn{background:var(--surface);border-color:var(--line);color:var(--ink)}
 .sdot{border-color:var(--surface)}.sdot.ok{background:var(--success)}.sdot.busy,.sdot.off{background:var(--warning)}.sdot.err{background:var(--danger)}
 /* kartu & kontrol */
-.stat b{font-family:var(--serif);color:var(--forest);font-size:26px}
+.stat b{font-family:var(--serif);color:var(--heading);font-size:26px}
 .btn.sec{border-color:var(--sage-300)}
 .pill{background:var(--sage);color:var(--ink)}
 .pill.ok{background:var(--forest-100);color:var(--forest)}
@@ -333,12 +336,16 @@ table.leger tbody tr:nth-child(even) td:nth-child(2){background:var(--zebra)}
 .seg button{color:var(--navy-600)}
 .seg button.on{background:var(--navy);color:var(--on-primary);box-shadow:none}
 .pick .arr{color:var(--navy)}
-.pick .main b{font-family:var(--serif);color:var(--forest);font-size:16px}
+.pick .main b{font-family:var(--serif);color:var(--heading);font-size:16px}
 /* langkah menuju terbit: Forest = selesai, Gold = milestone terbit */
-.steps li.done .n{background:var(--forest);border-color:var(--forest)}
-.steps li.now{border-color:var(--forest);box-shadow:inset 0 0 0 1px var(--forest)}
-.steps li:last-child .n{border-color:var(--gold);color:var(--gold-ink)}
-.steps li:last-child.done .n{background:var(--gold);border-color:var(--gold);color:#292B27}
+.steps li{border-width:1.5px;border-color:var(--accent);background:var(--accent-soft)}
+.steps .n{width:30px;height:30px;font-size:13.5px;border:0;background:var(--accent);color:#FFFCF5;box-shadow:0 0 0 3px var(--surface)}
+.steps li.done{border-color:var(--success);background:var(--primary-soft)}
+.steps li.done .n{background:var(--success);color:#FFFCF5}
+.steps li.now{border-color:var(--danger);background:var(--danger-soft);box-shadow:0 0 0 2px var(--danger-soft)}
+.steps li.now .n{background:var(--danger);color:#FFFCF5}
+.steps li b{color:var(--ink)}.steps li small{color:var(--muted)}
+[data-theme="dark"] .steps .n,[data-theme="dark"] .steps li.done .n,[data-theme="dark"] .steps li.now .n{color:#20221E}
 .dlg-h h3{font-size:18px}
 .is-login{background:linear-gradient(to bottom,var(--primary) 0 250px,var(--accent) 250px 251px,var(--ivory) 251px 254px,var(--accent-soft) 254px 255px,var(--ivory) 255px) no-repeat,var(--ivory)}   /* blok identitas + garis ganda tipis */
 .login-box{box-shadow:0 10px 30px rgba(var(--shadow-c),.12)}
@@ -446,7 +453,7 @@ table.leger th:first-child{min-width:0}table.leger th:nth-child(2){min-width:200
   <div class="bar1">
     <div class="brand"><img src="icon-192.png" alt="" id="hlogo"><div>Raport Digital<small id="hsem"></small></div></div>
     <div class="spacer"></div>
-    <div class="who"><div id="hwho"></div><div><span id="hsync" class="sync"></span> · <button class="linkbtn" onclick="muatUlang()">Muat ulang</button> · <span id="htema"></span> · <button class="linkbtn" onclick="keluar()">Keluar</button></div></div>
+    <div class="who"><div id="hwho"></div><div id="hsync" class="sync"></div><div class="acts"><button class="hbtn" onclick="muatUlang()" id="hmuat"></button><span id="htema"></span><button class="hbtn out" onclick="keluar()" id="hkeluar"></button></div></div>
     <button class="akun-btn" onclick="bukaAkun()" aria-label="Akun dan status sinkron"><span id="hicon"></span><span class="sdot" id="hdot"></span></button>
   </div>
   <nav class="tabs" id="tabs"></nav>
@@ -986,7 +993,7 @@ function gantiTema(){
 }
 function tombolTema(jenis){   // jenis: sheet | link | card
   const m = temaMalam(), ikon = ic(m ? "matahari" : "bulan"), t = m ? "Mode siang" : "Mode malam";
-  if (jenis === "link") return `<button class="linkbtn" data-tema="link" onclick="gantiTema()">${t}</button>`;
+  if (jenis === "link") return `<button class="hbtn" data-tema="link" onclick="gantiTema()">${ic(m ? "matahari" : "bulan", 14)}${t}</button>`;
   if (jenis === "card") return `<button class="btn sec" data-tema="card" onclick="gantiTema()">${ikon}${m ? "Ganti ke mode siang" : "Ganti ke mode malam"}</button>`;
   return `<button data-tema="sheet" onclick="gantiTema()">${ikon}<span class="nm"><b>${t}</b><span>Tema Editorial · sekarang ${m ? "malam" : "siang"}</span></span></button>`;
 }
@@ -1024,7 +1031,7 @@ function render(){
   const tabs = TABS.filter(t => t.r.includes(role()));
   if (!tabs.some(t => t.k === ui.tab)) ui.tab = "ringkasan";
   $("#tabs").innerHTML = tabs.map(t => `<button class="${t.k === ui.tab ? "on" : ""}" onclick="keTab('${t.k}')">${t.t}</button>`).join("");
-  $("#bnav").innerHTML = bnavHtml(tabs); $("#hicon").innerHTML = ic("user"); $("#htema").innerHTML = tombolTema("link");
+  $("#bnav").innerHTML = bnavHtml(tabs); $("#hicon").innerHTML = ic("user"); $("#htema").innerHTML = tombolTema("link"); $("#hmuat").innerHTML = ic("segar", 14) + "Muat ulang"; $("#hkeluar").innerHTML = ic("keluar", 14) + "Keluar";
   const V = { ringkasan:vRingkasan, nilai:vNilai, akhlak:vAkhlak, leger:vLeger, raport:vRaport, santri:vSantri, guru:vGuru, kelas:vKelas, bank:vBank, atur:vAtur };
   $("#app").innerHTML = V[ui.tab]();
   if (ui.tab === "raport") skalaPratinjau();
@@ -1288,21 +1295,30 @@ function cekKelas(kid){
   if (!P.tanggal_raport) warn.push("Tanggal raport belum diisi (Pengaturan)");
   return { blok, warn };
 }
+const URUT_SANTRI = [["absen","No. absen"],["peringkat","Peringkat"],["alfabet","Alfabet (A–Z)"],["rata","Rata-rata Akhir (tertinggi)"]];
+function urutkanSantri(ss, rk){
+  const h = id => rk.list.find(y => y.s.id === id).h.rataAkhir, u = ui.urutSantri || "absen", a = [...ss];
+  if (u === "alfabet") a.sort((x, y) => x.nama.localeCompare(y.nama, "id"));
+  else if (u === "peringkat") a.sort((x, y) => (rk.rank[x.id] ?? 1e9) - (rk.rank[y.id] ?? 1e9) || x.nama.localeCompare(y.nama, "id"));
+  else if (u === "rata") a.sort((x, y) => (h(y.id) ?? -1) - (h(x.id) ?? -1) || x.nama.localeCompare(y.nama, "id"));
+  return a;
+}
 function vRaport(){
-  const kid = ui.kelas, ss = santriKelas(kid), t = getT(kid);
+  const kid = ui.kelas, t = getT(kid), rk = peringkat(kid), ss = urutkanSantri(santriKelas(kid), rk);
   if (!ss.some(s => s.id === ui.santri)) ui.santri = ss[0]?.id;
-  const rk = peringkat(kid), s = ss.find(x => x.id === ui.santri);
+  const s = ss.find(x => x.id === ui.santri);
   const list = ss.map((x, i) => { const h = rk.list.find(y => y.s.id === x.id).h;
     return `<button class="${x.id === ui.santri ? "on" : ""}" onclick="pilihSantri('${x.id}')"><span class="small muted" style="width:20px">${i + 1}</span><span class="nm"><b>${esc(x.nama)}</b><span>${h.rataAkhir != null ? "Rata akhir " + fmt(h.rataAkhir, "id", 2) + " · peringkat " + rk.rank[x.id] : "Nilai belum lengkap"}</span></span></button>`; }).join("");
   const c = cekKelas(kid), w = t && wib(t.diterbitkan_at);
   const status = t ? `<div class="note info" style="display:flex;gap:8px;align-items:flex-start">${ic("lock",18)}<div><b>Sudah diterbitkan</b> ${HARI_ID[w.hari]}, ${w.d} ${BLN_ID[w.m]} ${w.y} pukul ${w.jam} WIB · versi ${t.versi}. Raport yang dicetak memakai arsip saat terbit.
       ${bolehTulis() ? `<div style="margin-top:8px"><button class="btn warn sm" onclick="bukaKunci('${kid}')">Buka kunci untuk koreksi</button></div>` : ""}</div></div>`
     : `<div class="card"><b>Status: belum terbit (draf)</b>
-      ${c.blok.length ? `<div class="small" style="color:var(--danger);margin-top:6px"><b>Harus dilengkapi sebelum terbit:</b><ul style="margin:4px 0;padding-left:18px">${c.blok.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : `<div class="small" style="color:var(--forest);margin-top:6px">✓ Semua nilai wajib sudah lengkap.</div>`}
+      ${c.blok.length ? `<div class="small" style="color:var(--danger);margin-top:6px"><b>Harus dilengkapi sebelum terbit:</b><ul style="margin:4px 0;padding-left:18px">${c.blok.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : `<div class="small" style="color:var(--success);margin-top:6px">✓ Semua nilai wajib sudah lengkap.</div>`}
       ${c.warn.length ? `<div class="small" style="color:var(--amber);margin-top:4px"><b>Perhatian (tidak menghalangi terbit):</b><ul style="margin:4px 0;padding-left:18px">${c.warn.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
       ${bolehTulis() ? `<button class="btn" style="margin-top:8px" ${c.blok.length ? "disabled" : ""} onclick="terbitkan('${kid}')">Terbitkan raport ${esc(kelasBy(kid).nama)}</button>` : ""}</div>`;
   const pv = s ? (() => { const { d, terbit } = raportSantri(s); return BAHASA().map(L => halamanRaport(d, L, terbit)).join(""); })() : "";
   return `<div class="toolbar"><h2 style="margin:0;flex:1">Raport</h2>${pilihKelasHtml()}
+      <label>Urutkan <select onchange="ui.urutSantri=this.value;render()">${URUT_SANTRI.map(([v, t]) => `<option value="${v}" ${(ui.urutSantri || "absen") === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
       <label>Versi <select onchange="ui.bahasa=this.value;render()">${[["semua","Arab & Indonesia"],["ar","Arab saja"],["id","Indonesia saja"]].map(([v, t]) => `<option value="${v}" ${ui.bahasa === v ? "selected" : ""}>${t}</option>`).join("")}</select></label></div>
     ${status}
     <div class="toolbar">${s ? `<button class="btn sec" onclick="cetakSatu()">Cetak ${esc(s.nama)}</button>` : ""}<button class="btn sec" onclick="cetakKelas()">Cetak satu kelas</button>
