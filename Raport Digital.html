@@ -713,8 +713,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 
 /* ===================== MASUK / KELUAR ===================== */
 function viewLogin(){
-  const opsi = AKUN.map(a => { const k = a.kelas && SEED.kelas.find(x => x.id === a.kelas); const g = k && SEED.guru.find(x => x.kode === k.wali_kode);
-    return `<option value="${a.id}">${esc(a.label)}${g ? " — " + esc(gelarGuru(g)) : ""}</option>`; }).join("");
+  const opsi = AKUN.map(a => `<option value="${a.id}">${esc(a.label)}</option>`).join("");
   return `<div class="login"><div class="login-box">
     <img src="icon-192.png" alt="Logo Raport Digital" id="llogo">
     <h1>Sistem Raport Digital</h1><p class="sub">Pesantren Tadabbur Al-Qur'an Amsa001 · Mu'adalah Mu'allimien</p>
