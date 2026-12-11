@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raport Digital · PTQ Amsa001</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1E5B3F">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===================== TAMPILAN APLIKASI ===================== */
+:root{
+  --forest:#1E5B3F; --forest-600:#2F7A55; --forest-100:#DCE9DF; --forest-50:#EEF4EF;
+  --navy:#1B2A41; --navy-600:#4A5A73; --ivory:#FAF7F0; --surface:#fff; --sage:#E6EEE4; --sage-300:#C9D8C5;
+  --gold:#B8913A; --gold-50:#F7F0DF; --danger:#B42318; --danger-50:#FDF0EE; --amber:#8A5300; --amber-50:#FDF4E3; --amber-200:#EED6A8;
+  --ink:#1B2A41; --muted:#4A5A73; --subtle:#66758C; --line:#E6E1D6; --line-strong:#D3CCBE; --hover:#F5F2EA;
+  --radius:10px; --radius-sm:7px; --shadow:0 1px 2px rgba(27,42,65,.06),0 4px 14px rgba(27,42,65,.06);
+  --sans:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif; --ar:"Noto Naskh Arabic","Amiri","Traditional Arabic",serif;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--ivory);font-size:14px;line-height:1.5}
+.ar{direction:rtl;font-family:var(--ar)}
+button{font:inherit}
+.hidden{display:none!important}
+header.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.bar1{display:flex;align-items:center;gap:12px;padding:8px 18px;max-width:1400px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--navy);font-size:16px;white-space:nowrap}
+.brand img{height:34px}
+.brand small{display:block;font-weight:500;color:var(--subtle);font-size:11.5px;line-height:1.2}
+.spacer{flex:1}
+.who{font-size:12.5px;color:var(--muted);text-align:right;line-height:1.3}
+.who b{color:var(--navy)}
+.sync{font-size:11.5px}.sync.ok{color:var(--forest-600)}.sync.busy{color:var(--amber)}.sync.off{color:var(--amber)}.sync.err{color:var(--danger)}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;padding:0 12px;max-width:1400px;margin:0 auto;scrollbar-width:thin}
+nav.tabs button{border:0;background:none;padding:9px 13px;cursor:pointer;color:var(--muted);font-weight:500;white-space:nowrap;border-bottom:2.5px solid transparent}
+nav.tabs button.on{color:var(--forest);border-bottom-color:var(--forest);font-weight:650}
+main{max-width:1400px;margin:0 auto;padding:16px 18px 40px}
+h2{margin:0 0 4px;font-size:19px;color:var(--navy)}
+.lead{color:var(--muted);margin:0 0 14px;font-size:13px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px;margin-bottom:14px}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.toolbar label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;font-weight:500}
+input,select,textarea{font:inherit;color:var(--ink);padding:6px 9px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:#fff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--forest-600);box-shadow:0 0 0 3px var(--forest-100)}
+textarea{width:100%;resize:vertical;min-height:54px}
+textarea.ar{font-size:15px;line-height:1.7}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--forest);color:#fff;border:1px solid var(--forest);border-radius:var(--radius-sm);padding:7px 14px;cursor:pointer;font-weight:600;font-size:13px}
+.btn:hover{background:var(--forest-600)}
+.btn.sec{background:#fff;color:var(--forest);border-color:var(--sage-300)}
+.btn.sec:hover{background:var(--forest-50)}
+.btn.warn{background:var(--danger);border-color:var(--danger)}
+.btn.sm{padding:4px 10px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.linkbtn{background:none;border:0;color:var(--forest-600);cursor:pointer;padding:2px 4px;font-size:12.5px;text-decoration:underline}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--sage);color:var(--navy)}
+.pill.ok{background:var(--forest-100);color:var(--forest)}
+.pill.warn{background:var(--amber-50);color:var(--amber)}
+.pill.bad{background:var(--danger-50);color:var(--danger)}
+.pill.gold{background:var(--gold-50);color:#8A6A1F}
+.note{background:var(--amber-50);border:1px solid var(--amber-200);color:var(--amber);padding:9px 13px;border-radius:var(--radius-sm);font-size:13px;margin-bottom:12px}
+.note.info{background:var(--forest-50);border-color:var(--sage-300);color:var(--forest)}
+table.grid{width:100%;border-collapse:collapse;background:#fff}
+table.grid th,table.grid td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:middle}
+table.grid th{background:var(--sage);font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--navy-600);position:sticky;top:0;z-index:1}
+table.grid td.c,table.grid th.c{text-align:center}
+table.grid tr:hover td{background:#FCFBF7}
+table.grid input.n{width:66px;text-align:center;padding:5px 4px}
+table.grid input.bad{border-color:var(--danger);background:var(--danger-50)}
+td.low{color:var(--danger);font-weight:700}
+.wrap-x{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+.small{font-size:12px}.muted{color:var(--subtle)}
+.cols{display:grid;grid-template-columns:270px 1fr;gap:14px;align-items:start}
+.side{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;position:sticky;top:96px;max-height:calc(100vh - 110px);overflow-y:auto}
+.side button{display:flex;width:100%;align-items:center;gap:8px;border:0;border-bottom:1px solid var(--line);background:#fff;padding:8px 12px;text-align:left;cursor:pointer}
+.side button:hover{background:var(--hover)}
+.side button.on{background:var(--forest-50);box-shadow:inset 3px 0 0 var(--forest)}
+.side .nm{flex:1;min-width:0}
+.side .nm b{display:block;font-weight:600;font-size:13px}
+.side .nm span{font-size:11.5px;color:var(--subtle)}
+.side .grp{padding:6px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--subtle);background:#FBFAF6;border-bottom:1px solid var(--line)}
+.prog{height:6px;background:var(--line);border-radius:4px;overflow:hidden;min-width:60px}
+.prog>i{display:block;height:100%;background:var(--forest-600)}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.stat>div{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:10px 14px}
+.stat b{display:block;font-size:22px;color:var(--navy)}
+.stat span{font-size:12px;color:var(--subtle)}
+dialog{border:0;border-radius:12px;padding:0;max-width:860px;width:95vw;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(20,30,40,.45)}
+.dlg-h{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.dlg-h h3{margin:0;font-size:16px;flex:1}
+.dlg-b{padding:14px 18px;max-height:70vh;overflow-y:auto}
+.dlg-f{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+.aspek{border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:10px}
+.aspek h4{margin:0 0 6px;font-size:13.5px;display:flex;gap:8px;align-items:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* login */
+.login{min-height:calc(100vh - 40px);display:grid;place-items:center;padding:20px}
+.login-box{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:26px 26px 20px;width:100%;max-width:430px}
+.login-box img{height:74px;display:block;margin:0 auto 6px}
+.login-box h1{text-align:center;font-size:20px;margin:4px 0 2px;color:var(--navy)}
+.login-box .sub{text-align:center;color:var(--subtle);margin:0 0 16px;font-size:13px}
+.login-box label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+.login-box select,.login-box input{width:100%;padding:9px 11px;font-size:15px}
+.login-box .btn{width:100%;justify-content:center;margin-top:14px;padding:10px}
+.login-box .msg{color:var(--danger);font-size:13px;min-height:20px;margin-top:8px;text-align:center}
+.login-box .demo{text-align:center;margin-top:6px;font-size:12.5px;color:var(--subtle)}
+footer.sf{text-align:center;color:var(--subtle);font-size:11.5px;padding:16px 10px 24px}
+/* pratinjau raport */
+.rp-holder{background:#d9d9d9;border-radius:var(--radius);padding:14px;overflow:hidden}
+.rp-holder .rp-page{margin:0 auto 12px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+@media (max-width:900px){
+  .cols{grid-template-columns:1fr}
+  .side{position:static;max-height:260px}
+  .bar1{padding:8px 12px}.brand small{display:none}
+  main{padding:12px 10px 40px}
+  .two{grid-template-columns:1fr}
+}
+
+/* ===================== HALAMAN RAPORT (F4 215 x 330 mm) ===================== */
+.rp-page{width:215mm;height:330mm;background:#fff;position:relative;padding:9mm 11mm 17mm;overflow:hidden;color:#111;font-family:"Segoe UI",Arial,sans-serif;line-height:1.35}
+.rp-page.ar{direction:rtl;font-family:"Noto Naskh Arabic","Amiri","Traditional Arabic",serif}
+.rp-page .lat{font-family:"Segoe UI",Arial,sans-serif;direction:ltr;unicode-bidi:isolate}
+.rp-page .kop{position:relative;direction:ltr;text-align:center;padding:0 24mm;min-height:25mm;font-family:"Times New Roman",Times,serif;color:#000;line-height:1.28}
+.rp-page .kop img{position:absolute;left:0;top:0;width:23mm;height:auto}
+.rp-page .kop .k1{font-size:16pt;font-weight:700;letter-spacing:0;white-space:nowrap}
+.rp-page .kop .k2{font-size:11pt;font-weight:700;letter-spacing:2px}
+.rp-page .kop .k3{font-size:9.3pt;margin-top:.6mm}
+.rp-page .kop .k4{font-size:9.3pt}
+.rp-page .kop-line{height:4.2px;border-top:2.6px solid #10295a;border-bottom:1px solid #10295a;margin-top:2mm}
+.rp-page .judul{text-align:center;margin:3mm 0 2mm;line-height:1.3}
+.rp-page.ar .judul .j1{font-family:"Amiri",serif;font-size:19pt;font-weight:700}
+.rp-page.ar .judul .j2{font-family:"Amiri",serif;font-size:13pt;font-weight:700}
+.rp-page.id .judul .j1{font-size:14pt;font-weight:700;letter-spacing:.5px}
+.rp-page.id .judul .j2{font-size:10pt;font-weight:600}
+.rp-page table{border-collapse:collapse}
+.rp-page table.ident{width:100%;border-top:1.5px solid #222;border-bottom:1.5px solid #222;margin-bottom:3mm}
+.rp-page table.ident td{padding:.6mm 1.5mm;vertical-align:top}
+.rp-page.ar table.ident td{font-size:10.5pt}
+.rp-page.id table.ident td{font-size:9pt}
+.rp-page table.ident td.k{white-space:nowrap;font-weight:700;width:1%}
+.rp-page table.ident td.c{width:1%}
+.rp-page table.nilai{width:100%;table-layout:fixed}
+.rp-page table.nilai th,.rp-page table.nilai td{border:1px solid #222;padding:0 1.2mm;height:5.3mm;vertical-align:middle}
+.rp-page table.nilai th{background:#eef2ec;font-weight:700;text-align:center;line-height:1.15}
+.rp-page.ar table.nilai th{font-size:9pt}
+.rp-page.id table.nilai th{font-size:7.5pt}
+.rp-page.ar table.nilai td{font-size:9.5pt}
+.rp-page.id table.nilai td{font-size:8.3pt}
+.rp-page table.nilai td.n{text-align:center}
+.rp-page table.nilai td.num{text-align:center;font-weight:700}
+.rp-page table.nilai td.tb{text-align:center;font-size:7pt;color:#333;line-height:1.05}
+.rp-page.ar table.nilai td.tb{font-size:8pt}
+.rp-page table.nilai tr.grp td{background:#f6f6f2;font-weight:700}
+.rp-page.ar table.nilai tr.grp td{font-size:10pt}
+.rp-page table.nilai tr.sum td{font-size:7.8pt;background:#fbfbfb}
+.rp-page.ar table.nilai tr.sum td{font-size:8.5pt}
+.rp-page table.nilai tr.sum td.lbl{text-align:end;font-weight:700}
+.rp-page table.nilai td.na{background:#f1f5ef}
+.rp-page .catatan{font-size:7.3pt;color:#555;margin-top:1.2mm}
+.rp-page.ar .catatan{font-size:8.3pt}
+.rp-page .sec{font-weight:700;margin:3mm 0 1.2mm}
+.rp-page.ar .sec{font-size:11.5pt}
+.rp-page.id .sec{font-size:9.5pt}
+.rp-page .dua{display:flex;gap:4mm;align-items:flex-start}
+.rp-page table.box{width:100%}
+.rp-page table.box th,.rp-page table.box td{border:1px solid #222;padding:.8mm 1.8mm}
+.rp-page table.box th{background:#eef2ec}
+.rp-page.ar table.box td,.rp-page.ar table.box th{font-size:10pt}
+.rp-page.id table.box td,.rp-page.id table.box th{font-size:8.5pt}
+.rp-page table.box td.v{text-align:center;font-weight:700;white-space:nowrap}
+.rp-page table.box tr.hl td{background:#eaf2e6;font-weight:700}
+.rp-page table.akh td.desk{line-height:1.45}
+.rp-page.ar table.akh td.desk .idn{font-family:"Segoe UI",Arial,sans-serif;direction:ltr;display:block;font-size:7.6pt;color:#333;text-align:center;margin-top:.6mm}
+.rp-page .tanbih{border:1px solid #222;padding:2mm 3mm;line-height:1.5;min-height:12mm}
+.rp-page.ar .tanbih{font-size:10pt}
+.rp-page.ar .tanbih .idn{font-family:"Segoe UI",Arial,sans-serif;direction:ltr;font-size:8pt;margin-top:1mm;color:#222}
+.rp-page.id .tanbih{font-size:8.8pt}
+.rp-page .ttd{display:grid;grid-template-columns:1fr 1fr;margin-top:4mm;text-align:center;row-gap:2mm}
+.rp-page.ar .ttd{font-size:10.5pt}
+.rp-page.id .ttd{font-size:9pt}
+.rp-page .ttd .tempat{grid-column:1 / span 2;text-align:right;padding-right:6mm}
+.rp-page .ttd .ruang{height:15mm}
+.rp-page .ttd .nama{font-weight:700;text-decoration:underline}
+.rp-page .ttd .nik{font-size:8pt}
+.rp-page .ttd .bawah{grid-column:1 / span 2}
+.rp-page .footer{position:absolute;left:11mm;right:11mm;bottom:5mm;border-top:1px solid #bbb;padding-top:1.2mm;display:flex;justify-content:space-between;align-items:flex-end;gap:4mm;color:#444}
+.rp-page.ar .footer{font-size:8pt}
+.rp-page.id .footer{font-size:7pt}
+.rp-page .footer .kd{font-family:Consolas,monospace;font-size:6.8pt;white-space:nowrap;direction:ltr}
+.rp-page .wm{position:absolute;top:110mm;left:0;right:0;text-align:center;font:700 90pt Arial;color:rgba(200,0,0,.07);transform:rotate(-30deg);pointer-events:none;direction:ltr}
+
+#print-area{display:none}
+@page{size:215mm 330mm;margin:0}
+@media print{
+  body{background:#fff}
+  body>*:not(#print-area){display:none!important}
+  #print-area{display:block}
+  #print-area .rp-page{page-break-after:always;break-after:page;box-shadow:none;margin:0}
+}
+</style>
+</head>
+<body>
+<header class="top hidden" id="hdr">
+  <div class="bar1">
+    <div class="brand"><img src="logo-ptq.png" alt=""><div>Raport Digital<small id="hsem"></small></div></div>
+    <div class="spacer"></div>
+    <div class="who"><div id="hwho"></div><div><span id="hsync" class="sync"></span> · <button class="linkbtn" onclick="muatUlang()">Muat ulang</button> · <button class="linkbtn" onclick="keluar()">Keluar</button></div></div>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+<main id="app"></main>
+<footer class="sf" id="sfoot">Pesantren Tadabbur Al-Qur'an Amsa001 · Mu'adalah Mu'allimien · Sistem Raport Digital<br>Jl. Cikopo Selatan, Gg. Yulias, Kampung Sukabirus, Desa Gadog, Kec. Megamendung, Kab. Bogor 16770 · www.ptqamsa.id</footer>
+<dialog id="dlg"></dialog>
+<div id="print-area"></div>
+
+<script>
+/* =====================================================================
+   DATA AWAL (dipakai untuk MODE COBA; dibuat otomatis oleh tools/seed.py)
+   ===================================================================== */
+/*SEED-START*/const SEED={"pengaturan":{"id":1,"tahun_ajaran":"2026/2027","semester":1,"tanggal_raport":"2026-12-19","tempat":"Bogor","bobot_quran":20,"kkm":75,"kepala_kode":"ZB","pengasuh_kode":"AM"},"guru":[{"kode":"AM","nama":"KH. Drs. M. Aminullah Tsamud","pp":"Pa","nama_ar":"كياهي الحاج دكتوراندوس محمد أمين الله ثمود","nik":null},{"kode":"ZB","nama":"KH. Drs. Zubaidi, MM","pp":"Pa","nama_ar":null,"nik":null},{"kode":"SM","nama":"Ny. Siti Maemunah","pp":"Pi","nama_ar":null,"nik":null},{"kode":"BN","nama":"Bezghy Nur","pp":"Pa","nama_ar":"بِيزْغِي نُور","nik":null},{"kode":"NH","nama":"Naqib Hashief","pp":"Pa","nama_ar":"نَقِيب حَشِيف","nik":null},{"kode":"RI","nama":"Raihan Ibnu Rusydi","pp":"Pa","nama_ar":"رَيْحَان ابْنُ رُشْدِي","nik":null},{"kode":"AA","nama":"Achmad Alfarisi","pp":"Pa","nama_ar":"أَحْمَد الْفَارِسِي","nik":null},{"kode":"AF","nama":"Arif Ainul Yaqin","pp":"Pa","nama_ar":"عَارِف عَيْنُ الْيَقِين","nik":null},{"kode":"IM","nama":"Ihsan Mujahidin","pp":"Pa","nama_ar":"إِحْسَان مُجَاهِدِين","nik":null},{"kode":"IL","nama":"Ilham Kurniawan","pp":"Pa","nama_ar":"إِلْهَام كُورْنِيَاوَان","nik":null},{"kode":"AZ","nama":"Azmi Najat Daraimi","pp":"Pa","nama_ar":"عَزْمِي نَجَات دَارَيْنِي","nik":null},{"kode":"IB","nama":"Muhammad Imron Bisri","pp":"Pa","nama_ar":"مُحَمَّد عِمْرَان بِسْرِي","nik":null},{"kode":"YP","nama":"Yuni Permatasari, M.Pd","pp":"Pi","nama_ar":"يُونِي بِيرْمَاتَاسَارِي","nik":null},{"kode":"NA","nama":"Nur Ainabillah","pp":"Pi","nama_ar":"نُور عَيْنَا بِاللّٰه","nik":null},{"kode":"NS","nama":"Nana Suciana, S.Ag","pp":"Pi","nama_ar":"نَانَا سُوتْشِيَانَا","nik":null},{"kode":"RH","nama":"Rini Hidayah","pp":"Pi","nama_ar":"رِينِي هِدَايَة","nik":null},{"kode":"AH","nama":"Andi Hismahilda","pp":"Pi","nama_ar":"أَنْدِي حِسْمَا هِيلْدَا","nik":null},{"kode":"RV","nama":"Revina","pp":"Pi","nama_ar":"رِيفِينَا","nik":null}],"kelas":[{"id":"1Pa","nama":"Kelas 1 Putra","nama_ar":"الفصل الأول (I) للبنين","pp":"Pa","wali_kode":"IM","urutan":1},{"id":"2Pa","nama":"Kelas 2 Putra","nama_ar":"الفصل الثاني (II) للبنين","pp":"Pa","wali_kode":"BN","urutan":2},{"id":"3Pa","nama":"Kelas 3 Putra","nama_ar":"الفصل الثالث (III) للبنين","pp":"Pa","wali_kode":"AA","urutan":3},{"id":"IntPa","nama":"Kelas Intensif","nama_ar":"الفصل المكثف للبنين","pp":"Pa","wali_kode":"RI","urutan":4},{"id":"5Pa","nama":"Kelas 5 Putra","nama_ar":"الفصل الخامس (V) للبنين","pp":"Pa","wali_kode":"NH","urutan":5},{"id":"1Pi","nama":"Kelas 1 Putri","nama_ar":"الفصل الأول (I) للبنات","pp":"Pi","wali_kode":"RH","urutan":6},{"id":"2Pi","nama":"Kelas 2 Putri","nama_ar":"الفصل الثاني (II) للبنات","pp":"Pi","wali_kode":"NS","urutan":7},{"id":"3Pi","nama":"Kelas 3 Putri","nama_ar":"الفصل الثالث (III) للبنات","pp":"Pi","wali_kode":"YP","urutan":8}],"katalog":[{"id":"quran","kelompok":"islam","nama_ar":"القرآن الكريم","nama_id":"Al-Qur'an","urutan":1},{"id":"tafsir","kelompok":"islam","nama_ar":"التفسير","nama_id":"Tafsir","urutan":2},{"id":"tajwid","kelompok":"islam","nama_ar":"علم التجويد","nama_id":"Tajwid","urutan":3},{"id":"hadits","kelompok":"islam","nama_ar":"الحديث","nama_id":"Hadits","urutan":4},{"id":"mushthalah","kelompok":"islam","nama_ar":"مصطلح الحديث","nama_id":"Mushthalah Hadits","urutan":5},{"id":"fiqih","kelompok":"islam","nama_ar":"الفقه","nama_id":"Fiqih","urutan":6},{"id":"ushul_fiqih","kelompok":"islam","nama_ar":"أصول الفقه","nama_id":"Ushul Fiqih","urutan":7},{"id":"tarikh","kelompok":"islam","nama_ar":"التاريخ الإسلامي","nama_id":"Tarikh Islam","urutan":8},{"id":"tauhid","kelompok":"islam","nama_ar":"علم التوحيد","nama_id":"Tauhid","urutan":9},{"id":"dinul_islam","kelompok":"islam","nama_ar":"الدين الإسلامي","nama_id":"Dinul Islam","urutan":10},{"id":"adyan","kelompok":"islam","nama_ar":"الأديان","nama_id":"Adyan","urutan":11},{"id":"faraid","kelompok":"islam","nama_ar":"الفرائض","nama_id":"Faraidh","urutan":12},{"id":"b_arab","kelompok":"arab","nama_ar":"اللغة العربية","nama_id":"Bahasa Arab","urutan":13},{"id":"khat","kelompok":"arab","nama_ar":"الكتابة والخط الجميل","nama_id":"Khat","urutan":14},{"id":"insya","kelompok":"arab","nama_ar":"الإنشاء","nama_id":"Insya","urutan":15},{"id":"imla","kelompok":"arab","nama_ar":"الإملاء","nama_id":"Imla","urutan":16},{"id":"muhadatsah","kelompok":"arab","nama_ar":"المحادثة","nama_id":"Muhadatsah (Arabic Skill)","urutan":17},{"id":"tarjamah","kelompok":"arab","nama_ar":"الترجمة","nama_id":"Tarjamah","urutan":18},{"id":"mutholaah","kelompok":"arab","nama_ar":"المطالعة","nama_id":"Muthala'ah","urutan":19},{"id":"mahfuzhat","kelompok":"arab","nama_ar":"المحفوظات","nama_id":"Mahfuzhat","urutan":20},{"id":"nahwu","kelompok":"arab","nama_ar":"النحو","nama_id":"Nahwu","urutan":21},{"id":"shorof","kelompok":"arab","nama_ar":"الصرف","nama_id":"Sharaf","urutan":22},{"id":"balaghah","kelompok":"arab","nama_ar":"البلاغة","nama_id":"Balaghah","urutan":23},{"id":"b_inggris","kelompok":"inggris","nama_ar":"اللغة الإنجليزية","nama_id":"Bahasa Inggris","urutan":24},{"id":"conversation","kelompok":"inggris","nama_ar":"المحادثة بالإنجليزية","nama_id":"English Conversation (English Skill)","urutan":25},{"id":"grammar","kelompok":"inggris","nama_ar":"قواعد اللغة الإنجليزية","nama_id":"Grammar","urutan":26},{"id":"b_indo","kelompok":"indo","nama_ar":"اللغة الإندونيسية","nama_id":"Bahasa Indonesia","urutan":27},{"id":"mtk","kelompok":"alam","nama_ar":"الرياضيات","nama_id":"Matematika","urutan":28},{"id":"ipa","kelompok":"alam","nama_ar":"العلوم الطبيعية","nama_id":"Ilmu Pengetahuan Alam (IPA)","urutan":29},{"id":"tik","kelompok":"alam","nama_ar":"علوم الحاسوب","nama_id":"Teknologi Informasi (TIK)","urutan":30},{"id":"pkn","kelompok":"sosial","nama_ar":"الوطنية","nama_id":"Pendidikan Kewarganegaraan (PKn)","urutan":31},{"id":"ips","kelompok":"sosial","nama_ar":"العلوم الاجتماعية","nama_id":"Ilmu Pengetahuan Sosial (IPS)","urutan":32},{"id":"akuntansi","kelompok":"sosial","nama_ar":"علم المحاسبة","nama_id":"Akuntansi","urutan":33},{"id":"tarbiyah","kelompok":"mahad","nama_ar":"التربية والتعليم","nama_id":"Tarbiyah wat Ta'lim","urutan":34}],"kelas_mapel":[{"kelas_id":"1Pa","mapel_id":"quran","guru_kode":null,"pakai_maharah":false},{"kelas_id":"1Pa","mapel_id":"tafsir","guru_kode":"AF","pakai_maharah":false},{"kelas_id":"1Pa","mapel_id":"tajwid","guru_kode":"AZ","pakai_maharah":false},{"kelas_id":"1Pa","mapel_id":"hadits","guru_kode":"AZ","pakai_maharah":false},{"kelas_id":"1Pa","mapel_id":"fiqih","guru_kode":"RI","pakai_maharah":false},{"kelas_id":"1Pa","mapel_id":"tarikh","guru_kode":"IM","pakai_maharah":false},{"kelas_id":"1Pa","mapel_id":"tauhid","guru_kode":"AZ","pakai_maharah":false},{"kelas_id":"1Pa","mapel_id":"b_arab","guru_kode":"NH","pakai_maharah":false},{"kelas_id":"1Pa","mapel_id":"khat","guru_kode":"IM","pakai_maharah":false},{"kelas_id":"1Pa","mapel_id":"imla","guru_kode":"IL","pakai_maharah":false},{"kelas_id":"1Pa","mapel_id":"muhadatsah","guru_kode":"IL","pakai_maharah":false},{"kelas_id":"1Pa","mapel_id":"mutholaah","guru_kode":"AA","pakai_maharah":false},{"kelas_id":"1Pa","mapel_id":"mahfuzhat","guru_kode":"AZ","pakai_maharah":false},{"kelas_id":"1Pa","mapel_id":"shorof","guru_kode":"AZ","pakai_maharah":false},{"kelas_id":"1Pa","mapel_id":"b_inggris","guru_kode":"AA","pakai_maharah":false},{"kelas_id":"1Pa","mapel_id":"conversation","guru_kode":"AA","pakai_maharah":false},{"kelas_id":"1Pa","mapel_id":"b_indo","guru_kode":"IL","pakai_maharah":false},{"kelas_id":"1Pa","mapel_id":"mtk","guru_kode":"NH","pakai_maharah":false},{"kelas_id":"1Pa","mapel_id":"ipa","guru_kode":"YP","pakai_maharah":false},{"kelas_id":"1Pa","mapel_id":"tik","guru_kode":"BN","pakai_maharah":false},{"kelas_id":"1Pa","mapel_id":"ips","guru_kode":"IM","pakai_maharah":false},{"kelas_id":"1Pi","mapel_id":"quran","guru_kode":null,"pakai_maharah":false},{"kelas_id":"1Pi","mapel_id":"tafsir","guru_kode":"RH","pakai_maharah":false},{"kelas_id":"1Pi","mapel_id":"tajwid","guru_kode":"RH","pakai_maharah":false},{"kelas_id":"1Pi","mapel_id":"hadits","guru_kode":"NS","pakai_maharah":false},{"kelas_id":"1Pi","mapel_id":"fiqih","guru_kode":"RH","pakai_maharah":false},{"kelas_id":"1Pi","mapel_id":"tarikh","guru_kode":"NS","pakai_maharah":false},{"kelas_id":"1Pi","mapel_id":"tauhid","guru_kode":"RV","pakai_maharah":false},{"kelas_id":"1Pi","mapel_id":"b_arab","guru_kode":"NA","pakai_maharah":false},{"kelas_id":"1Pi","mapel_id":"khat","guru_kode":"NA","pakai_maharah":false},{"kelas_id":"1Pi","mapel_id":"imla","guru_kode":"NS","pakai_maharah":false},{"kelas_id":"1Pi","mapel_id":"muhadatsah","guru_kode":"RV","pakai_maharah":false},{"kelas_id":"1Pi","mapel_id":"mutholaah","guru_kode":"RH","pakai_maharah":false},{"kelas_id":"1Pi","mapel_id":"mahfuzhat","guru_kode":"NA","pakai_maharah":false},{"kelas_id":"1Pi","mapel_id":"shorof","guru_kode":"RV","pakai_maharah":false},{"kelas_id":"1Pi","mapel_id":"b_inggris","guru_kode":"AH","pakai_maharah":false},{"kelas_id":"1Pi","mapel_id":"conversation","guru_kode":"AH","pakai_maharah":false},{"kelas_id":"1Pi","mapel_id":"b_indo","guru_kode":"AH","pakai_maharah":false},{"kelas_id":"1Pi","mapel_id":"mtk","guru_kode":"AH","pakai_maharah":false},{"kelas_id":"1Pi","mapel_id":"ipa","guru_kode":"YP","pakai_maharah":false},{"kelas_id":"1Pi","mapel_id":"tik","guru_kode":"BN","pakai_maharah":false},{"kelas_id":"1Pi","mapel_id":"pkn","guru_kode":"NA","pakai_maharah":false},{"kelas_id":"1Pi","mapel_id":"ips","guru_kode":"NA","pakai_maharah":false},{"kelas_id":"2Pa","mapel_id":"quran","guru_kode":null,"pakai_maharah":false},{"kelas_id":"2Pa","mapel_id":"tafsir","guru_kode":"AF","pakai_maharah":false},{"kelas_id":"2Pa","mapel_id":"tajwid","guru_kode":"AZ","pakai_maharah":false},{"kelas_id":"2Pa","mapel_id":"hadits","guru_kode":"AZ","pakai_maharah":false},{"kelas_id":"2Pa","mapel_id":"fiqih","guru_kode":"AF","pakai_maharah":false},{"kelas_id":"2Pa","mapel_id":"tarikh","guru_kode":"AA","pakai_maharah":false},{"kelas_id":"2Pa","mapel_id":"tauhid","guru_kode":"IM","pakai_maharah":false},{"kelas_id":"2Pa","mapel_id":"khat","guru_kode":"IM","pakai_maharah":false},{"kelas_id":"2Pa","mapel_id":"insya","guru_kode":"IL","pakai_maharah":false},{"kelas_id":"2Pa","mapel_id":"imla","guru_kode":"IL","pakai_maharah":false},{"kelas_id":"2Pa","mapel_id":"muhadatsah","guru_kode":"IL","pakai_maharah":false},{"kelas_id":"2Pa","mapel_id":"mutholaah","guru_kode":"NH","pakai_maharah":false},{"kelas_id":"2Pa","mapel_id":"mahfuzhat","guru_kode":"AZ","pakai_maharah":false},{"kelas_id":"2Pa","mapel_id":"nahwu","guru_kode":"IL","pakai_maharah":false},{"kelas_id":"2Pa","mapel_id":"shorof","guru_kode":"AA","pakai_maharah":false},{"kelas_id":"2Pa","mapel_id":"b_inggris","guru_kode":"NH","pakai_maharah":false},{"kelas_id":"2Pa","mapel_id":"conversation","guru_kode":"AA","pakai_maharah":false},{"kelas_id":"2Pa","mapel_id":"b_indo","guru_kode":"IL","pakai_maharah":false},{"kelas_id":"2Pa","mapel_id":"mtk","guru_kode":"RI","pakai_maharah":false},{"kelas_id":"2Pa","mapel_id":"ipa","guru_kode":"YP","pakai_maharah":false},{"kelas_id":"2Pa","mapel_id":"tik","guru_kode":"BN","pakai_maharah":false},{"kelas_id":"2Pa","mapel_id":"pkn","guru_kode":"IM","pakai_maharah":false},{"kelas_id":"2Pa","mapel_id":"ips","guru_kode":"IM","pakai_maharah":false},{"kelas_id":"2Pi","mapel_id":"quran","guru_kode":null,"pakai_maharah":false},{"kelas_id":"2Pi","mapel_id":"tafsir","guru_kode":"RH","pakai_maharah":false},{"kelas_id":"2Pi","mapel_id":"tajwid","guru_kode":"NS","pakai_maharah":false},{"kelas_id":"2Pi","mapel_id":"hadits","guru_kode":"NS","pakai_maharah":false},{"kelas_id":"2Pi","mapel_id":"fiqih","guru_kode":"NS","pakai_maharah":false},{"kelas_id":"2Pi","mapel_id":"tarikh","guru_kode":"NS","pakai_maharah":false},{"kelas_id":"2Pi","mapel_id":"tauhid","guru_kode":"NA","pakai_maharah":false},{"kelas_id":"2Pi","mapel_id":"khat","guru_kode":"NA","pakai_maharah":false},{"kelas_id":"2Pi","mapel_id":"insya","guru_kode":"NA","pakai_maharah":false},{"kelas_id":"2Pi","mapel_id":"imla","guru_kode":"NS","pakai_maharah":false},{"kelas_id":"2Pi","mapel_id":"muhadatsah","guru_kode":"RH","pakai_maharah":false},{"kelas_id":"2Pi","mapel_id":"mutholaah","guru_kode":"RH","pakai_maharah":false},{"kelas_id":"2Pi","mapel_id":"mahfuzhat","guru_kode":"NA","pakai_maharah":false},{"kelas_id":"2Pi","mapel_id":"nahwu","guru_kode":"RV","pakai_maharah":false},{"kelas_id":"2Pi","mapel_id":"shorof","guru_kode":"RV","pakai_maharah":false},{"kelas_id":"2Pi","mapel_id":"b_inggris","guru_kode":"AH","pakai_maharah":false},{"kelas_id":"2Pi","mapel_id":"conversation","guru_kode":"AH","pakai_maharah":false},{"kelas_id":"2Pi","mapel_id":"b_indo","guru_kode":"AH","pakai_maharah":false},{"kelas_id":"2Pi","mapel_id":"mtk","guru_kode":"AH","pakai_maharah":false},{"kelas_id":"2Pi","mapel_id":"ipa","guru_kode":"YP","pakai_maharah":false},{"kelas_id":"2Pi","mapel_id":"tik","guru_kode":"BN","pakai_maharah":false},{"kelas_id":"2Pi","mapel_id":"pkn","guru_kode":"NA","pakai_maharah":false},{"kelas_id":"2Pi","mapel_id":"ips","guru_kode":"RV","pakai_maharah":false},{"kelas_id":"3Pa","mapel_id":"quran","guru_kode":null,"pakai_maharah":false},{"kelas_id":"3Pa","mapel_id":"tafsir","guru_kode":"AF","pakai_maharah":false},{"kelas_id":"3Pa","mapel_id":"hadits","guru_kode":"IM","pakai_maharah":false},{"kelas_id":"3Pa","mapel_id":"fiqih","guru_kode":"AF","pakai_maharah":false},{"kelas_id":"3Pa","mapel_id":"ushul_fiqih","guru_kode":"RI","pakai_maharah":false},{"kelas_id":"3Pa","mapel_id":"tarikh","guru_kode":"AA","pakai_maharah":false},{"kelas_id":"3Pa","mapel_id":"dinul_islam","guru_kode":"ZB","pakai_maharah":false},{"kelas_id":"3Pa","mapel_id":"khat","guru_kode":"IM","pakai_maharah":false},{"kelas_id":"3Pa","mapel_id":"insya","guru_kode":"IL","pakai_maharah":false},{"kelas_id":"3Pa","mapel_id":"imla","guru_kode":"IL","pakai_maharah":false},{"kelas_id":"3Pa","mapel_id":"muhadatsah","guru_kode":"IL","pakai_maharah":false},{"kelas_id":"3Pa","mapel_id":"tarjamah","guru_kode":"AA","pakai_maharah":false},{"kelas_id":"3Pa","mapel_id":"mutholaah","guru_kode":"NH","pakai_maharah":false},{"kelas_id":"3Pa","mapel_id":"mahfuzhat","guru_kode":"AZ","pakai_maharah":false},{"kelas_id":"3Pa","mapel_id":"nahwu","guru_kode":"SM","pakai_maharah":false},{"kelas_id":"3Pa","mapel_id":"shorof","guru_kode":"AA","pakai_maharah":false},{"kelas_id":"3Pa","mapel_id":"b_inggris","guru_kode":"NH","pakai_maharah":false},{"kelas_id":"3Pa","mapel_id":"conversation","guru_kode":"AA","pakai_maharah":false},{"kelas_id":"3Pa","mapel_id":"grammar","guru_kode":"NH","pakai_maharah":false},{"kelas_id":"3Pa","mapel_id":"b_indo","guru_kode":"IL","pakai_maharah":false},{"kelas_id":"3Pa","mapel_id":"mtk","guru_kode":"YP","pakai_maharah":false},{"kelas_id":"3Pa","mapel_id":"ipa","guru_kode":"YP","pakai_maharah":false},{"kelas_id":"3Pa","mapel_id":"tik","guru_kode":"BN","pakai_maharah":false},{"kelas_id":"3Pa","mapel_id":"pkn","guru_kode":"IM","pakai_maharah":false},{"kelas_id":"3Pa","mapel_id":"ips","guru_kode":"IM","pakai_maharah":false},{"kelas_id":"3Pa","mapel_id":"tarbiyah","guru_kode":"ZB","pakai_maharah":false},{"kelas_id":"3Pi","mapel_id":"quran","guru_kode":null,"pakai_maharah":false},{"kelas_id":"3Pi","mapel_id":"tafsir","guru_kode":"RH","pakai_maharah":false},{"kelas_id":"3Pi","mapel_id":"hadits","guru_kode":"RV","pakai_maharah":false},{"kelas_id":"3Pi","mapel_id":"fiqih","guru_kode":"NS","pakai_maharah":false},{"kelas_id":"3Pi","mapel_id":"ushul_fiqih","guru_kode":"RI","pakai_maharah":false},{"kelas_id":"3Pi","mapel_id":"tarikh","guru_kode":"NS","pakai_maharah":false},{"kelas_id":"3Pi","mapel_id":"dinul_islam","guru_kode":"ZB","pakai_maharah":false},{"kelas_id":"3Pi","mapel_id":"khat","guru_kode":"NA","pakai_maharah":false},{"kelas_id":"3Pi","mapel_id":"insya","guru_kode":"NA","pakai_maharah":false},{"kelas_id":"3Pi","mapel_id":"imla","guru_kode":"NS","pakai_maharah":false},{"kelas_id":"3Pi","mapel_id":"muhadatsah","guru_kode":"NA","pakai_maharah":false},{"kelas_id":"3Pi","mapel_id":"tarjamah","guru_kode":"RH","pakai_maharah":false},{"kelas_id":"3Pi","mapel_id":"mutholaah","guru_kode":"RH","pakai_maharah":false},{"kelas_id":"3Pi","mapel_id":"mahfuzhat","guru_kode":"NA","pakai_maharah":false},{"kelas_id":"3Pi","mapel_id":"nahwu","guru_kode":"SM","pakai_maharah":false},{"kelas_id":"3Pi","mapel_id":"shorof","guru_kode":"RV","pakai_maharah":false},{"kelas_id":"3Pi","mapel_id":"b_inggris","guru_kode":"RV","pakai_maharah":false},{"kelas_id":"3Pi","mapel_id":"conversation","guru_kode":"AH","pakai_maharah":false},{"kelas_id":"3Pi","mapel_id":"grammar","guru_kode":"AH","pakai_maharah":false},{"kelas_id":"3Pi","mapel_id":"b_indo","guru_kode":"AH","pakai_maharah":false},{"kelas_id":"3Pi","mapel_id":"mtk","guru_kode":"YP","pakai_maharah":false},{"kelas_id":"3Pi","mapel_id":"ipa","guru_kode":"YP","pakai_maharah":false},{"kelas_id":"3Pi","mapel_id":"tik","guru_kode":"BN","pakai_maharah":false},{"kelas_id":"3Pi","mapel_id":"pkn","guru_kode":"AH","pakai_maharah":false},{"kelas_id":"3Pi","mapel_id":"ips","guru_kode":"RV","pakai_maharah":false},{"kelas_id":"3Pi","mapel_id":"tarbiyah","guru_kode":"ZB","pakai_maharah":false},{"kelas_id":"IntPa","mapel_id":"quran","guru_kode":null,"pakai_maharah":false},{"kelas_id":"IntPa","mapel_id":"tafsir","guru_kode":"AF","pakai_maharah":false},{"kelas_id":"IntPa","mapel_id":"tajwid","guru_kode":"AZ","pakai_maharah":false},{"kelas_id":"IntPa","mapel_id":"hadits","guru_kode":"AF","pakai_maharah":false},{"kelas_id":"IntPa","mapel_id":"fiqih","guru_kode":"RI","pakai_maharah":false},{"kelas_id":"IntPa","mapel_id":"ushul_fiqih","guru_kode":"RI","pakai_maharah":false},{"kelas_id":"IntPa","mapel_id":"faraid","guru_kode":"RI","pakai_maharah":false},{"kelas_id":"IntPa","mapel_id":"tarikh","guru_kode":"AA","pakai_maharah":false},{"kelas_id":"IntPa","mapel_id":"tauhid","guru_kode":"IM","pakai_maharah":false},{"kelas_id":"IntPa","mapel_id":"dinul_islam","guru_kode":"ZB","pakai_maharah":false},{"kelas_id":"IntPa","mapel_id":"khat","guru_kode":"IM","pakai_maharah":false},{"kelas_id":"IntPa","mapel_id":"insya","guru_kode":"IL","pakai_maharah":false},{"kelas_id":"IntPa","mapel_id":"imla","guru_kode":"IL","pakai_maharah":false},{"kelas_id":"IntPa","mapel_id":"tarjamah","guru_kode":"AA","pakai_maharah":false},{"kelas_id":"IntPa","mapel_id":"mutholaah","guru_kode":"AA","pakai_maharah":false},{"kelas_id":"IntPa","mapel_id":"mahfuzhat","guru_kode":"AZ","pakai_maharah":false},{"kelas_id":"IntPa","mapel_id":"nahwu","guru_kode":"SM","pakai_maharah":false},{"kelas_id":"IntPa","mapel_id":"shorof","guru_kode":"AA","pakai_maharah":false},{"kelas_id":"IntPa","mapel_id":"balaghah","guru_kode":"AM","pakai_maharah":false},{"kelas_id":"IntPa","mapel_id":"b_inggris","guru_kode":"BN","pakai_maharah":false},{"kelas_id":"IntPa","mapel_id":"grammar","guru_kode":"BN","pakai_maharah":false},{"kelas_id":"IntPa","mapel_id":"mtk","guru_kode":"YP","pakai_maharah":false},{"kelas_id":"IntPa","mapel_id":"ipa","guru_kode":"YP","pakai_maharah":false},{"kelas_id":"IntPa","mapel_id":"tik","guru_kode":"BN","pakai_maharah":false},{"kelas_id":"IntPa","mapel_id":"tarbiyah","guru_kode":"ZB","pakai_maharah":false},{"kelas_id":"5Pa","mapel_id":"quran","guru_kode":null,"pakai_maharah":false},{"kelas_id":"5Pa","mapel_id":"tafsir","guru_kode":"AM","pakai_maharah":false},{"kelas_id":"5Pa","mapel_id":"hadits","guru_kode":"AF","pakai_maharah":false},{"kelas_id":"5Pa","mapel_id":"mushthalah","guru_kode":"RI","pakai_maharah":false},{"kelas_id":"5Pa","mapel_id":"fiqih","guru_kode":"AF","pakai_maharah":false},{"kelas_id":"5Pa","mapel_id":"ushul_fiqih","guru_kode":"RI","pakai_maharah":false},{"kelas_id":"5Pa","mapel_id":"faraid","guru_kode":"RI","pakai_maharah":false},{"kelas_id":"5Pa","mapel_id":"tarikh","guru_kode":"AA","pakai_maharah":false},{"kelas_id":"5Pa","mapel_id":"adyan","guru_kode":"ZB","pakai_maharah":false},{"kelas_id":"5Pa","mapel_id":"insya","guru_kode":"IL","pakai_maharah":false},{"kelas_id":"5Pa","mapel_id":"tarjamah","guru_kode":"AZ","pakai_maharah":false},{"kelas_id":"5Pa","mapel_id":"mahfuzhat","guru_kode":"SM","pakai_maharah":false},{"kelas_id":"5Pa","mapel_id":"nahwu","guru_kode":"SM","pakai_maharah":false},{"kelas_id":"5Pa","mapel_id":"balaghah","guru_kode":"AM","pakai_maharah":false},{"kelas_id":"5Pa","mapel_id":"b_inggris","guru_kode":"BN","pakai_maharah":false},{"kelas_id":"5Pa","mapel_id":"grammar","guru_kode":"BN","pakai_maharah":false},{"kelas_id":"5Pa","mapel_id":"b_indo","guru_kode":"IL","pakai_maharah":false},{"kelas_id":"5Pa","mapel_id":"pkn","guru_kode":"IM","pakai_maharah":false},{"kelas_id":"5Pa","mapel_id":"ips","guru_kode":"RI","pakai_maharah":false},{"kelas_id":"5Pa","mapel_id":"akuntansi","guru_kode":"RI","pakai_maharah":false},{"kelas_id":"5Pa","mapel_id":"tarbiyah","guru_kode":"AM","pakai_maharah":false}],"santri":[{"nama":"Maulana Rahman Yusuf","kelas_id":"1Pa","id":"zvh5zsq","nama_ar":"مَوْلَانَا رَحْمٰن يُوسُف","pp":"Pa","urutan":1,"nisn":null,"nis":null},{"nama":"Muhammad Ibrahim El-Mahir Jamil","kelas_id":"1Pa","id":"sgemcuw","nama_ar":"مُحَمَّد إِبْرَاهِيم الْمَاهِر جَمِيل","pp":"Pa","urutan":2,"nisn":null,"nis":null},{"nama":"Muhammad Fadlan Muharram","kelas_id":"1Pa","id":"mecz7nw","nama_ar":"مُحَمَّد فَضْلَان مُحَرَّم","pp":"Pa","urutan":3,"nisn":null,"nis":null},{"nama":"Muhammad Rifky Al-Faruk","kelas_id":"1Pa","id":"bcwpx24","nama_ar":"مُحَمَّد رِفْقِي الْفَارُوق","pp":"Pa","urutan":4,"nisn":null,"nis":null},{"nama":"Muhammad Abdurrohman Nurruslan","kelas_id":"1Pa","id":"ek5s40q","nama_ar":"مُحَمَّد عَبْدُ الرَّحْمٰن نُور رُسْلَان","pp":"Pa","urutan":5,"nisn":null,"nis":null},{"nama":"Nahdan Riandi","kelas_id":"1Pa","id":"5yae964","nama_ar":"نَهْدَان رِيَانْدِي","pp":"Pa","urutan":6,"nisn":null,"nis":null},{"nama":"Muhammad Risa Sunarya","kelas_id":"1Pa","id":"wce75us","nama_ar":"مُحَمَّد رِيسَا سُونَارْيَا","pp":"Pa","urutan":7,"nisn":null,"nis":null},{"nama":"Muhammad Rayyan Aqil","kelas_id":"1Pa","id":"26eyz3u","nama_ar":"مُحَمَّد رَيَّان عَاقِل","pp":"Pa","urutan":8,"nisn":null,"nis":null},{"nama":"Uwais Al-Qorni","kelas_id":"1Pa","id":"f9sukc2","nama_ar":"أُوَيْس الْقَرْنِي","pp":"Pa","urutan":9,"nisn":null,"nis":null},{"nama":"Tian Saputra","kelas_id":"1Pa","id":"f6pxrh3","nama_ar":"تِيَان سَابُوتْرَا","pp":"Pa","urutan":10,"nisn":null,"nis":null},{"nama":"Danish Syakieb Hidayat","kelas_id":"1Pa","id":"3pk4g6q","nama_ar":"دَانِيش شَكِيب هِدَايَة","pp":"Pa","urutan":11,"nisn":null,"nis":null},{"nama":"Muhammad Azka Asy syuhada","kelas_id":"1Pa","id":"i540mji","nama_ar":"مُحَمَّد أَزْكَى الشُّهَدَاء","pp":"Pa","urutan":12,"nisn":null,"nis":null},{"nama":"Muhammad Ibad Syahmi","kelas_id":"1Pa","id":"e4f2bdy","nama_ar":"مُحَمَّد عِبَاد شَهْمِي","pp":"Pa","urutan":13,"nisn":null,"nis":null},{"nama":"Muhammad Fikri Al-Basit","kelas_id":"1Pa","id":"im355tf","nama_ar":"مُحَمَّد فِكْرِي الْبَاسِط","pp":"Pa","urutan":14,"nisn":null,"nis":null},{"nama":"Achmad Syarif Hidayatullah","kelas_id":"1Pa","id":"rt5o1so","nama_ar":"أَحْمَد شَرِيف هِدَايَةُ اللّٰه","pp":"Pa","urutan":15,"nisn":null,"nis":null},{"nama":"Muhammad Rafli Riswandi","kelas_id":"1Pa","id":"r7c7mmr","nama_ar":"مُحَمَّد رَافْلِي رِيسْوَانْدِي","pp":"Pa","urutan":16,"nisn":null,"nis":null},{"nama":"Muhammad Fadlan Fadillah","kelas_id":"1Pa","id":"ismgxwc","nama_ar":"مُحَمَّد فَضْلَان فَضِيلَة","pp":"Pa","urutan":17,"nisn":null,"nis":null},{"nama":"Gibran Omarovic Danendra","kelas_id":"1Pa","id":"ooew04h","nama_ar":"جِبْرَان أُومَارُوفِيتْش دَانِينْدْرَا","pp":"Pa","urutan":18,"nisn":null,"nis":null},{"nama":"Muhammad Hadi Al Gofar","kelas_id":"1Pa","id":"2cdosbh","nama_ar":"مُحَمَّد هَادِي الْغَفَّار","pp":"Pa","urutan":19,"nisn":null,"nis":null},{"nama":"Ahsan Ar Rasyid","kelas_id":"1Pa","id":"scjw29m","nama_ar":"أَحْسَن الرَّشِيد","pp":"Pa","urutan":20,"nisn":null,"nis":null},{"nama":"Muhamad Nur Alamsyah","kelas_id":"1Pa","id":"u39tgks","nama_ar":"مُحَمَّد نُور عَالَمْشَاه","pp":"Pa","urutan":21,"nisn":null,"nis":null},{"nama":"Rafa Saputra","kelas_id":"2Pa","id":"dc1mcbl","nama_ar":"رَافَا سَابُوتْرَا","pp":"Pa","urutan":1,"nisn":null,"nis":null},{"nama":"Muhammad Alwi Al-Gifari","kelas_id":"2Pa","id":"xcwjebj","nama_ar":"مُحَمَّد عَلْوِي الْغِفَارِي","pp":"Pa","urutan":2,"nisn":null,"nis":null},{"nama":"Abdul Rasyid Fayyadh","kelas_id":"2Pa","id":"ple489n","nama_ar":"عَبْدُ الرَّشِيد فَيَّاض","pp":"Pa","urutan":3,"nisn":null,"nis":null},{"nama":"Muhammad Alief Abdul Riziq","kelas_id":"2Pa","id":"ug7yoi1","nama_ar":"مُحَمَّد أَلِيف عَبْدُ الرِّزْق","pp":"Pa","urutan":4,"nisn":null,"nis":null},{"nama":"Akhawira Alfarizky Saputra","kelas_id":"2Pa","id":"n26n2bv","nama_ar":"أَخَاوِيرَا الْفَارِزْقِي سَابُوتْرَا","pp":"Pa","urutan":5,"nisn":null,"nis":null},{"nama":"Muhammad Dareel","kelas_id":"2Pa","id":"bvzhu4g","nama_ar":"مُحَمَّد دَارِيل","pp":"Pa","urutan":6,"nisn":null,"nis":null},{"nama":"Jevski Fratama","kelas_id":"2Pa","id":"bpp9cao","nama_ar":"جِيفْسْكِي فْرَاتَامَا","pp":"Pa","urutan":7,"nisn":null,"nis":null},{"nama":"Hildan Allyatar","kelas_id":"2Pa","id":"d4zc1hk","nama_ar":"هِيلْدَان أَلْيَاتَار","pp":"Pa","urutan":8,"nisn":null,"nis":null},{"nama":"Ridho Surya Prasetyo","kelas_id":"2Pa","id":"hxqozjs","nama_ar":"رِضَا سُورْيَا بْرَاسِيتْيُو","pp":"Pa","urutan":9,"nisn":null,"nis":null},{"nama":"Andika Febriansyah","kelas_id":"2Pa","id":"1rjz4wl","nama_ar":"أَنْدِيكَا فِيبْرِيَانْشَاه","pp":"Pa","urutan":10,"nisn":null,"nis":null},{"nama":"Anggi Ramadani","kelas_id":"2Pa","id":"mla05n5","nama_ar":"أَنْغِي رَمَضَانِي","pp":"Pa","urutan":11,"nisn":null,"nis":null},{"nama":"Muhammad Dzaka Al-Ghozy","kelas_id":"2Pa","id":"cmjket0","nama_ar":"مُحَمَّد ذَكَا الْغَازِي","pp":"Pa","urutan":12,"nisn":null,"nis":null},{"nama":"Nauval Haikal Pratama","kelas_id":"2Pa","id":"q682bth","nama_ar":"نَوْفَل هَيْكَل بْرَاتَامَا","pp":"Pa","urutan":13,"nisn":null,"nis":null},{"nama":"Muhammad Wildan Ahsan","kelas_id":"2Pa","id":"8zzk5jq","nama_ar":"مُحَمَّد وِلْدَان أَحْسَن","pp":"Pa","urutan":14,"nisn":null,"nis":null},{"nama":"Muhamad Wildan Arifin","kelas_id":"3Pa","id":"zh1p6vs","nama_ar":"مُحَمَّد وِلْدَان عَارِفِين","pp":"Pa","urutan":1,"nisn":null,"nis":null},{"nama":"Rizki Purnama Ramadhani","kelas_id":"3Pa","id":"drol2wi","nama_ar":"رِزْقِي بُورْنَامَا رَمَضَانِي","pp":"Pa","urutan":2,"nisn":null,"nis":null},{"nama":"Lukman Nur Hakim","kelas_id":"3Pa","id":"fmbc535","nama_ar":"لُقْمَان نُور حَكِيم","pp":"Pa","urutan":3,"nisn":null,"nis":null},{"nama":"Muhammad Zein Al-Ghozali","kelas_id":"3Pa","id":"vz3mkyn","nama_ar":"مُحَمَّد زَيْن الْغَزَالِي","pp":"Pa","urutan":4,"nisn":null,"nis":null},{"nama":"Virgo","kelas_id":"3Pa","id":"rdx309i","nama_ar":"فِيرْغُو","pp":"Pa","urutan":5,"nisn":null,"nis":null},{"nama":"Muhammad Akbar Pratama","kelas_id":"3Pa","id":"6a92j23","nama_ar":"مُحَمَّد أَكْبَر بْرَاتَامَا","pp":"Pa","urutan":6,"nisn":null,"nis":null},{"nama":"Muhamad Zidan Ramdani","kelas_id":"3Pa","id":"qhexhx2","nama_ar":"مُحَمَّد زَيْدَان رَمَضَانِي","pp":"Pa","urutan":7,"nisn":null,"nis":null},{"nama":"Muhammad Albi Salman Saputra","kelas_id":"3Pa","id":"5aq1izk","nama_ar":"مُحَمَّد أَلْبِي سَلْمَان سَابُوتْرَا","pp":"Pa","urutan":8,"nisn":null,"nis":null},{"nama":"Fadhal Harith","kelas_id":"IntPa","id":"jcd6ie9","nama_ar":"فَضْل حَارِث","pp":"Pa","urutan":1,"nisn":null,"nis":null},{"nama":"Ridhotul Iffat","kelas_id":"IntPa","id":"5gdqd4v","nama_ar":"رِضَاةُ الْعِفَّة","pp":"Pa","urutan":2,"nisn":null,"nis":null},{"nama":"Muhammad Shafar Azami","kelas_id":"IntPa","id":"64v2586","nama_ar":"مُحَمَّد صَفَر عَزَامِي","pp":"Pa","urutan":3,"nisn":null,"nis":null},{"nama":"Dede Ramdani","kelas_id":"IntPa","id":"t4ps38j","nama_ar":"دِيدِي رَمَضَانِي","pp":"Pa","urutan":4,"nisn":null,"nis":null},{"nama":"Zulqarnayn","kelas_id":"IntPa","id":"ko466rh","nama_ar":"ذُو الْقَرْنَيْن","pp":"Pa","urutan":5,"nisn":null,"nis":null},{"nama":"Irpan Aidil Faizin","kelas_id":"5Pa","id":"7912fv3","nama_ar":"إِيرْفَان عَيْدِ الْفَائِزِين","pp":"Pa","urutan":1,"nisn":null,"nis":null},{"nama":"Muhammad Miftah Muhtaram","kelas_id":"5Pa","id":"gqq0l1e","nama_ar":"مُحَمَّد مِفْتَاح مُحْتَرَم","pp":"Pa","urutan":2,"nisn":null,"nis":null},{"nama":"Fayyadh Aghil","kelas_id":"5Pa","id":"xqphpgm","nama_ar":"فَيَّاض عَاغِل","pp":"Pa","urutan":3,"nisn":null,"nis":null},{"nama":"Muhammad Raffi Putra Lasmana","kelas_id":"5Pa","id":"gpc1z2q","nama_ar":"مُحَمَّد رَافِي بُوتْرَا لَاسْمَانَا","pp":"Pa","urutan":4,"nisn":null,"nis":null},{"nama":"Kanza Oktaviani Safari","kelas_id":"1Pi","id":"qspkrxb","nama_ar":"كَنْزَا أُوكْتَافِيَانِي سَفَرِي","pp":"Pi","urutan":1,"nisn":null,"nis":null},{"nama":"Nur Assyifa Alifa","kelas_id":"1Pi","id":"cco9bew","nama_ar":"نُور الشِّفَاء أَلِيفَا","pp":"Pi","urutan":2,"nisn":null,"nis":null},{"nama":"Syarah","kelas_id":"1Pi","id":"sdo4fgs","nama_ar":"سَارَة","pp":"Pi","urutan":3,"nisn":null,"nis":null},{"nama":"Adilla Febriana Bilqis","kelas_id":"1Pi","id":"d71exj3","nama_ar":"عَادِلَة فِيبْرِيَانَا بِلْقِيس","pp":"Pi","urutan":4,"nisn":null,"nis":null},{"nama":"Aira Syhanaz Zaneta","kelas_id":"1Pi","id":"3lkqprk","nama_ar":"أَيْرَا شَهْنَاز زَانِيتَا","pp":"Pi","urutan":5,"nisn":null,"nis":null},{"nama":"Azumy Nazwa Fayruz","kelas_id":"1Pi","id":"alx0o5q","nama_ar":"أَزُومِي نَجْوَى فَيْرُوز","pp":"Pi","urutan":6,"nisn":null,"nis":null},{"nama":"Siti Sahila Maulida","kelas_id":"1Pi","id":"6acsroo","nama_ar":"سِتِّي سَهِيلَة مَوْلِدَة","pp":"Pi","urutan":7,"nisn":null,"nis":null},{"nama":"Resti Syabani","kelas_id":"1Pi","id":"in9ylnz","nama_ar":"رِيسْتِي شَعْبَانِي","pp":"Pi","urutan":8,"nisn":null,"nis":null},{"nama":"Azka Sevania Putri","kelas_id":"2Pi","id":"b72hk3w","nama_ar":"أَزْكَى سِيفَانِيَا بُوتْرِي","pp":"Pi","urutan":1,"nisn":null,"nis":null},{"nama":"Siti Nur Sagita","kelas_id":"2Pi","id":"j84qczy","nama_ar":"سِتِّي نُور سَاغِيتَا","pp":"Pi","urutan":2,"nisn":null,"nis":null},{"nama":"Syahla Sahila Rhamadani","kelas_id":"2Pi","id":"3qzgko0","nama_ar":"شَهْلَاء سَهِيلَة رَمَضَانِي","pp":"Pi","urutan":3,"nisn":null,"nis":null},{"nama":"Nurmaulida Azzahra Mardanniel","kelas_id":"2Pi","id":"zroq5t0","nama_ar":"نُور مَوْلِدَة الزَّهْرَاء مَارْدَانِييل","pp":"Pi","urutan":4,"nisn":null,"nis":null},{"nama":"Nibras Naila","kelas_id":"2Pi","id":"zuzwibz","nama_ar":"نِبْرَاس نَائِلَة","pp":"Pi","urutan":5,"nisn":null,"nis":null},{"nama":"Naysila Aulia Apriani","kelas_id":"2Pi","id":"1dmcc6t","nama_ar":"نَايْسِيلَا أَوْلِيَا أَبْرِيَانِي","pp":"Pi","urutan":6,"nisn":null,"nis":null},{"nama":"Syakira Agni Septia Idris","kelas_id":"2Pi","id":"gujp3vx","nama_ar":"شَاكِرَة أَغْنِي سِيبْتِيَا إِدْرِيس","pp":"Pi","urutan":7,"nisn":null,"nis":null},{"nama":"Raisa Shafwa Diwani Rahmi","kelas_id":"2Pi","id":"ggh01im","nama_ar":"رَئِيسَة صَفْوَة دِيوَانِي رَحْمِي","pp":"Pi","urutan":8,"nisn":null,"nis":null},{"nama":"Kaeira Rafika","kelas_id":"3Pi","id":"1ppwtuo","nama_ar":"كَايِيرَا رَفِيقَة","pp":"Pi","urutan":1,"nisn":null,"nis":null},{"nama":"Sabrina Sheryl Prichilia","kelas_id":"3Pi","id":"5rq83sf","nama_ar":"سَابْرِينَا شِيرِيل بْرِيشِيلْيَا","pp":"Pi","urutan":2,"nisn":null,"nis":null},{"nama":"Kaisya Satika Humaira","kelas_id":"3Pi","id":"7hss6po","nama_ar":"كَايْشَا سَاتِيكَا حُمَيْرَاء","pp":"Pi","urutan":3,"nisn":null,"nis":null},{"nama":"Siti Raisyara Nadifa","kelas_id":"3Pi","id":"yytomzf","nama_ar":"سِتِّي رَيْشَارَا نَدِيفَة","pp":"Pi","urutan":4,"nisn":null,"nis":null},{"nama":"Siti Septiani","kelas_id":"3Pi","id":"vvji8bz","nama_ar":"سِتِّي سِيبْتِيَانِي","pp":"Pi","urutan":5,"nisn":null,"nis":null},{"nama":"Dinda Syakira Rahmah","kelas_id":"3Pi","id":"gmcii82","nama_ar":"دِينْدَا شَاكِرَة رَحْمَة","pp":"Pi","urutan":6,"nisn":null,"nis":null},{"nama":"Safira Nur Azizah","kelas_id":"3Pi","id":"4mvp2p0","nama_ar":"سَفِيرَا نُور عَزِيزَة","pp":"Pi","urutan":7,"nisn":null,"nis":null},{"nama":"Risnawati","kelas_id":"3Pi","id":"0qqtk4s","nama_ar":"رِيسْنَاوَاتِي","pp":"Pi","urutan":8,"nisn":null,"nis":null},{"nama":"Syarah Busrha","kelas_id":"3Pi","id":"hrdy2z0","nama_ar":"شَارَة بُشْرَى","pp":"Pi","urutan":9,"nisn":null,"nis":null}],"bank":[{"id":"ibadah-A","jenis":"ibadah","predikat":"A","teks_ar":"يحافظ على العبادة بإخلاص وانتظام، ويحرص على الدعاء قبل الأنشطة وبعدها، ويبادر بإلقاء السلام والرد عليه","teks_id":"Sangat menjaga ibadah dengan ikhlas dan teratur, selalu berdoa sebelum dan sesudah kegiatan, serta terbiasa memberi dan menjawab salam."},{"id":"ibadah-B","jenis":"ibadah","predikat":"B","teks_ar":"روحانية في الطبيعة والعبادة. تعود بشكل أفضل الدعاء قبل الأنشطة وبعدها وأداء العبادة وإلقاء السلام والرد عليه","teks_id":"Sikap spiritual dan kehidupan beribadahnya mulai berkembang; terbiasa berdoa sebelum dan sesudah kegiatan, menjalankan ibadah, memberi dan menjawab salam."},{"id":"ibadah-C","jenis":"ibadah","predikat":"C","teks_ar":"يؤدي العبادة ولكنه يحتاج إلى مزيد من المحافظة والانتظام والتذكير","teks_id":"Sudah menjalankan ibadah, namun masih perlu ditingkatkan kedisiplinan dan keteraturannya."},{"id":"ibadah-D","jenis":"ibadah","predikat":"D","teks_ar":"يحتاج إلى توجيه وإرشاد مستمر في أداء العبادة والمحافظة عليها","teks_id":"Masih memerlukan bimbingan dan pendampingan yang terus-menerus dalam menjalankan ibadah."},{"id":"suluk-A","jenis":"suluk","predikat":"A","teks_ar":"يتحلى بالأخلاق الكريمة والأدب في كل الأنشطة، ويحترم الأساتذة والزملاء، ويتصف بالانضباط والمسؤولية","teks_id":"Berakhlak mulia dan beradab dalam setiap kegiatan, menghormati guru dan teman, disiplin serta bertanggung jawab."},{"id":"suluk-B","jenis":"suluk","predikat":"B","teks_ar":"تعود بالأخلاق وكذلك التسامح في كل نشاط من أنشطة الحياة، ويقدم التحيات ويجيب عليها بأدب، ودائمًا بحماس وانضباط","teks_id":"Etika, moral, dan toleransinya baik dalam setiap kegiatan; terbiasa bersikap santun, peduli, percaya diri, disiplin, dan bertanggung jawab."},{"id":"suluk-C","jenis":"suluk","predikat":"C","teks_ar":"سلوكه حسن في الجملة، ولكنه يحتاج إلى مزيد من الانضباط والأدب","teks_id":"Perilakunya cukup baik, namun masih perlu meningkatkan kedisiplinan dan sopan santun."},{"id":"suluk-D","jenis":"suluk","predikat":"D","teks_ar":"يحتاج إلى توجيه جاد في تحسين سلوكه وأدبه مع الآخرين","teks_id":"Memerlukan pembinaan yang sungguh-sungguh dalam memperbaiki perilaku dan adabnya kepada orang lain."},{"id":"sosial-A","jenis":"sosial","predikat":"A","teks_ar":"يتعامل مع الآخرين بلطف واهتمام، واثق بنفسه، متعاون، وقدوة حسنة لزملائه","teks_id":"Bergaul dengan santun dan penuh kepedulian, percaya diri, suka bekerja sama, serta menjadi teladan bagi teman-temannya."},{"id":"sosial-B","jenis":"sosial","predikat":"B","teks_ar":"تعود على أن يكون مهذبًا ومهتمًا وواثقًا بالنفس ومنضبطًا ومسؤولًا وازداد أيضًا من قيمته","teks_id":"Senantiasa bersikap santun, peduli, percaya diri, disiplin, dan bertanggung jawab, serta terus meningkat."},{"id":"sosial-C","jenis":"sosial","predikat":"C","teks_ar":"يتفاعل مع زملائه بشكل مقبول، ويحتاج إلى زيادة الاهتمام والتعاون","teks_id":"Cukup baik dalam bergaul, namun perlu meningkatkan kepedulian dan kerja sama dengan teman."},{"id":"sosial-D","jenis":"sosial","predikat":"D","teks_ar":"يحتاج إلى توجيه في التعامل مع الآخرين والاندماج في البيئة","teks_id":"Memerlukan bimbingan dalam bergaul dan menyesuaikan diri dengan lingkungan."},{"id":"nazhafah-A","jenis":"nazhafah","predikat":"A","teks_ar":"يحافظ دائمًا على نظافة نفسه وملابسه وغرفته وبيئته","teks_id":"Selalu menjaga kebersihan diri, pakaian, kamar, dan lingkungannya."},{"id":"nazhafah-B","jenis":"nazhafah","predikat":"B","teks_ar":"يحافظ على نظافة نفسه وبيئته، ويتمتع بسلوك اجتماعي حسن في بيئته","teks_id":"Menjaga kebersihan diri dan lingkungan, serta bersosialisasi dengan baik di lingkungannya."},{"id":"nazhafah-C","jenis":"nazhafah","predikat":"C","teks_ar":"يحافظ على النظافة أحيانًا، ويحتاج إلى مزيد من العناية والانتظام","teks_id":"Kadang-kadang menjaga kebersihan, namun masih perlu lebih teratur dan peduli."},{"id":"nazhafah-D","jenis":"nazhafah","predikat":"D","teks_ar":"يحتاج إلى تذكير مستمر بالمحافظة على نظافة نفسه وبيئته","teks_id":"Perlu terus diingatkan untuk menjaga kebersihan diri dan lingkungannya."},{"id":"tanbih-1","jenis":"tanbih","predikat":null,"teks_ar":"وعليك أن تكون أكثر اجتهادًا وجدية في الدراسة والعبادة، احترم زملاءك وكن صادقًا مع الآخرين، احترم الوالدين والمعلمين ومن هو أكبر منك، وأظهر أنك لست كسولًا، وكن متواضعًا كسنبلة الأرز، مهذبًا مع الآخرين.","teks_id":"Kamu harus lebih rajin dan serius belajar dan beribadah. Hargai sesama teman dan jujurlah kepada orang lain. Hormati orang tua, guru, serta orang yang lebih dewasa darimu. Tunjukkan bahwa kamu tidak malas, dan tunjukkan sikap rendah hati seperti padi serta bersikaplah sopan dan santun kepada sesama."},{"id":"tanbih-2","jenis":"tanbih","predikat":null,"teks_ar":"أحسنت! حافظ على اجتهادك وتفوقك، وكن قدوة حسنة لزملائك، واستمر في حفظ القرآن وتدبره.","teks_id":"Bagus sekali! Pertahankan kesungguhan dan prestasimu, jadilah teladan bagi teman-temanmu, dan teruslah menghafal serta mentadabburi Al-Qur'an."},{"id":"tanbih-3","jenis":"tanbih","predikat":null,"teks_ar":"زد من اهتمامك بالمواد التي لم تبلغ فيها المعيار، واطلب المساعدة من أساتذتك، ونظّم وقتك للمذاكرة.","teks_id":"Tingkatkan perhatianmu pada mata pelajaran yang belum mencapai KKM, jangan ragu bertanya kepada ustadz/ustadzah, dan aturlah waktu belajarmu dengan baik."}]};/*SEED-END*/
+
+/* =====================================================================
+   KONFIGURASI SERVER — isi setelah project Supabase dibuat
+   (Project Settings -> API: Project URL dan anon public key)
+   ===================================================================== */
+const SB_URL = "";
+const SB_KEY = "";
+const SERVER_SIAP = !!(SB_URL && SB_KEY);
+
+const PESANTREN = {
+  nama: "PESANTREN TADABBUR AL-QUR'AN AMSA001",
+  sub: "MU'ADALAH MU'ALLIMIEN",
+  alamat1: "Jl. Cikopo Selatan, Gg. Yulias, Kampung Sukabirus, RT 05 RW 06, Desa Gadog,",
+  alamat2: "Kec. Megamendung, Kab. Bogor, Jawa Barat 16770",
+  kontak: "NSP: 510232011646 | Telp. (0251) 8262913 | Website: www.ptqamsa.id"
+};
+const AKUN = [
+  { id:"admin", role:"admin", label:"Bagian Pengajaran", email:"pengajaran@ptqamsa.id" },
+  { id:"pembaca", role:"pembaca", label:"Pimpinan (lihat saja)", email:"pimpinan@ptqamsa.id" },
+  ...SEED.kelas.map(k => ({ id:"wali-"+k.id, role:"wali", kelas:k.id, label:"Wali " + k.nama, email:"wali."+k.id.toLowerCase()+"@ptqamsa.id" }))
+];
+const K_SESI = "raportDigital.sesi", K_CACHE = "raportDigital.cache", K_OUT = "raportDigital.outbox", K_DEMO = "raportDigital.demo";
+
+/* ===================== ALAT BANTU ===================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const AR_DIG = "٠١٢٣٤٥٦٧٨٩";
+const arNum = s => String(s).replace(/\d/g, d => AR_DIG[d]).replace(/\./g, "٫");
+const bulat = (x, d) => Math.round((x + 1e-9) * 10 ** d) / 10 ** d;
+function fmt(x, L, dec){
+  if (x == null || x === "") return "—";
+  const s = dec ? bulat(x, dec).toFixed(dec) : (Number.isInteger(+x) ? String(+x) : bulat(+x, 2).toString());
+  return L === "ar" ? arNum(s) : s.replace(".", ",");
+}
+const num = v => (v == null || v === "" || isNaN(+v)) ? null : +v;
+function terbilangAr(n){
+  if (n == null || !Number.isInteger(n)) return "";
+  const u=["صفر","واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة","عشرة","أحد عشر","اثنا عشر","ثلاثة عشر","أربعة عشر","خمسة عشر","ستة عشر","سبعة عشر","ثمانية عشر","تسعة عشر"];
+  const t=["","","عشرون","ثلاثون","أربعون","خمسون","ستون","سبعون","ثمانون","تسعون"];
+  if (n === 100) return "مائة"; if (n < 20) return u[n];
+  const a = n % 10, b = Math.floor(n / 10); return a ? u[a] + " و" + t[b] : t[b];
+}
+function terbilangId(n){
+  if (n == null || !Number.isInteger(n)) return "";
+  const s=["nol","satu","dua","tiga","empat","lima","enam","tujuh","delapan","sembilan","sepuluh","sebelas"]; let r;
+  if (n === 100) r = "seratus"; else if (n < 12) r = s[n]; else if (n < 20) r = s[n-10] + " belas";
+  else { const a = n % 10, b = Math.floor(n / 10); r = s[b] + " puluh" + (a ? " " + s[a] : ""); }
+  return r[0].toUpperCase() + r.slice(1);
+}
+const predikat = n => n == null ? null : n >= 90 ? "A" : n >= 80 ? "B" : n >= 70 ? "C" : "D";
+const PRED_AR = { A:"أ", B:"ب", C:"ج", D:"د" };
+const HARI_AR=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"], HARI_ID=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+const BLN_AR=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const BLN_ID=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+function wib(iso){ // bagian tanggal & jam menurut WIB
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Jakarta",year:"numeric",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false,weekday:"short"}).formatToParts(new Date(iso)).map(x=>[x.type,x.value]));
+  return { y:+p.year, m:+p.month-1, d:+p.day, jam:(p.hour==="24"?"00":p.hour)+"."+p.minute, hari:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(p.weekday) };
+}
+function tglTeks(ymd, L){ if(!ymd) return L==="ar"?"............":"...................."; const [y,m,d]=ymd.split("-").map(Number); return L==="ar" ? arNum(d)+" "+BLN_AR[m-1]+" "+arNum(y) : d+" "+BLN_ID[m-1]+" "+y; }
+const rid = () => Math.random().toString(36).slice(2, 9);
+const ASPEK = [
+  { k:"ibadah", ar:"العبادة", id:"Ibadah" },
+  { k:"suluk", ar:"السلوك", id:"Akhlak (Suluk)" },
+  { k:"sosial", ar:"المواقف الاجتماعية", id:"Sikap Sosial" },
+  { k:"nazhafah", ar:"النظافة", id:"Kebersihan" }
+];
+const KELOMPOK = { islam:"Ilmu Keislaman", arab:"Bahasa Arab", inggris:"Bahasa Inggris", indo:"Bahasa Indonesia", alam:"Ilmu Alam", sosial:"Ilmu Sosial", mahad:"Kepesantrenan" };
+
+/* ===================== STATE ===================== */
+let sesi = null; try { sesi = JSON.parse(localStorage.getItem(K_SESI)); } catch(e){}
+let S = null;               // seluruh data
+let outbox = []; try { outbox = JSON.parse(localStorage.getItem(K_OUT)) || []; } catch(e){}
+let ui = { tab:"ringkasan", kelas:null, mapel:"quran", santri:null, bahasa:"ar", katKelas:null, santriKelas:"semua" };
+let syncState = "idle", lastSync = 0, flushing = false, flushTimer = null;
+
+const PK = { pengaturan:["id"], guru:["kode"], kelas:["id"], mapel:["id"], kelas_mapel:["kelas_id","mapel_id"], santri:["id"],
+             bank_kalimat:["id"], nilai:["semester","santri_id","mapel_id"], rapor:["semester","santri_id"], terbit:["semester","kelas_id"] };
+const PETA = new Set(["nilai","rapor","terbit"]);   // disimpan sebagai objek berkunci
+const kunci = (t, r) => PK[t].map(c => r[c]).join("|");
+const isDemo = () => sesi?.mode === "demo";
+const role = () => sesi?.role;
+const isAdmin = () => role() === "admin";
+const bolehTulis = () => role() === "admin" || role() === "wali";
+
+function stateKosong(){ return { pengaturan:{}, guru:[], kelas:[], mapel:[], kelas_mapel:[], santri:[], bank_kalimat:[], nilai:{}, rapor:{}, terbit:{} }; }
+function stateDariSeed(){
+  const st = stateKosong(); const x = JSON.parse(JSON.stringify(SEED));
+  st.pengaturan = x.pengaturan; st.guru = x.guru.map(g=>({aktif:true,...g})); st.kelas = x.kelas; st.mapel = x.katalog;
+  st.kelas_mapel = x.kelas_mapel; st.santri = x.santri.map(s=>({aktif:true,...s})); st.bank_kalimat = x.bank; return st;
+}
+function simpanLokal(){
+  if (isDemo()) localStorage.setItem(K_DEMO, JSON.stringify(S));
+  else localStorage.setItem(K_CACHE, JSON.stringify(S));
+}
+
+/* ===================== AKSES DATA ===================== */
+const SEM = () => `${S.pengaturan.tahun_ajaran}-${S.pengaturan.semester}`;
+const kelasBy = id => S.kelas.find(k => k.id === id);
+const guruBy = kode => S.guru.find(g => g.kode === kode);
+const mapelBy = id => S.mapel.find(m => m.id === id);
+const urutKelas = () => [...S.kelas].sort((a,b) => a.urutan - b.urutan);
+function mapelKelas(kid){
+  return S.kelas_mapel.filter(x => x.kelas_id === kid).map(x => ({ ...x, m: mapelBy(x.mapel_id) })).filter(x => x.m).sort((a,b) => a.m.urutan - b.m.urutan);
+}
+function santriKelas(kid){ return S.santri.filter(s => s.kelas_id === kid && s.aktif !== false).sort((a,b) => (a.urutan||0)-(b.urutan||0) || a.nama.localeCompare(b.nama)); }
+const getN = (sid, mid) => S.nilai[`${SEM()}|${sid}|${mid}`];
+const getR = sid => S.rapor[`${SEM()}|${sid}`];
+const getT = kid => S.terbit[`${SEM()}|${kid}`];
+const terkunci = kid => !!getT(kid);
+const kelasTerlihat = () => role() === "wali" ? urutKelas().filter(k => k.id === sesi.kelas) : urutKelas();
+
+function terapkan(t, a, row){
+  if (t === "pengaturan") { S.pengaturan = { ...S.pengaturan, ...row }; return; }
+  if (PETA.has(t)) { const k = kunci(t, row); if (a === "delete") delete S[t][k]; else S[t][k] = { ...(S[t][k]||{}), ...row }; return; }
+  const arr = S[t], k = kunci(t, row), i = arr.findIndex(r => kunci(t, r) === k);
+  if (a === "delete") { if (i >= 0) arr.splice(i, 1); }
+  else if (i >= 0) arr[i] = { ...arr[i], ...row }; else arr.push({ ...row });
+}
+function ambil(t, row){
+  if (t === "pengaturan") return S.pengaturan;
+  if (PETA.has(t)) return S[t][kunci(t, row)];
+  return S[t].find(r => kunci(t, r) === kunci(t, row));
+}
+const BUANG = ["updated_at","updated_by","diterbitkan_oleh"];
+function bersih(row){ const o = { ...row }; BUANG.forEach(c => delete o[c]); return o; }
+function simpan(t, row){ terapkan(t, "upsert", row); antre({ t, a:"upsert", row: bersih(ambil(t, row)) }); }
+function hapus(t, row){ terapkan(t, "delete", row); antre({ t, a:"delete", row: Object.fromEntries(PK[t].map(c => [c, row[c]])) }); }
+function antre(op){
+  simpanLokal();
+  if (isDemo()) { syncState = "idle"; lastSync = Date.now(); updSync(); return; }
+  const i = outbox.findIndex(o => o.t === op.t && kunci(o.t, o.row) === kunci(op.t, op.row));
+  if (i >= 0) outbox.splice(i, 1);
+  outbox.push(op); localStorage.setItem(K_OUT, JSON.stringify(outbox)); clearTimeout(flushTimer); flushTimer = setTimeout(flush, 600); updSync();
+}
+
+/* ---------- Supabase ---------- */
+function jwt(t){ try { return JSON.parse(atob(t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))); } catch(e){ return {}; } }
+async function sbAuth(path, body, token){
+  const h = { apikey:SB_KEY, "Content-Type":"application/json" }; if (token) h.Authorization = "Bearer " + token;
+  const r = await fetch(SB_URL + "/auth/v1/" + path, { method:"POST", headers:h, body:JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.msg || j.error_description || j.error || "Gagal"), { status:r.status });
+  return j;
+}
+async function token(){
+  if (Date.now()/1000 < (sesi.expires_at||0) - 60) return sesi.access_token;
+  const j = await sbAuth("token?grant_type=refresh_token", { refresh_token:sesi.refresh_token });
+  sesi = { ...sesi, access_token:j.access_token, refresh_token:j.refresh_token, expires_at:Math.floor(Date.now()/1000) + j.expires_in };
+  localStorage.setItem(K_SESI, JSON.stringify(sesi)); return sesi.access_token;
+}
+async function api(path, opt = {}){
+  const t = await token();
+  const r = await fetch(SB_URL + "/rest/v1/" + path, { ...opt, headers:{ apikey:SB_KEY, Authorization:"Bearer " + t, "Content-Type":"application/json", ...(opt.headers||{}) } });
+  if (!r.ok) { const x = await r.text(); throw Object.assign(new Error(x.slice(0, 400)), { status:r.status }); }
+  const txt = await r.text(); return txt ? JSON.parse(txt) : null;
+}
+const filterPK = (t, row) => PK[t].map(c => `${c}=eq.${encodeURIComponent(row[c])}`).join("&");
+function kirim(op){
+  if (op.a === "delete") return api(`${op.t}?${filterPK(op.t, op.row)}`, { method:"DELETE" });
+  return api(`${op.t}?on_conflict=${PK[op.t].join(",")}`, { method:"POST", headers:{ Prefer:"resolution=merge-duplicates,return=minimal" }, body:JSON.stringify(op.row) });
+}
+async function flush(){
+  if (flushing || isDemo() || !sesi || !outbox.length) { updSync(); return; }
+  flushing = true; syncState = "busy"; updSync();
+  try {
+    while (outbox.length) { await kirim(outbox[0]); outbox.shift(); localStorage.setItem(K_OUT, JSON.stringify(outbox)); }
+    syncState = "idle"; lastSync = Date.now();
+  } catch(e){
+    if (e.status === 401) { flushing = false; return paksaKeluar("Sesi berakhir. Silakan masuk lagi."); }
+    if (e.status >= 400 && e.status < 500) { console.error("Ditolak server:", outbox[0], e.message); outbox.shift(); localStorage.setItem(K_OUT, JSON.stringify(outbox)); syncState = "err"; flushing = false; return setTimeout(flush, 100); }
+    syncState = "off";
+  }
+  flushing = false; updSync();
+}
+async function tarik(){
+  if (isDemo()) return;
+  syncState = "busy"; updSync();
+  try {
+    if (outbox.length) await flush();
+    const st = stateKosong();
+    const p = await api("pengaturan?select=*&id=eq.1"); st.pengaturan = p?.[0] || { id:1, tahun_ajaran:"2026/2027", semester:1, bobot_quran:20, kkm:75, tempat:"Bogor" };
+    const sem = encodeURIComponent(`${st.pengaturan.tahun_ajaran}-${st.pengaturan.semester}`);
+    const [guru, kelas, mapel, km, santri, bank, nilai, rapor, terbit] = await Promise.all([
+      api("guru?select=*&order=kode"), api("kelas?select=*&order=urutan"), api("mapel?select=*&order=urutan"),
+      api("kelas_mapel?select=*"), api("santri?select=*&order=urutan"), api("bank_kalimat?select=*&order=id"),
+      api(`nilai?select=*&semester=eq.${sem}`), api(`rapor?select=*&semester=eq.${sem}`), api(`terbit?select=*&semester=eq.${sem}`)]);
+    Object.assign(st, { guru, kelas, mapel, kelas_mapel:km, santri, bank_kalimat:bank });
+    nilai.forEach(r => st.nilai[kunci("nilai", r)] = r); rapor.forEach(r => st.rapor[kunci("rapor", r)] = r); terbit.forEach(r => st.terbit[kunci("terbit", r)] = r);
+    S = st; outbox.forEach(o => terapkan(o.t, o.a, o.row)); simpanLokal();
+    lastSync = Date.now(); syncState = outbox.length ? "off" : "idle"; render();
+  } catch(e){
+    if (e.status === 401) return paksaKeluar("Sesi berakhir. Silakan masuk lagi.");
+    syncState = e instanceof TypeError ? "off" : "err"; console.error(e);
+  }
+  updSync();
+}
+function updSync(){
+  const el = $("#hsync"); if (!el) return; const n = outbox.length; let t, c;
+  if (isDemo()) { t = "Mode coba · data hanya di perangkat ini"; c = "busy"; }
+  else if (syncState === "busy") { t = "Menyinkronkan…"; c = "busy"; }
+  else if (n && (syncState === "off" || !navigator.onLine)) { t = `Offline · ${n} perubahan menunggu sinyal`; c = "off"; }
+  else if (n) { t = `${n} perubahan akan dikirim…`; c = "busy"; }
+  else if (syncState === "err") { t = "Ada perubahan ditolak server — Muat ulang"; c = "err"; }
+  else if (syncState === "off") { t = "Offline · menampilkan data tersimpan"; c = "off"; }
+  else { t = "Tersinkron ✓" + (lastSync ? " " + new Date(lastSync).toLocaleTimeString("id-ID", { hour:"2-digit", minute:"2-digit" }) : ""); c = "ok"; }
+  el.textContent = t; el.className = "sync " + c;
+}
+addEventListener("online", () => { syncState = "idle"; flush().then(tarik); });
+addEventListener("offline", updSync);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && sesi && !isDemo() && Date.now() - lastSync > 60000) tarik(); });
+
+/* ===================== MASUK / KELUAR ===================== */
+function viewLogin(){
+  const opsi = AKUN.map(a => { const k = a.kelas && SEED.kelas.find(x => x.id === a.kelas); const g = k && SEED.guru.find(x => x.kode === k.wali_kode);
+    return `<option value="${a.id}">${esc(a.label)}${g ? " — " + esc(g.nama) : ""}</option>`; }).join("");
+  return `<div class="login"><div class="login-box">
+    <img src="logo-ptq.png" alt="Logo PTQ Amsa001">
+    <h1>Raport Digital</h1><p class="sub">Pesantren Tadabbur Al-Qur'an Amsa001 · Mu'adalah Mu'allimien</p>
+    <label for="akun">Masuk sebagai</label><select id="akun">${opsi}</select>
+    <label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" maxlength="12" placeholder="••••••" onkeydown="if(event.key==='Enter')masuk()">
+    <button class="btn" id="bmasuk" onclick="masuk()">Masuk</button>
+    <div class="msg" id="lmsg">${SERVER_SIAP ? "" : "Server belum disambungkan. Gunakan mode coba di bawah."}</div>
+    <div class="demo"><button class="linkbtn" onclick="masukDemo()">Coba tanpa server (mode coba)</button><br><span class="small">Mode coba memakai nilai contoh dan menyimpan data hanya di perangkat ini.</span></div>
+  </div></div>`;
+}
+async function masuk(){
+  const a = AKUN.find(x => x.id === $("#akun").value), pin = $("#pin").value.trim(), m = $("#lmsg"), b = $("#bmasuk");
+  if (!SERVER_SIAP) { m.textContent = "Server belum disambungkan. Gunakan mode coba."; return; }
+  if (!pin) { m.textContent = "Masukkan PIN."; return; }
+  b.disabled = true; b.textContent = "Memeriksa…"; m.textContent = "";
+  try {
+    const j = await sbAuth("token?grant_type=password", { email:a.email, password:pin });
+    const meta = jwt(j.access_token).app_metadata || {};
+    if (meta.role !== a.role || (a.role === "wali" && meta.kelas !== a.kelas)) throw new Error("Akun belum diberi peran yang sesuai. Hubungi Bagian Pengajaran.");
+    sesi = { mode:"server", role:a.role, kelas:a.kelas || null, label:a.label, email:a.email, access_token:j.access_token, refresh_token:j.refresh_token, expires_at:Math.floor(Date.now()/1000) + j.expires_in };
+    localStorage.setItem(K_SESI, JSON.stringify(sesi)); outbox = []; localStorage.setItem(K_OUT, "[]");
+    S = stateDariSeed(); S.nilai = {}; ui.tab = "ringkasan"; ui.kelas = a.kelas || null; mulai(); await tarik();
+  } catch(e){ m.textContent = e.status === 400 ? "PIN salah." : (e instanceof TypeError ? "Tidak ada koneksi internet." : e.message); }
+  finally { b.disabled = false; b.textContent = "Masuk"; }
+}
+function masukDemo(){
+  const a = AKUN.find(x => x.id === $("#akun").value);
+  sesi = { mode:"demo", role:a.role, kelas:a.kelas || null, label:a.label, email:a.email };
+  localStorage.setItem(K_SESI, JSON.stringify(sesi));
+  let d = null; try { d = JSON.parse(localStorage.getItem(K_DEMO)); } catch(e){}
+  S = d || dataContoh(); simpanLokal(); ui.tab = "ringkasan"; ui.kelas = a.kelas || null; mulai();
+}
+function keluar(){
+  const n = outbox.length;
+  if (!confirm("Keluar dari akun " + sesi.label + "?" + (n ? `\n${n} perubahan belum terkirim ke server dan akan hilang.` : ""))) return;
+  paksaKeluar();
+}
+function paksaKeluar(pesan){
+  sesi = null; localStorage.removeItem(K_SESI); localStorage.removeItem(K_CACHE); outbox = []; localStorage.setItem(K_OUT, "[]"); S = null; mulai();
+  if (pesan) setTimeout(() => { const m = $("#lmsg"); if (m) m.textContent = pesan; }, 0);
+}
+function muatUlang(){ if (isDemo()) { render(); return; } tarik(); }
+
+/* ---------- nilai contoh untuk mode coba ---------- */
+function dataContoh(){
+  const st = stateDariSeed(); let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const r = (a, b) => Math.round(a + rnd() * (b - a));
+  const MAH = new Set(["tajwid","khat","insya","imla","muhadatsah","mutholaah","mahfuzhat","b_inggris","conversation","b_indo","tik"]);
+  st.kelas_mapel.forEach(k => k.pakai_maharah = MAH.has(k.mapel_id));
+  const sem = `${st.pengaturan.tahun_ajaran}-${st.pengaturan.semester}`;
+  const bank = st.bank_kalimat.filter(b => b.jenis === "tanbih");
+  st.santri.forEach(s => {
+    if (s.kelas_id === "1Pi") return; // dibiarkan kosong untuk mencoba input
+    const base = r(70, 92), kms = st.kelas_mapel.filter(k => k.kelas_id === s.kelas_id);
+    kms.forEach(k => {
+      const u = Math.min(100, Math.max(55, base + r(-9, 8)));
+      st.nilai[`${sem}|${s.id}|${k.mapel_id}`] = { semester:sem, santri_id:s.id, mapel_id:k.mapel_id, ulum:u, maharah:(k.pakai_maharah && k.mapel_id !== "quran") ? Math.min(100, u + r(-2, 6)) : null };
+    });
+    const t = bank[base >= 85 ? 1 : 0];
+    st.rapor[`${sem}|${s.id}`] = { semester:sem, santri_id:s.id, sakit:r(0,3), izin:r(0,2), alpa:0,
+      ibadah:Math.min(98, base + r(-2, 8)), suluk:Math.min(98, base + r(-2, 8)), sosial:Math.min(98, base + r(-3, 7)), nazhafah:Math.min(98, base + r(-3, 8)),
+      deskripsi:{}, tanbih_ar:t.teks_ar, tanbih_id:t.teks_id };
+  });
+  return st;
+}
+
+/* ===================== HITUNGAN NILAI ===================== */
+function hitung(s){
+  const kms = mapelKelas(s.kelas_id); let sumU = 0, sumM = 0, sumNA = 0, nNA = 0, quran = null, lengkap = true; const kurang = [];
+  const baris = kms.map(km => {
+    const n = getN(s.id, km.mapel_id), u = num(n?.ulum), q = km.mapel_id === "quran";
+    const m = (!q && km.pakai_maharah) ? num(n?.maharah) : null;
+    let na = u == null ? null : q ? u : km.pakai_maharah ? (m == null ? null : (u + m) / 2) : u;
+    if (q) { quran = u; if (u == null) { lengkap = false; kurang.push(km); } }
+    else { if (na == null) { lengkap = false; kurang.push(km); } if (u != null) sumU += u; if (m != null) sumM += m; if (na != null) { sumNA += na; nNA++; } }
+    return { km, u, m, na, q };
+  });
+  const rataMapel = nNA ? sumNA / nNA : null, b = (S.pengaturan.bobot_quran ?? 20) / 100;
+  const rataAkhir = (lengkap && rataMapel != null && quran != null) ? b * quran + (1 - b) * rataMapel : null;
+  return { baris, sumU, sumM, rataMapel, quran, rataAkhir, lengkap, kurang };
+}
+function peringkat(kid){
+  const list = santriKelas(kid).map(s => ({ s, h:hitung(s) }));
+  const ok = list.filter(x => x.h.rataAkhir != null).sort((a, b) => b.h.rataAkhir - a.h.rataAkhir); const r = {};
+  ok.forEach((x, i) => { r[x.s.id] = (i > 0 && Math.abs(x.h.rataAkhir - ok[i-1].h.rataAkhir) < 1e-9) ? r[ok[i-1].s.id] : i + 1; });
+  return { rank:r, n:list.length, list };
+}
+function teksDeskripsi(s, k){
+  const R = getR(s.id), c = R?.deskripsi?.[k], p = predikat(num(R?.[k]));
+  if (c && (c.ar || c.id)) return { ar:c.ar || "", id:c.id || "", ubah:true };
+  const b = S.bank_kalimat.find(x => x.id === `${k}-${p}`); return { ar:b?.teks_ar || "", id:b?.teks_id || "", ubah:false };
+}
+function progresKelas(kid){
+  const ss = santriKelas(kid), kms = mapelKelas(kid); let isi = 0, total = 0;
+  const perMapel = kms.map(km => { let c = 0; ss.forEach(s => { const n = getN(s.id, km.mapel_id); const ok = num(n?.ulum) != null && (km.mapel_id === "quran" || !km.pakai_maharah || num(n?.maharah) != null); if (ok) c++; }); isi += c; total += ss.length; return { km, c, n:ss.length }; });
+  const akhlak = ss.filter(s => { const R = getR(s.id); return R && ASPEK.every(a => num(R[a.k]) != null); }).length;
+  const tanbih = ss.filter(s => { const R = getR(s.id); return R && (R.tanbih_ar || R.tanbih_id); }).length;
+  return { ss, perMapel, isi, total, akhlak, tanbih, persen: total ? Math.round(isi / total * 100) : 0 };
+}
+
+/* ===================== DATA RAPORT (untuk cetak & arsip terbit) ===================== */
+function orang(kode){ const g = guruBy(kode); return g ? { nama:g.nama, nama_ar:g.nama_ar || "", nik:g.nik || "", pp:g.pp } : { nama:"", nama_ar:"", nik:"", pp:"Pa" }; }
+function dataRaport(s, rk){
+  const k = kelasBy(s.kelas_id), P = S.pengaturan, h = hitung(s), R = getR(s.id) || {};
+  const grup = {}; h.baris.forEach(b => { const g = b.km.m.kelompok; (grup[g] = grup[g] || []).push({ id:b.km.mapel_id, ar:b.km.m.nama_ar, nm:b.km.m.nama_id, u:b.u, m:b.m, na:b.na, q:b.q }); });
+  const ta = P.tahun_ajaran || "";
+  return {
+    santri:{ id:s.id, nama:s.nama, nama_ar:s.nama_ar || "", nisn:s.nisn || "" },
+    kelas:{ id:k.id, nama:k.nama, nama_ar:k.nama_ar || k.nama, pp:k.pp },
+    ta, semester:P.semester, kkm:P.kkm ?? 75, bobot:P.bobot_quran ?? 20, tempat:P.tempat || "Bogor", tanggal:P.tanggal_raport || "",
+    grup, sumU:h.sumU, sumM:h.sumM, rataMapel:h.rataMapel, quran:h.quran, rataAkhir:h.rataAkhir,
+    rank:rk.rank[s.id] ?? null, n:rk.n,
+    absen:{ sakit:R.sakit ?? 0, izin:R.izin ?? 0, alpa:R.alpa ?? 0 },
+    akhlak:ASPEK.map(a => { const v = num(R[a.k]), d = teksDeskripsi(s, a.k); return { k:a.k, ar:a.ar, id:a.id, nilai:v, pred:predikat(v), dar:d.ar, did:d.id }; }),
+    tanbih:{ ar:R.tanbih_ar || "", id:R.tanbih_id || "" },
+    wali:orang(k.wali_kode), kepala:orang(P.kepala_kode), pengasuh:orang(P.pengasuh_kode),
+    kode:`RPT-${ta.replace(/^20(\d\d)\/20(\d\d)$/, "$1$2")}-S${P.semester}-${k.id.toUpperCase()}-${String(s.urutan || 0).padStart(2, "0")}`
+  };
+}
+function raportSantri(s){ // dari arsip terbit bila sudah terbit, selain itu data langsung (draf)
+  const t = getT(s.kelas_id);
+  if (t) { const d = t.snapshot?.santri?.find(x => x.santri.id === s.id); if (d) return { d, terbit:t.diterbitkan_at }; }
+  return { d:dataRaport(s, peringkat(s.kelas_id)), terbit:null };
+}
+
+/* ===================== TAMPILAN RAPORT ===================== */
+const STRUKTUR = [ // [bagian, [kelompok...]]
+  { ar:"العلوم الإسلامية", id:"Ilmu Keislaman", sub:[["islam"]] },
+  { ar:"العلوم اللغوية", id:"Ilmu Kebahasaan", sub:[["arab","اللغة العربية","Bahasa Arab"],["inggris","اللغة الإنجليزية","Bahasa Inggris"],["indo","اللغة الإندونيسية","Bahasa Indonesia"]] },
+  { ar:"العلوم العامة", id:"Ilmu Umum", sub:[["alam","العلوم الطبيعية","Ilmu Alam"],["sosial","العلوم الاجتماعية","Ilmu Sosial"]] },
+  { ar:"المعهدية", id:"Kepesantrenan", sub:[["mahad"]] }
+];
+const HURUF_AR = ["أ","ب","ج","د"], HURUF_ID = ["A","B","C","D"];
+function kop(){
+  return `<div class="kop"><img src="logo-ptq.png" alt=""><div class="k1">${PESANTREN.nama}</div><div class="k2">${PESANTREN.sub}</div>
+    <div class="k3">${PESANTREN.alamat1}<br>${PESANTREN.alamat2}</div><div class="k4">${PESANTREN.kontak}</div></div><div class="kop-line"></div>`;
+}
+function nmAr(o){ return o.nama_ar ? esc(o.nama_ar) : `<span class="lat">${esc(o.nama)}</span>`; }
+function identitas(d, L){
+  const semAr = d.semester == 2 ? "الثانية" : "الأولى", semId = d.semester == 2 ? "2 (Genap)" : "1 (Ganjil)";
+  if (L === "ar") return `<table class="ident"><tr>
+      <td class="k">الطالب / الطالبة</td><td class="c">:</td><td>${nmAr(d.santri)} <span class="lat">(${esc(d.santri.nama)})</span></td>
+      <td class="k">رقم دفتر القيد الوطني</td><td class="c">:</td><td><span class="lat">${esc(d.santri.nisn) || "—"}</span></td></tr><tr>
+      <td class="k">الفصل</td><td class="c">:</td><td>${esc(d.kelas.nama_ar)}</td>
+      <td class="k">نصف السنة</td><td class="c">:</td><td>${semAr} — العام الدراسي ${arNum(d.ta.replace("/", " - "))}</td></tr></table>`;
+  return `<table class="ident"><tr>
+      <td class="k">Nama Santri</td><td class="c">:</td><td><b>${esc(d.santri.nama)}</b></td>
+      <td class="k">NISN</td><td class="c">:</td><td>${esc(d.santri.nisn) || "—"}</td></tr><tr>
+      <td class="k">Kelas</td><td class="c">:</td><td>${esc(d.kelas.nama)}</td>
+      <td class="k">Semester / Tahun Ajaran</td><td class="c">:</td><td>${semId} / ${esc(d.ta)}</td></tr></table>`;
+}
+function kaki(d, L, hal, terbit){
+  let teks;
+  if (terbit) { const w = wib(terbit);
+    teks = L === "ar" ? `صدر هذا الكشف عبر نظام الكشف الرقمي لمعهد تدبر القرآن أمسا ٠٠١ يوم ${HARI_AR[w.hari]}، ${arNum(w.d)} ${BLN_AR[w.m]} ${arNum(w.y)}، الساعة ${arNum(w.jam)} (بتوقيت غرب إندونيسيا)`
+                    : `Raport ini diterbitkan melalui Sistem Raport Digital PTQ Amsa001 pada ${HARI_ID[w.hari]}, ${w.d} ${BLN_ID[w.m]} ${w.y}, pukul ${w.jam} WIB.`;
+  } else teks = L === "ar" ? "مسودة — لم يصدر بعد" : "DRAF — raport belum diterbitkan, belum sah.";
+  return `<div class="footer"><div>${teks}</div><div style="text-align:end;white-space:nowrap">${L === "ar" ? `الصفحة ${arNum(hal)} من ${arNum(2)}` : `Halaman ${hal} dari 2`}<br><span class="kd">${esc(d.kode)}</span></div></div>`;
+}
+function halaman1(d, L, terbit){
+  const ar = L === "ar", f = (x, dec) => fmt(x, L, dec), tb = n => n == null ? "" : (ar ? terbilangAr(n) : terbilangId(n));
+  const cols = ar ? `<colgroup><col style="width:6%"><col style="width:32%"><col style="width:7%"><col style="width:7%"><col style="width:15%"><col style="width:7%"><col style="width:15%"><col style="width:11%"></colgroup>`
+                  : `<colgroup><col style="width:5%"><col style="width:35%"><col style="width:6%"><col style="width:7%"><col style="width:14%"><col style="width:7%"><col style="width:14%"><col style="width:12%"></colgroup>`;
+  const head = ar ? `<tr><th rowspan="2">رقم</th><th rowspan="2">المواد</th><th rowspan="2">المعيار</th><th colspan="2">العلوم</th><th colspan="2">المهارة</th><th rowspan="2">النتيجة النهائية</th></tr><tr><th>بالأرقام</th><th>بالحروف</th><th>بالأرقام</th><th>بالحروف</th></tr>`
+                  : `<tr><th rowspan="2">No</th><th rowspan="2">Mata Pelajaran</th><th rowspan="2">KKM</th><th colspan="2">Ulum (Pengetahuan)</th><th colspan="2">Maharah (Keterampilan)</th><th rowspan="2">Nilai Akhir</th></tr><tr><th>Angka</th><th>Terbilang</th><th>Angka</th><th>Terbilang</th></tr>`;
+  let rows = "", nb = 0;
+  STRUKTUR.forEach(B => {
+    const ada = B.sub.filter(x => d.grup[x[0]]?.length); if (!ada.length) return; nb++;
+    ada.forEach((sb, si) => {
+      const list = d.grup[sb[0]], label = sb.length > 1 ? (ar ? `${HURUF_AR[si]}) ${sb[1]}` : `${si + 1}. ${sb[2]}`) : "";
+      const judul = si === 0 ? (ar ? `${arNum(nb)} ${B.ar}` : `${HURUF_ID[nb - 1]}. ${B.id}`) + (label ? " — " + label : "") : label;
+      rows += `<tr class="grp"><td colspan="8">${judul}</td></tr>`;
+      list.forEach((m, i) => {
+        if (m.q) { rows += `<tr><td class="n">${f(i + 1)}</td><td>${ar ? esc(m.ar) + " <small>(امتحان القرآن)</small>" : esc(m.nm) + " <small>(Ujian Al-Qur'an)</small>"}</td><td class="n">${f(d.kkm)}</td>
+            <td class="num">${f(m.u)}</td><td class="tb">${tb(m.u)}</td><td colspan="2" class="tb">${ar ? "وزن " + arNum(d.bobot) + "٪ في المعدل النهائي" : "Bobot " + d.bobot + "% dari Rata-rata Akhir"}</td><td class="num na">${f(m.na)}</td></tr>`; return; }
+        rows += `<tr><td class="n">${f(i + 1)}</td><td>${ar ? esc(m.ar) : esc(m.nm)}</td><td class="n">${f(d.kkm)}</td>
+          <td class="num">${f(m.u)}</td><td class="tb">${tb(m.u)}</td><td class="num">${f(m.m)}</td><td class="tb">${tb(m.m)}</td><td class="num na">${f(m.na)}</td></tr>`;
+      });
+      const mp = list.filter(m => !m.q);
+      if (mp.length > 1) {
+        const su = mp.reduce((a, m) => a + (m.u || 0), 0), ml = mp.filter(m => m.m != null), sm = ml.reduce((a, m) => a + m.m, 0);
+        const nl = mp.filter(m => m.na != null), ra = nl.length ? nl.reduce((a, m) => a + m.na, 0) / nl.length : null;
+        const cel = (s, n) => n ? `${f(s)} / ${f(s / n, 1)}` : "—";
+        rows += `<tr class="sum"><td></td><td colspan="2" class="lbl">${ar ? "المجموع / المعدل" : "Jumlah / Rata-rata"}${list.some(m => m.q) ? (ar ? " <small>(بدون القرآن)</small>" : " <small>(tanpa Al-Qur'an)</small>") : ""}</td>
+          <td colspan="2" class="n">${cel(su, mp.length)}</td><td colspan="2" class="n">${cel(sm, ml.length)}</td><td class="n na"><b>${f(ra, 1)}</b></td></tr>`;
+      }
+    });
+  });
+  const cat = ar ? `النتيجة النهائية لكل مادة = (العلوم + المهارة) ÷ ٢، وإذا لم توجد درجة المهارة فهي درجة العلوم. المعيار (الحد الأدنى للنجاح) = ${arNum(d.kkm)}.`
+                 : `Nilai Akhir tiap mapel = (Ulum + Maharah) ÷ 2; jika Maharah tidak ada, Nilai Akhir = Ulum. KKM = ${d.kkm}.`;
+  const semAr = d.semester == 2 ? "الثانية" : "الأولى", semId = d.semester == 2 ? "2 (Genap)" : "1 (Ganjil)";
+  return `<div class="rp-page ${L}">${kop()}
+    <div class="judul">${ar ? `<div class="j1">كَشْفُ الدَّرَجَاتِ</div><div class="j2">لنصف السنة ${semAr} — العام الدراسي ${arNum(d.ta.replace("/", " - "))}</div>`
+                             : `<div class="j1">LAPORAN HASIL BELAJAR SANTRI</div><div class="j2">Semester ${semId} — Tahun Ajaran ${esc(d.ta)}</div>`}</div>
+    ${identitas(d, L)}<table class="nilai">${cols}<thead>${head}</thead><tbody>${rows}</tbody></table><div class="catatan">${cat}</div>
+    ${terbit ? "" : `<div class="wm">${ar ? "مسودة" : "DRAF"}</div>`}${kaki(d, L, 1, terbit)}</div>`;
+}
+function halaman2(d, L, terbit){
+  const ar = L === "ar", f = (x, dec) => fmt(x, L, dec), A = d.absen, bm = 100 - d.bobot;
+  const absen = ar ? `<table class="box"><tr><th>رقم</th><th>حجة عدم الحضور</th><th>عدد الأيام</th></tr>
+      <tr><td class="v">١</td><td>لمرض</td><td class="v">${f(A.sakit)}</td></tr><tr><td class="v">٢</td><td>لاستئذان</td><td class="v">${f(A.izin)}</td></tr><tr><td class="v">٣</td><td>لآخر (بدون عذر)</td><td class="v">${f(A.alpa)}</td></tr></table>`
+    : `<table class="box"><tr><th>No</th><th>Keterangan</th><th>Jumlah Hari</th></tr>
+      <tr><td class="v">1</td><td>Sakit</td><td class="v">${A.sakit}</td></tr><tr><td class="v">2</td><td>Izin</td><td class="v">${A.izin}</td></tr><tr><td class="v">3</td><td>Tanpa Keterangan (Alpa)</td><td class="v">${A.alpa}</td></tr></table>`;
+  const rek = ar ? `<table class="box"><tr><td>مجموع درجات العلوم</td><td class="v">${f(d.sumU)}</td></tr><tr><td>مجموع درجات المهارة</td><td class="v">${f(d.sumM)}</td></tr>
+      <tr><td>معدل المواد (وزن ${arNum(bm)}٪)</td><td class="v">${f(d.rataMapel, 2)}</td></tr><tr><td>نتيجة امتحان القرآن (وزن ${arNum(d.bobot)}٪)</td><td class="v">${f(d.quran)}</td></tr>
+      <tr class="hl"><td>المعدل النهائي</td><td class="v">${f(d.rataAkhir, 2)}</td></tr><tr class="hl"><td>الترتيب العلمي</td><td class="v">${d.rank ? f(d.rank) + " من " + f(d.n) : "—"}</td></tr></table>`
+    : `<table class="box"><tr><td>Jumlah nilai Ulum</td><td class="v">${f(d.sumU)}</td></tr><tr><td>Jumlah nilai Maharah</td><td class="v">${f(d.sumM)}</td></tr>
+      <tr><td>Rata-rata Mapel (bobot ${bm}%)</td><td class="v">${f(d.rataMapel, 2)}</td></tr><tr><td>Nilai Ujian Al-Qur'an (bobot ${d.bobot}%)</td><td class="v">${f(d.quran)}</td></tr>
+      <tr class="hl"><td>Rata-rata Akhir</td><td class="v">${f(d.rataAkhir, 2)}</td></tr><tr class="hl"><td>Peringkat Kelas</td><td class="v">${d.rank ? d.rank + " dari " + d.n + " santri" : "—"}</td></tr></table>`;
+  const akh = d.akhlak.map((a, i) => `<tr><td class="v">${ar ? HURUF_AR[i] : i + 1}</td><td class="v" style="font-weight:600">${ar ? a.ar : a.id}</td><td class="v">${f(a.nilai)}</td><td class="v">${a.pred ? (ar ? PRED_AR[a.pred] : a.pred) : "—"}</td>
+      <td class="desk">${ar ? esc(a.dar) + (a.did ? `<span class="idn">${esc(a.did)}</span>` : "") : esc(a.did)}</td></tr>`).join("");
+  const akhHead = ar ? `<tr><th style="width:6%">رقم</th><th style="width:17%">الجوانب</th><th style="width:8%">الدرجة</th><th style="width:8%">التقدير</th><th>الوصف</th></tr>`
+                     : `<tr><th style="width:5%">No</th><th style="width:16%">Aspek</th><th style="width:7%">Nilai</th><th style="width:9%">Predikat</th><th>Deskripsi</th></tr>`;
+  const ket = ar ? "التقدير: أ = ممتاز (٩٠–١٠٠)، ب = جيد جدا (٨٠–٨٩)، ج = جيد (٧٠–٧٩)، د = مقبول (أقل من ٧٠)" : "Predikat: A = Sangat Baik (90–100), B = Baik (80–89), C = Cukup (70–79), D = Kurang (< 70)";
+  const ttd = (jab, o, guruGelar) => {
+    const gelar = guruGelar ? (ar ? (o.pp === "Pi" ? "الأستاذة " : "الأستاذ ") : (o.pp === "Pi" ? "Usth. " : "Ust. ")) : "";
+    const nm = ar ? (o.nama_ar ? gelar + esc(o.nama_ar) : `<span class="lat">${(guruGelar ? (o.pp === "Pi" ? "Usth. " : "Ust. ") : "") + esc(o.nama || "..................")}</span>`) : gelar + esc(o.nama || "..................");
+    return `<div>${jab}<div class="ruang"></div><div class="nama">${nm}</div><div class="nik lat">NIK : ${esc(o.nik) || "..................."}</div></div>`;
+  };
+  const kWali = ttd(ar ? "ولي الفصل" : "Wali Kelas", d.wali, true), kKep = ttd(ar ? "مدير مدرسة المعلمين" : "Kepala Mu'adalah Mu'allimien", d.kepala, false);
+  return `<div class="rp-page ${L}">${identitas(d, L)}
+    <div class="dua"><div style="flex:1"><div class="sec">${ar ? "١ أيام الغياب" : "A. Ketidakhadiran"}</div>${absen}</div>
+      <div style="flex:1.25"><div class="sec">${ar ? "٢ الملاحظة" : "B. Rekapitulasi Nilai"}</div>${rek}</div></div>
+    <div class="sec">${ar ? "٣ روح المواظبة" : "C. Sikap dan Kepribadian"}</div><table class="box akh">${akhHead}${akh}</table><div class="catatan">${ket}</div>
+    <div class="sec">${ar ? "٤ تنبيه" : "D. Nasihat Wali Kelas"}</div>
+    <div class="tanbih">${ar ? esc(d.tanbih.ar) + (d.tanbih.id ? `<div class="idn">${esc(d.tanbih.id)}</div>` : "") : esc(d.tanbih.id)}</div>
+    <div class="ttd"><div class="tempat">${ar ? `تحريرًا ببوغور، في التاريخ: ${tglTeks(d.tanggal, "ar")}` : `${esc(d.tempat)}, ${tglTeks(d.tanggal, "id")}`}</div>
+      ${ar ? kWali + kKep : kKep + kWali}
+      <div class="bawah">${ar ? "اطّلع عليه،<br>مدير المعهد" : "Mengetahui,<br>Pengasuh Pesantren Tadabbur Al-Qur'an Amsa001"}<div class="ruang"></div>
+        <div class="nama">${ar ? nmAr(d.pengasuh) : esc(d.pengasuh.nama)}</div><div class="nik lat">NIK : ${esc(d.pengasuh.nik) || "..................."}</div></div></div>
+    ${terbit ? "" : `<div class="wm">${ar ? "مسودة" : "DRAF"}</div>`}${kaki(d, L, 2, terbit)}</div>`;
+}
+const halamanRaport = (d, L, terbit) => halaman1(d, L, terbit) + halaman2(d, L, terbit);
+
+async function cetak(santriList, bahasaList){
+  const pa = $("#print-area");
+  pa.innerHTML = santriList.map(s => { const { d, terbit } = raportSantri(s); return bahasaList.map(L => halamanRaport(d, L, terbit)).join(""); }).join("");
+  try { await document.fonts.ready; } catch(e){}
+  await Promise.all([...pa.querySelectorAll("img")].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+  window.print();
+}
+
+/* ===================== KERANGKA TAMPILAN ===================== */
+const TABS = [
+  { k:"ringkasan", t:"Ringkasan", r:["admin","wali","pembaca"] },
+  { k:"nilai", t:"Input Nilai", r:["admin","wali"] },
+  { k:"akhlak", t:"Absensi & Akhlak", r:["admin","wali"] },
+  { k:"leger", t:"Leger Nilai", r:["admin","wali","pembaca"] },
+  { k:"raport", t:"Raport", r:["admin","wali","pembaca"] },
+  { k:"santri", t:"Data Santri", r:["admin"] },
+  { k:"guru", t:"Data Guru", r:["admin"] },
+  { k:"kelas", t:"Kelas & Mapel", r:["admin"] },
+  { k:"bank", t:"Bank Kalimat", r:["admin"] },
+  { k:"atur", t:"Pengaturan", r:["admin","wali","pembaca"] }
+];
+function mulai(){
+  const login = !sesi || !S;
+  $("#hdr").classList.toggle("hidden", login); $("#sfoot").classList.toggle("hidden", !login);
+  if (login) { $("#app").innerHTML = viewLogin(); return; }
+  if (role() === "wali") ui.kelas = sesi.kelas;
+  if (!ui.kelas || !kelasBy(ui.kelas)) ui.kelas = urutKelas()[0]?.id;
+  render(); updSync();
+}
+function render(){
+  if (!sesi || !S) return mulai();
+  const P = S.pengaturan;
+  $("#hsem").textContent = `Semester ${P.semester == 2 ? "2 (Genap)" : "1 (Ganjil)"} · TA ${P.tahun_ajaran}`;
+  $("#hwho").innerHTML = `<b>${esc(sesi.label)}</b>${isDemo() ? ' <span class="pill warn">MODE COBA</span>' : ""}`;
+  const tabs = TABS.filter(t => t.r.includes(role()));
+  if (!tabs.some(t => t.k === ui.tab)) ui.tab = "ringkasan";
+  $("#tabs").innerHTML = tabs.map(t => `<button class="${t.k === ui.tab ? "on" : ""}" onclick="keTab('${t.k}')">${t.t}</button>`).join("");
+  const V = { ringkasan:vRingkasan, nilai:vNilai, akhlak:vAkhlak, leger:vLeger, raport:vRaport, santri:vSantri, guru:vGuru, kelas:vKelas, bank:vBank, atur:vAtur };
+  $("#app").innerHTML = V[ui.tab]();
+  if (ui.tab === "raport") skalaPratinjau();
+}
+function keTab(k){ ui.tab = k; render(); scrollTo(0, 0); }
+function pilihKelasHtml(cb = "gantiKelas(this.value)"){
+  if (role() === "wali") return `<span class="pill ok">${esc(kelasBy(ui.kelas)?.nama)}</span>`;
+  return `<label>Kelas <select onchange="${cb}">${urutKelas().map(k => `<option value="${k.id}" ${k.id === ui.kelas ? "selected" : ""}>${esc(k.nama)}</option>`).join("")}</select></label>`;
+}
+function gantiKelas(v){ ui.kelas = v; ui.santri = null; render(); }
+function infoKunci(kid){
+  const t = getT(kid); if (!t) return "";
+  const w = wib(t.diterbitkan_at);
+  return `<div class="note info">🔒 Raport ${esc(kelasBy(kid)?.nama)} sudah <b>diterbitkan</b> pada ${HARI_ID[w.hari]}, ${w.d} ${BLN_ID[w.m]} ${w.y} pukul ${w.jam} WIB (versi ${t.versi}). Nilai terkunci. Untuk mengoreksi, buka kunci di tab <b>Raport</b>.</div>`;
+}
+
+/* ---------- Ringkasan ---------- */
+function vRingkasan(){
+  const P = S.pengaturan;
+  if (role() === "wali") return ringkasKelas(ui.kelas, true);
+  const rows = urutKelas().map(k => {
+    const p = progresKelas(k.id), t = getT(k.id), w = guruBy(k.wali_kode);
+    return `<tr><td><b>${esc(k.nama)}</b></td><td>${esc(w?.nama || "—")}</td><td class="c">${p.ss.length}</td>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="prog" style="flex:1"><i style="width:${p.persen}%"></i></div><span class="small">${p.persen}%</span></div></td>
+      <td class="c">${p.akhlak}/${p.ss.length}</td><td class="c">${p.tanbih}/${p.ss.length}</td>
+      <td>${t ? `<span class="pill ok">Terbit ${(() => { const x = wib(t.diterbitkan_at); return x.d + " " + BLN_ID[x.m].slice(0, 3) + " " + x.jam; })()}</span>` : `<span class="pill">Belum terbit</span>`}</td>
+      <td><button class="btn sec sm" onclick="ui.kelas='${k.id}';keTab('raport')">Lihat</button></td></tr>`;
+  }).join("");
+  const terbit = urutKelas().filter(k => getT(k.id)).length;
+  return `<h2>Ringkasan Semua Kelas</h2><p class="lead">Semester ${P.semester == 2 ? "2 (Genap)" : "1 (Ganjil)"} · Tahun Ajaran ${esc(P.tahun_ajaran)} · Bobot Al-Qur'an ${P.bobot_quran}% · KKM ${P.kkm}</p>
+    ${isDemo() ? `<div class="note">Anda sedang memakai <b>mode coba</b>. Nilai yang tampil adalah nilai contoh (bukan nilai sebenarnya), dan Kelas 1 Putri sengaja dikosongkan untuk mencoba input.</div>` : ""}
+    <div class="stat"><div><b>${S.santri.filter(s => s.aktif !== false).length}</b><span>santri aktif</span></div><div><b>${S.kelas.length}</b><span>kelas</span></div><div><b>${terbit}/${S.kelas.length}</b><span>kelas sudah terbit</span></div></div>
+    <div class="wrap-x"><table class="grid"><thead><tr><th>Kelas</th><th>Wali Kelas</th><th class="c">Santri</th><th style="min-width:160px">Kelengkapan nilai</th><th class="c">Akhlak</th><th class="c">Nasihat</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${isAdmin() ? ringkasDataKurang() : ""}`;
+}
+function ringkasDataKurang(){
+  const ak = S.santri.filter(s => s.aktif !== false);
+  const tanpaNisn = ak.filter(s => !s.nisn).length, tanpaAr = ak.filter(s => !s.nama_ar).length;
+  const peng = [S.pengaturan.kepala_kode, S.pengaturan.pengasuh_kode, ...S.kelas.map(k => k.wali_kode)].filter((v, i, a) => v && a.indexOf(v) === i).map(guruBy).filter(Boolean);
+  const gNik = peng.filter(g => !g.nik).map(g => g.nama), gAr = peng.filter(g => !g.nama_ar).map(g => g.nama);
+  const item = [];
+  if (tanpaNisn) item.push(`<li><b>${tanpaNisn}</b> santri belum memiliki NISN</li>`);
+  if (tanpaAr) item.push(`<li><b>${tanpaAr}</b> santri belum memiliki nama Arab</li>`);
+  if (gNik.length) item.push(`<li>NIK penanda tangan belum diisi: ${gNik.map(esc).join(", ")}</li>`);
+  if (gAr.length) item.push(`<li>Nama Arab penanda tangan belum diisi: ${gAr.map(esc).join(", ")}</li>`);
+  if (!S.pengaturan.tanggal_raport) item.push(`<li>Tanggal raport belum diisi (tab Pengaturan)</li>`);
+  return item.length ? `<div class="card"><b>Data yang masih perlu dilengkapi</b><ul class="small" style="margin:6px 0 0;padding-left:20px">${item.join("")}</ul></div>` : "";
+}
+function ringkasKelas(kid, wali){
+  const k = kelasBy(kid), p = progresKelas(kid), t = getT(kid);
+  const rows = p.perMapel.map(x => `<tr><td>${esc(x.km.m.nama_id)} <span class="ar small muted">${esc(x.km.m.nama_ar)}</span></td><td>${esc(guruBy(x.km.guru_kode)?.nama || (x.km.mapel_id === "quran" ? "Musyrif penguji" : "—"))}</td>
+    <td><div style="display:flex;align-items:center;gap:8px"><div class="prog" style="flex:1"><i style="width:${x.n ? x.c / x.n * 100 : 0}%"></i></div><span class="small">${x.c}/${x.n}</span></div></td>
+    <td>${x.c === x.n ? '<span class="pill ok">Lengkap</span>' : x.c ? '<span class="pill warn">Sebagian</span>' : '<span class="pill">Belum</span>'}</td>
+    <td>${bolehTulis() && !t ? `<button class="btn sec sm" onclick="ui.mapel='${x.km.mapel_id}';keTab('nilai')">Isi</button>` : ""}</td></tr>`).join("");
+  return `<h2>${esc(k.nama)}</h2><p class="lead">Wali kelas: ${esc(guruBy(k.wali_kode)?.nama || "—")} · ${p.ss.length} santri · ${p.perMapel.length} mapel di raport</p>
+    ${isDemo() ? `<div class="note">Mode coba: nilai yang tampil adalah nilai contoh.</div>` : ""}${infoKunci(kid)}
+    <div class="stat"><div><b>${p.persen}%</b><span>nilai mapel terisi</span></div><div><b>${p.akhlak}/${p.ss.length}</b><span>nilai akhlak lengkap</span></div><div><b>${p.tanbih}/${p.ss.length}</b><span>nasihat terisi</span></div><div><b>${t ? "Terbit" : "Belum"}</b><span>status raport</span></div></div>
+    <div class="wrap-x"><table class="grid"><thead><tr><th>Mata pelajaran</th><th>Pengajar</th><th style="min-width:150px">Terisi</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+/* ---------- Input Nilai ---------- */
+function vNilai(){
+  const kid = ui.kelas, kms = mapelKelas(kid), ss = santriKelas(kid), lock = terkunci(kid);
+  if (!kms.some(x => x.mapel_id === ui.mapel)) ui.mapel = kms[0]?.mapel_id;
+  const km = kms.find(x => x.mapel_id === ui.mapel);
+  return `<div class="toolbar"><h2 style="margin:0;flex:1">Input Nilai</h2>${pilihKelasHtml()}</div>${infoKunci(kid)}
+    <div class="cols"><div class="side" id="sideMapel">${daftarMapel(kid)}</div><div id="panelNilai">${km ? panelNilai(km, ss, lock) : '<div class="card">Belum ada mapel untuk kelas ini. Atur di tab Kelas & Mapel.</div>'}</div></div>`;
+}
+function daftarMapel(kid){
+  const p = progresKelas(kid); let last = "", h = "";
+  p.perMapel.forEach(x => {
+    const g = x.km.m.kelompok; if (g !== last) { h += `<div class="grp">${KELOMPOK[g]}</div>`; last = g; }
+    h += `<button class="${x.km.mapel_id === ui.mapel ? "on" : ""}" onclick="ui.mapel='${x.km.mapel_id}';render()"><span class="nm"><b>${esc(x.km.m.nama_id)}</b><span>${esc(guruBy(x.km.guru_kode)?.nama || (x.km.mapel_id === "quran" ? "Musyrif penguji" : ""))}</span></span>
+      <span class="small ${x.c === x.n ? "" : "muted"}">${x.c === x.n ? "✓" : x.c + "/" + x.n}</span></button>`;
+  });
+  return h;
+}
+function panelNilai(km, ss, lock){
+  const q = km.mapel_id === "quran", M = !q && km.pakai_maharah, kkm = S.pengaturan.kkm ?? 75, dis = lock || !bolehTulis() ? "disabled" : "";
+  const rows = ss.map((s, i) => {
+    const n = getN(s.id, km.mapel_id) || {}, u = num(n.ulum), m = num(n.maharah);
+    const na = u == null ? null : q || !M ? u : (m == null ? null : (u + m) / 2);
+    return `<tr><td class="c muted">${i + 1}</td><td>${esc(s.nama)}</td>
+      <td class="c"><input class="n" inputmode="decimal" value="${u ?? ""}" data-sid="${s.id}" data-f="ulum" data-r="${i}" data-c="0" ${dis} onchange="ubahNilai(this)" onkeydown="navNilai(event,this)" onpaste="tempelNilai(event,this)"></td>
+      ${M ? `<td class="c"><input class="n" inputmode="decimal" value="${m ?? ""}" data-sid="${s.id}" data-f="maharah" data-r="${i}" data-c="1" ${dis} onchange="ubahNilai(this)" onkeydown="navNilai(event,this)" onpaste="tempelNilai(event,this)"></td>` : ""}
+      <td class="c ${na != null && na < kkm ? "low" : ""}" id="na-${s.id}">${na == null ? "—" : fmt(na, "id")}</td></tr>`;
+  }).join("");
+  return `<div class="card"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px">
+      <div style="flex:1;min-width:200px"><div style="font-size:17px;font-weight:700">${esc(km.m.nama_id)} <span class="ar" style="font-weight:600">${esc(km.m.nama_ar)}</span></div>
+      <div class="small muted">${q ? "Nilai dari ujian Al-Qur'an (musyrif penguji) · satu nilai · bobot " + (S.pengaturan.bobot_quran) + "% dari Rata-rata Akhir" : "Pengajar: " + esc(guruBy(km.guru_kode)?.nama || "—")} · KKM ${kkm}</div></div>
+      ${q ? "" : `<label class="small" style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" ${km.pakai_maharah ? "checked" : ""} ${dis} onchange="setMaharah('${km.kelas_id}','${km.mapel_id}',this.checked)"> Mapel ini punya nilai Maharah</label>`}</div>
+    <div class="note info small">Ketik nilai lalu tekan <b>Enter</b> untuk turun ke santri berikutnya. Bisa juga <b>menempel satu kolom nilai</b> sekaligus dari Excel/WhatsApp (urutan sama seperti daftar ini)${M ? "; tempel dua kolom (Ulum ⇥ Maharah) juga bisa" : ""}. Tersimpan otomatis.</div>
+    <div class="wrap-x"><table class="grid"><thead><tr><th class="c">No</th><th>Nama santri</th><th class="c">${q ? "Nilai Ujian" : "Ulum"}</th>${M ? '<th class="c">Maharah</th>' : ""}<th class="c">Nilai Akhir</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+function bacaAngka(v){ v = String(v).trim().replace(",", "."); if (v === "") return { ok:true, v:null }; const x = Number(v); return (isNaN(x) || x < 0 || x > 100) ? { ok:false } : { ok:true, v:Math.round(x * 100) / 100 }; }
+function ubahNilai(el){
+  const r = bacaAngka(el.value); el.classList.toggle("bad", !r.ok); if (!r.ok) return;
+  const sid = el.dataset.sid, mid = ui.mapel, sem = SEM(), cur = getN(sid, mid) || { semester:sem, santri_id:sid, mapel_id:mid, ulum:null, maharah:null };
+  const row = { semester:sem, santri_id:sid, mapel_id:mid, ulum:cur.ulum ?? null, maharah:cur.maharah ?? null, [el.dataset.f]:r.v };
+  if (row.ulum == null && row.maharah == null) { if (getN(sid, mid)) hapus("nilai", row); } else simpan("nilai", row);
+  const km = mapelKelas(ui.kelas).find(x => x.mapel_id === mid), q = mid === "quran", M = !q && km.pakai_maharah;
+  const u = num(row.ulum), m = num(row.maharah), na = u == null ? null : q || !M ? u : (m == null ? null : (u + m) / 2), td = $("#na-" + sid);
+  if (td) { td.textContent = na == null ? "—" : fmt(na, "id"); td.classList.toggle("low", na != null && na < (S.pengaturan.kkm ?? 75)); }
+  const side = $("#sideMapel"); if (side) { const st = side.scrollTop; side.innerHTML = daftarMapel(ui.kelas); side.scrollTop = st; }
+}
+function navNilai(e, el){
+  const d = e.key === "Enter" || e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0; if (!d) return;
+  e.preventDefault(); const nx = document.querySelector(`input[data-r="${+el.dataset.r + d}"][data-c="${el.dataset.c}"]`); if (nx) { nx.focus(); nx.select(); }
+}
+function tempelNilai(e, el){
+  const txt = (e.clipboardData || window.clipboardData).getData("text"); if (!/[\n\t]/.test(txt.trim())) return;
+  e.preventDefault(); const baris = txt.replace(/\r/g, "").replace(/\n+$/, "").split("\n"), r0 = +el.dataset.r, c0 = +el.dataset.c; let n = 0;
+  baris.forEach((b, i) => b.split("\t").forEach((v, j) => { const t = document.querySelector(`input[data-r="${r0 + i}"][data-c="${c0 + j}"]`); if (t) { t.value = v.trim(); ubahNilai(t); n++; } }));
+  if (n) { el.blur(); }
+}
+function setMaharah(kid, mid, on){
+  const km = S.kelas_mapel.find(x => x.kelas_id === kid && x.mapel_id === mid);
+  if (!on && santriKelas(kid).some(s => num(getN(s.id, mid)?.maharah) != null) && !confirm("Nilai Maharah yang sudah diisi tidak akan dipakai di raport (tetap tersimpan). Lanjutkan?")) return render();
+  simpan("kelas_mapel", { ...bersih(km), pakai_maharah:on }); render();
+}
+
+/* ---------- Absensi & Akhlak ---------- */
+const F_RAPOR = ["sakit","izin","alpa","ibadah","suluk","sosial","nazhafah"];
+function vAkhlak(){
+  const kid = ui.kelas, ss = santriKelas(kid), lock = terkunci(kid), dis = lock || !bolehTulis() ? "disabled" : "";
+  const tb = S.bank_kalimat.filter(b => b.jenis === "tanbih");
+  const rows = ss.map((s, i) => { const R = getR(s.id) || {};
+    return `<tr><td class="c muted">${i + 1}</td><td>${esc(s.nama)}</td>${F_RAPOR.map((f, j) => `<td class="c"><input class="n" style="width:${j < 3 ? 46 : 58}px" inputmode="numeric" value="${R[f] ?? ""}" data-sid="${s.id}" data-f="${f}" data-r="${i}" data-c="${j}" ${dis} onchange="ubahRapor(this)" onkeydown="navNilai(event,this)" onpaste="tempelNilai2(event,this)">${j >= 3 ? `<div class="small muted" id="pr-${s.id}-${f}">${predikat(num(R[f])) || ""}</div>` : ""}</td>`).join("")}
+      <td class="c">${R.tanbih_ar || R.tanbih_id ? '<span class="pill ok">✓</span>' : '<span class="pill">—</span>'}</td>
+      <td><button class="btn sec sm" onclick="bukaDeskripsi('${s.id}')">${lock || !bolehTulis() ? "Lihat" : "Deskripsi & Nasihat"}</button></td></tr>`; }).join("");
+  return `<div class="toolbar"><h2 style="margin:0;flex:1">Absensi & Akhlak</h2>${pilihKelasHtml()}</div>${infoKunci(kid)}
+    <div class="note info small">Isi jumlah hari <b>Sakit / Izin / Alpa</b> dan nilai 4 aspek akhlak (0–100). Predikat dan deskripsi terisi otomatis dari Bank Kalimat; ubah per santri lewat tombol <b>Deskripsi & Nasihat</b>. Predikat: A ≥ 90 · B 80–89 · C 70–79 · D &lt; 70.</div>
+    ${!dis ? `<div class="toolbar"><label>Isi nasihat yang masih kosong dengan <select id="tbAll">${tb.map((b, i) => `<option value="${b.id}">Template ${i + 1}: ${esc(b.teks_id.slice(0, 60))}…</option>`).join("")}</select></label><button class="btn sec sm" onclick="isiNasihatMassal()">Terapkan</button></div>` : ""}
+    <div class="wrap-x"><table class="grid"><thead><tr><th class="c">No</th><th>Nama santri</th><th class="c">Sakit</th><th class="c">Izin</th><th class="c">Alpa</th><th class="c">Ibadah</th><th class="c">Suluk</th><th class="c">Sosial</th><th class="c">Kebersihan</th><th class="c">Nasihat</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function rowRapor(sid){ const sem = SEM(); return { semester:sem, santri_id:sid, sakit:0, izin:0, alpa:0, ibadah:null, suluk:null, sosial:null, nazhafah:null, deskripsi:{}, tanbih_ar:null, tanbih_id:null, ...bersih(getR(sid) || {}) }; }
+function ubahRapor(el){
+  const f = el.dataset.f, v = String(el.value).trim(), batas = ["sakit","izin","alpa"].includes(f) ? 366 : 100;
+  const x = v === "" ? null : Number(v), ok = x === null || (Number.isInteger(x) && x >= 0 && x <= batas);
+  el.classList.toggle("bad", !ok); if (!ok) return;
+  const row = rowRapor(el.dataset.sid); row[f] = x === null && ["sakit","izin","alpa"].includes(f) ? 0 : x; simpan("rapor", row);
+  const p = $(`#pr-${el.dataset.sid}-${f}`); if (p) p.textContent = predikat(x) || "";
+}
+function tempelNilai2(e, el){ // tempel untuk tabel akhlak (ubahRapor)
+  const txt = (e.clipboardData || window.clipboardData).getData("text"); if (!/[\n\t]/.test(txt.trim())) return;
+  e.preventDefault(); const baris = txt.replace(/\r/g, "").replace(/\n+$/, "").split("\n"), r0 = +el.dataset.r, c0 = +el.dataset.c;
+  baris.forEach((b, i) => b.split("\t").forEach((v, j) => { const t = document.querySelector(`input[data-r="${r0 + i}"][data-c="${c0 + j}"]`); if (t) { t.value = v.trim(); ubahRapor(t); } }));
+}
+function isiNasihatMassal(){
+  const b = S.bank_kalimat.find(x => x.id === $("#tbAll").value); if (!b) return; let n = 0;
+  santriKelas(ui.kelas).forEach(s => { const R = getR(s.id); if (!R?.tanbih_ar && !R?.tanbih_id) { simpan("rapor", { ...rowRapor(s.id), tanbih_ar:b.teks_ar, tanbih_id:b.teks_id }); n++; } });
+  alert(n ? `Nasihat diisi untuk ${n} santri.` : "Semua santri sudah memiliki nasihat."); render();
+}
+function bukaDeskripsi(sid){
+  const s = S.santri.find(x => x.id === sid), R = getR(sid) || {}, lock = terkunci(s.kelas_id) || !bolehTulis(), dis = lock ? "disabled" : "";
+  const tb = S.bank_kalimat.filter(b => b.jenis === "tanbih");
+  const asp = ASPEK.map(a => { const v = num(R[a.k]), d = teksDeskripsi(s, a.k);
+    return `<div class="aspek"><h4>${a.id} <span class="ar muted">${a.ar}</span> <span class="pill">${v ?? "—"}</span> <span class="pill ${v == null ? "" : "ok"}">${predikat(v) || "belum ada nilai"}</span>${d.ubah ? ' <span class="pill gold">diubah</span>' : ""}
+      ${!lock && d.ubah ? `<button class="linkbtn" onclick="kembaliBank('${sid}','${a.k}')">kembalikan ke bank kalimat</button>` : ""}</h4>
+      <div class="two"><textarea class="ar" dir="rtl" id="d-${a.k}-ar" ${dis}>${esc(d.ar)}</textarea><textarea id="d-${a.k}-id" ${dis}>${esc(d.id)}</textarea></div></div>`; }).join("");
+  $("#dlg").innerHTML = `<div class="dlg-h"><h3>${esc(s.nama)} <span class="ar muted" style="font-weight:500">${esc(s.nama_ar || "")}</span></h3><button class="btn sec sm" onclick="$('#dlg').close()">Tutup</button></div>
+    <div class="dlg-b">${asp}<div class="aspek"><h4>Nasihat Wali Kelas (تنبيه)</h4>
+      ${lock ? "" : `<div class="toolbar" style="margin-bottom:6px"><select id="tbPilih">${tb.map((b, i) => `<option value="${b.id}">Template ${i + 1}: ${esc(b.teks_id.slice(0, 70))}…</option>`).join("")}</select><button class="btn sec sm" onclick="pakaiTemplate()">Pakai template</button></div>`}
+      <div class="two"><textarea class="ar" dir="rtl" id="t-ar" rows="4" ${dis}>${esc(R.tanbih_ar || "")}</textarea><textarea id="t-id" rows="4" ${dis}>${esc(R.tanbih_id || "")}</textarea></div></div></div>
+    <div class="dlg-f">${lock ? "" : `<button class="btn" onclick="simpanDeskripsi('${sid}')">Simpan</button>`}</div>`;
+  $("#dlg").showModal();
+}
+function pakaiTemplate(){ const b = S.bank_kalimat.find(x => x.id === $("#tbPilih").value); if (b) { $("#t-ar").value = b.teks_ar; $("#t-id").value = b.teks_id; } }
+function kembaliBank(sid, k){ const row = rowRapor(sid); const d = { ...(row.deskripsi || {}) }; delete d[k]; row.deskripsi = d; simpan("rapor", row); bukaDeskripsi(sid); }
+function simpanDeskripsi(sid){
+  const s = S.santri.find(x => x.id === sid), row = rowRapor(sid), d = {};
+  ASPEK.forEach(a => {
+    const ar = $(`#d-${a.k}-ar`).value.trim(), id = $(`#d-${a.k}-id`).value.trim();
+    const b = S.bank_kalimat.find(x => x.id === `${a.k}-${predikat(num(row[a.k]))}`);
+    const old = row.deskripsi?.[a.k];
+    if (old && (old.ar || old.id)) d[a.k] = { ar, id }; else if (!b || ar !== b.teks_ar || id !== b.teks_id) { if (ar || id) d[a.k] = { ar, id }; }
+  });
+  row.deskripsi = d; row.tanbih_ar = $("#t-ar").value.trim() || null; row.tanbih_id = $("#t-id").value.trim() || null;
+  simpan("rapor", row); $("#dlg").close(); render();
+}
+
+/* ---------- Leger ---------- */
+function vLeger(){
+  const kid = ui.kelas, kms = mapelKelas(kid), rk = peringkat(kid), kkm = S.pengaturan.kkm ?? 75;
+  const mp = kms.filter(k => k.mapel_id !== "quran");
+  const rows = rk.list.map((x, i) => { const by = Object.fromEntries(x.h.baris.map(b => [b.km.mapel_id, b]));
+    return `<tr><td class="c muted">${i + 1}</td><td style="white-space:nowrap">${esc(x.s.nama)}</td>${mp.map(k => { const b = by[k.mapel_id]; return `<td class="c ${b?.na != null && b.na < kkm ? "low" : ""}">${b?.na == null ? '<span class="muted">·</span>' : fmt(b.na, "id")}</td>`; }).join("")}
+      <td class="c"><b>${fmt(x.h.rataMapel, "id", 2)}</b></td><td class="c">${fmt(x.h.quran, "id")}</td><td class="c"><b>${fmt(x.h.rataAkhir, "id", 2)}</b></td><td class="c"><b>${rk.rank[x.s.id] ?? "—"}</b></td></tr>`; }).join("");
+  return `<div class="toolbar"><h2 style="margin:0;flex:1">Leger Nilai</h2>${pilihKelasHtml()}<button class="btn sec" onclick="unduhLeger()">Unduh CSV (Excel)</button></div>
+    <p class="lead">Nilai Akhir per mapel. Rata-rata Akhir = ${S.pengaturan.bobot_quran}% Al-Qur'an + ${100 - S.pengaturan.bobot_quran}% Rata-rata Mapel. Peringkat hanya dihitung untuk santri yang nilainya lengkap. Merah = di bawah KKM (${kkm}).</p>
+    <div class="wrap-x"><table class="grid small"><thead><tr><th class="c">No</th><th>Nama</th>${mp.map(k => `<th class="c" title="${esc(k.m.nama_id)}" style="font-size:10px;max-width:70px;white-space:normal">${esc(k.m.nama_id.replace(/ \(.*\)/, ""))}</th>`).join("")}<th class="c">Rata Mapel</th><th class="c">Al-Qur'an</th><th class="c">Rata Akhir</th><th class="c">Peringkat</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function unduhLeger(){
+  const kid = ui.kelas, kms = mapelKelas(kid).filter(k => k.mapel_id !== "quran"), rk = peringkat(kid), c = v => v == null ? "" : String(bulat(v, 2)).replace(".", ",");
+  const head = ["No", "Nama", "NISN", ...kms.flatMap(k => [k.m.nama_id + " (Ulum)", ...(k.pakai_maharah ? [k.m.nama_id + " (Maharah)"] : []), k.m.nama_id + " (Akhir)"]), "Jumlah Ulum", "Jumlah Maharah", "Rata-rata Mapel", "Al-Qur'an", "Rata-rata Akhir", "Peringkat"];
+  const lines = [head];
+  rk.list.forEach((x, i) => { const by = Object.fromEntries(x.h.baris.map(b => [b.km.mapel_id, b]));
+    lines.push([i + 1, x.s.nama, x.s.nisn || "", ...kms.flatMap(k => { const b = by[k.mapel_id]; return [c(b?.u), ...(k.pakai_maharah ? [c(b?.m)] : []), c(b?.na)]; }), c(x.h.sumU), c(x.h.sumM), c(x.h.rataMapel), c(x.h.quran), c(x.h.rataAkhir), rk.rank[x.s.id] ?? ""]); });
+  const csv = "﻿" + lines.map(r => r.map(v => /[;"\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(";")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type:"text/csv" })); a.download = `Leger ${kelasBy(kid).nama} ${SEM().replace("/", "-")}.csv`; a.click();
+}
+
+/* ---------- Raport ---------- */
+function cekKelas(kid){
+  const ss = santriKelas(kid), blok = [], warn = [], kms = mapelKelas(kid);
+  if (!ss.length) blok.push("Belum ada santri di kelas ini.");
+  if (!kms.some(k => k.mapel_id === "quran")) blok.push("Mapel Al-Qur'an belum ada di kelas ini.");
+  kms.forEach(km => { const kurang = ss.filter(s => { const n = getN(s.id, km.mapel_id); return num(n?.ulum) == null || (km.mapel_id !== "quran" && km.pakai_maharah && num(n?.maharah) == null); });
+    if (kurang.length) blok.push(`${km.m.nama_id}: ${kurang.length} santri belum lengkap nilainya${km.pakai_maharah && km.mapel_id !== "quran" ? " (Ulum/Maharah)" : ""}`); });
+  const akh = ss.filter(s => { const R = getR(s.id); return !R || ASPEK.some(a => num(R[a.k]) == null); });
+  if (akh.length) blok.push(`Nilai akhlak belum lengkap: ${akh.length} santri`);
+  const tb = ss.filter(s => { const R = getR(s.id); return !R?.tanbih_ar && !R?.tanbih_id; }); if (tb.length) warn.push(`Nasihat (tanbih) masih kosong: ${tb.length} santri`);
+  const nisn = ss.filter(s => !s.nisn); if (nisn.length) warn.push(`NISN belum diisi: ${nisn.length} santri`);
+  const nar = ss.filter(s => !s.nama_ar); if (nar.length) warn.push(`Nama Arab belum diisi: ${nar.length} santri`);
+  const k = kelasBy(kid), P = S.pengaturan;
+  [["Wali kelas", k.wali_kode], ["Kepala Mu'adalah", P.kepala_kode], ["Pengasuh", P.pengasuh_kode]].forEach(([j, kd]) => { const g = guruBy(kd); if (!g) blok.push(`${j} belum ditentukan`); else { if (!g.nik) warn.push(`NIK ${j} (${g.nama}) belum diisi`); if (!g.nama_ar) warn.push(`Nama Arab ${j} (${g.nama}) belum diisi`); } });
+  if (!P.tanggal_raport) warn.push("Tanggal raport belum diisi (Pengaturan)");
+  return { blok, warn };
+}
+function vRaport(){
+  const kid = ui.kelas, ss = santriKelas(kid), t = getT(kid);
+  if (!ss.some(s => s.id === ui.santri)) ui.santri = ss[0]?.id;
+  const rk = peringkat(kid), s = ss.find(x => x.id === ui.santri);
+  const list = ss.map((x, i) => { const h = rk.list.find(y => y.s.id === x.id).h;
+    return `<button class="${x.id === ui.santri ? "on" : ""}" onclick="ui.santri='${x.id}';render()"><span class="small muted" style="width:20px">${i + 1}</span><span class="nm"><b>${esc(x.nama)}</b><span>${h.rataAkhir != null ? "Rata akhir " + fmt(h.rataAkhir, "id", 2) + " · peringkat " + rk.rank[x.id] : "Nilai belum lengkap"}</span></span></button>`; }).join("");
+  const c = cekKelas(kid), w = t && wib(t.diterbitkan_at);
+  const status = t ? `<div class="note info">🔒 <b>Sudah diterbitkan</b> ${HARI_ID[w.hari]}, ${w.d} ${BLN_ID[w.m]} ${w.y} pukul ${w.jam} WIB · versi ${t.versi}. Raport yang dicetak memakai arsip saat terbit.
+      ${bolehTulis() ? `<div style="margin-top:8px"><button class="btn warn sm" onclick="bukaKunci('${kid}')">Buka kunci untuk koreksi</button></div>` : ""}</div>`
+    : `<div class="card"><b>Status: belum terbit (draf)</b>
+      ${c.blok.length ? `<div class="small" style="color:var(--danger);margin-top:6px"><b>Harus dilengkapi sebelum terbit:</b><ul style="margin:4px 0;padding-left:18px">${c.blok.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : `<div class="small" style="color:var(--forest);margin-top:6px">✓ Semua nilai wajib sudah lengkap.</div>`}
+      ${c.warn.length ? `<div class="small" style="color:var(--amber);margin-top:4px"><b>Perhatian (tidak menghalangi terbit):</b><ul style="margin:4px 0;padding-left:18px">${c.warn.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+      ${bolehTulis() ? `<button class="btn" style="margin-top:8px" ${c.blok.length ? "disabled" : ""} onclick="terbitkan('${kid}')">Terbitkan raport ${esc(kelasBy(kid).nama)}</button>` : ""}</div>`;
+  const pv = s ? (() => { const { d, terbit } = raportSantri(s); return halamanRaport(d, ui.bahasa, terbit); })() : "";
+  return `<div class="toolbar"><h2 style="margin:0;flex:1">Raport</h2>${pilihKelasHtml()}
+      <label>Bahasa <select onchange="ui.bahasa=this.value;render()"><option value="ar" ${ui.bahasa === "ar" ? "selected" : ""}>Arab</option><option value="id" ${ui.bahasa === "id" ? "selected" : ""}>Indonesia</option></select></label></div>
+    ${status}
+    <div class="toolbar"><button class="btn sec" onclick="cetakSatu()">Cetak santri ini</button><button class="btn sec" onclick="cetakKelas()">Cetak satu kelas</button>
+      <span class="small muted">Saat mencetak pilih kertas <b>F4 (215 × 330 mm)</b>, margin <b>None</b>, skala 100%. Bisa juga “Save as PDF”.</span></div>
+    <div class="cols"><div class="side">${list}</div><div class="rp-holder" id="pv"><div class="rp-scale">${pv}</div></div></div>`;
+}
+function skalaPratinjau(){ const h = $("#pv"); if (!h) return; const sc = h.querySelector(".rp-scale"); const w = h.clientWidth - 28, z = Math.min(1, w / (215 * 96 / 25.4)); sc.style.zoom = z; }
+addEventListener("resize", () => { if (ui.tab === "raport") skalaPratinjau(); });
+function cetakSatu(){ const s = S.santri.find(x => x.id === ui.santri); if (s) cetak([s], [ui.bahasa]); }
+function cetakKelas(){ const ss = santriKelas(ui.kelas); if (!ss.length) return; const L = prompt("Cetak versi apa?\n1 = Arab\n2 = Indonesia\n3 = Arab dan Indonesia", "3"); if (!L) return; cetak(ss, L === "1" ? ["ar"] : L === "2" ? ["id"] : ["ar", "id"]); }
+async function terbitkan(kid){
+  const k = kelasBy(kid), c = cekKelas(kid); if (c.blok.length) return;
+  if (!confirm(`Terbitkan raport ${k.nama}?\n\nSetelah terbit, semua nilai kelas ini terkunci dan waktu terbit tercetak di setiap halaman raport.` + (c.warn.length ? `\n\nPerhatian:\n- ${c.warn.join("\n- ")}` : ""))) return;
+  const rk = peringkat(kid), snapshot = { dibuat:new Date().toISOString(), santri:santriKelas(kid).map(s => dataRaport(s, rk)) };
+  const sem = SEM(), now = new Date().toISOString();
+  if (isDemo()) { const v = (S.terbitVersi?.[`${sem}|${kid}`] || 0) + 1; S.terbitVersi = { ...(S.terbitVersi || {}), [`${sem}|${kid}`]:v }; terapkan("terbit", "upsert", { semester:sem, kelas_id:kid, diterbitkan_at:now, versi:v, snapshot }); simpanLokal(); render(); return; }
+  try {
+    await flush(); if (outbox.length) throw new Error("Masih ada perubahan yang belum terkirim ke server. Periksa koneksi internet lalu coba lagi.");
+    const lg = await api(`terbit_log?select=versi&semester=eq.${encodeURIComponent(sem)}&kelas_id=eq.${kid}&aksi=eq.terbit&order=versi.desc&limit=1`);
+    const row = { semester:sem, kelas_id:kid, versi:(lg?.[0]?.versi || 0) + 1, snapshot };
+    const r = await api("terbit?on_conflict=semester,kelas_id", { method:"POST", headers:{ Prefer:"resolution=merge-duplicates,return=representation" }, body:JSON.stringify(row) });
+    terapkan("terbit", "upsert", r[0]); simpanLokal(); render();
+  } catch(e){ alert("Gagal menerbitkan: " + (e instanceof TypeError ? "tidak ada koneksi internet." : e.message)); }
+}
+async function bukaKunci(kid){
+  if (!confirm(`Buka kunci raport ${kelasBy(kid).nama}?\n\nRaport kembali menjadi draf dan nilai bisa diubah. Setelah koreksi, terbitkan ulang — waktu terbit di raport akan diperbarui.`)) return;
+  const row = getT(kid);
+  if (isDemo()) { terapkan("terbit", "delete", row); simpanLokal(); render(); return; }
+  try { await api(`terbit?${filterPK("terbit", row)}`, { method:"DELETE" }); terapkan("terbit", "delete", row); simpanLokal(); render(); }
+  catch(e){ alert("Gagal membuka kunci: " + (e instanceof TypeError ? "tidak ada koneksi internet." : e.message)); }
+}
+
+/* ---------- Data Santri (admin) ---------- */
+function vSantri(){
+  const f = ui.santriKelas, list = S.santri.filter(s => f === "semua" || s.kelas_id === f).sort((a, b) => (kelasBy(a.kelas_id)?.urutan || 0) - (kelasBy(b.kelas_id)?.urutan || 0) || (a.urutan || 0) - (b.urutan || 0));
+  const inp = (s, k, w, extra = "") => `<input style="width:${w}" value="${esc(s[k] ?? "")}" ${extra} onchange="ubahSantri('${s.id}','${k}',this.value)">`;
+  const rows = list.map(s => `<tr style="${s.aktif === false ? "opacity:.5" : ""}"><td>${inp(s, "urutan", "48px", 'inputmode="numeric"')}</td><td>${inp(s, "nama", "210px")}</td><td>${inp(s, "nama_ar", "210px", 'dir="rtl" class="ar"')}</td>
+    <td>${inp(s, "nisn", "110px", 'inputmode="numeric"')}</td><td>${inp(s, "nis", "100px")}</td><td>${inp(s, "nik", "150px", 'inputmode="numeric"')}</td>
+    <td><select onchange="ubahSantri('${s.id}','kelas_id',this.value)">${urutKelas().map(k => `<option value="${k.id}" ${k.id === s.kelas_id ? "selected" : ""}>${esc(k.nama)}</option>`).join("")}</select></td>
+    <td class="c"><input type="checkbox" ${s.aktif !== false ? "checked" : ""} onchange="ubahSantri('${s.id}','aktif',this.checked)"></td></tr>`).join("");
+  return `<div class="toolbar"><h2 style="margin:0;flex:1">Data Santri</h2><label>Tampilkan <select onchange="ui.santriKelas=this.value;render()"><option value="semua">Semua kelas</option>${urutKelas().map(k => `<option value="${k.id}" ${k.id === f ? "selected" : ""}>${esc(k.nama)}</option>`).join("")}</select></label>
+    <button class="btn" onclick="tambahSantri()">+ Tambah santri</button></div>
+    <p class="lead">Perubahan tersimpan otomatis. Santri yang keluar cukup dinonaktifkan (centang Aktif dilepas) agar riwayat nilainya tetap ada. NIK hanya untuk arsip internal, tidak dicetak di raport.</p>
+    <div class="wrap-x"><table class="grid"><thead><tr><th>Urut</th><th>Nama</th><th>Nama Arab</th><th>NISN</th><th>No. Induk</th><th>NIK</th><th>Kelas</th><th class="c">Aktif</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function ubahSantri(id, k, v){
+  const s = S.santri.find(x => x.id === id), row = { ...bersih(s) };
+  if (k === "urutan") v = parseInt(v) || 0; else if (k !== "aktif") v = String(v).trim() || null;
+  row[k] = v; if (k === "kelas_id") row.pp = kelasBy(v).pp; if (k === "nama" && !v) return render();
+  simpan("santri", row);
+}
+function tambahSantri(){
+  const nama = prompt("Nama lengkap santri baru:"); if (!nama?.trim()) return;
+  const kid = ui.santriKelas !== "semua" ? ui.santriKelas : ui.kelas, k = kelasBy(kid);
+  const ur = Math.max(0, ...S.santri.filter(s => s.kelas_id === kid).map(s => s.urutan || 0)) + 1;
+  simpan("santri", { id:rid(), nama:nama.trim(), nama_ar:null, nisn:null, nis:null, nik:null, kelas_id:kid, pp:k.pp, urutan:ur, aktif:true }); render();
+}
+
+/* ---------- Data Guru (admin) ---------- */
+function vGuru(){
+  const inp = (g, k, w, extra = "") => `<input style="width:${w}" value="${esc(g[k] ?? "")}" ${extra} onchange="ubahGuru('${g.kode}','${k}',this.value)">`;
+  const rows = [...S.guru].sort((a, b) => a.kode.localeCompare(b.kode)).map(g => `<tr><td><b>${esc(g.kode)}</b></td><td>${inp(g, "nama", "230px")}</td><td>${inp(g, "nama_ar", "230px", 'dir="rtl" class="ar"')}</td>
+    <td><select onchange="ubahGuru('${g.kode}','pp',this.value)"><option value="Pa" ${g.pp === "Pa" ? "selected" : ""}>Putra (Ust.)</option><option value="Pi" ${g.pp === "Pi" ? "selected" : ""}>Putri (Usth.)</option></select></td>
+    <td>${inp(g, "nik", "170px")}</td><td class="c"><input type="checkbox" ${g.aktif !== false ? "checked" : ""} onchange="ubahGuru('${g.kode}','aktif',this.checked)"></td></tr>`).join("");
+  return `<div class="toolbar"><h2 style="margin:0;flex:1">Data Guru</h2><button class="btn" onclick="tambahGuru()">+ Tambah guru</button></div>
+    <p class="lead">Kode guru mengikuti jadwal pelajaran. Nama Arab dan NIK wali kelas, Kepala Mu'adalah, dan Pengasuh dicetak di bagian tanda tangan raport.</p>
+    <div class="wrap-x"><table class="grid"><thead><tr><th>Kode</th><th>Nama (dengan gelar)</th><th>Nama Arab</th><th>Sebutan</th><th>NIK</th><th class="c">Aktif</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function ubahGuru(kode, k, v){ const g = S.guru.find(x => x.kode === kode); if (k !== "aktif") v = String(v).trim() || null; if (k === "nama" && !v) return render(); simpan("guru", { ...bersih(g), [k]:v }); }
+function tambahGuru(){
+  const kode = (prompt("Kode guru (2–3 huruf, mis. AB):") || "").trim().toUpperCase(); if (!kode) return;
+  if (guruBy(kode)) return alert("Kode sudah dipakai.");
+  const nama = (prompt("Nama guru:") || "").trim(); if (!nama) return;
+  simpan("guru", { kode, nama, nama_ar:null, pp:"Pa", nik:null, aktif:true }); render();
+}
+
+/* ---------- Kelas & Mapel (admin) ---------- */
+function vKelas(){
+  const kid = ui.kelas, k = kelasBy(kid), kms = mapelKelas(kid), lock = terkunci(kid);
+  const guruOpt = sel => `<option value="">—</option>` + [...S.guru].filter(g => g.aktif !== false || g.kode === sel).sort((a, b) => a.nama.localeCompare(b.nama)).map(g => `<option value="${g.kode}" ${g.kode === sel ? "selected" : ""}>${esc(g.nama)} (${g.kode})</option>`).join("");
+  const rows = kms.map(x => `<tr><td>${esc(x.m.nama_id)}</td><td class="ar">${esc(x.m.nama_ar)}</td><td class="small muted">${KELOMPOK[x.m.kelompok]}</td>
+    <td>${x.mapel_id === "quran" ? '<span class="small muted">Musyrif penguji</span>' : `<select onchange="ubahKM('${kid}','${x.mapel_id}','guru_kode',this.value||null)">${guruOpt(x.guru_kode)}</select>`}</td>
+    <td class="c">${x.mapel_id === "quran" ? "" : `<input type="checkbox" ${x.pakai_maharah ? "checked" : ""} onchange="ubahKM('${kid}','${x.mapel_id}','pakai_maharah',this.checked)">`}</td>
+    <td><button class="linkbtn" ${lock ? "disabled" : ""} onclick="hapusKM('${kid}','${x.mapel_id}')">hapus</button></td></tr>`).join("");
+  const sisa = S.mapel.filter(m => !kms.some(x => x.mapel_id === m.id)).sort((a, b) => a.urutan - b.urutan);
+  const kat = [...S.mapel].sort((a, b) => a.urutan - b.urutan).map(m => `<tr><td class="small">${esc(m.id)}</td>
+    <td><select onchange="ubahMapel('${m.id}','kelompok',this.value)">${Object.entries(KELOMPOK).map(([g, t]) => `<option value="${g}" ${g === m.kelompok ? "selected" : ""}>${t}</option>`).join("")}</select></td>
+    <td><input value="${esc(m.nama_id)}" style="width:230px" onchange="ubahMapel('${m.id}','nama_id',this.value)"></td><td><input dir="rtl" class="ar" value="${esc(m.nama_ar)}" style="width:200px" onchange="ubahMapel('${m.id}','nama_ar',this.value)"></td>
+    <td><input value="${m.urutan}" style="width:56px" inputmode="numeric" onchange="ubahMapel('${m.id}','urutan',parseInt(this.value)||0)"></td></tr>`).join("");
+  return `<div class="toolbar"><h2 style="margin:0;flex:1">Kelas & Mapel</h2>${pilihKelasHtml()}</div>${infoKunci(kid)}
+    <div class="card"><div class="toolbar" style="margin:0"><label>Wali kelas <select onchange="ubahKelas('${kid}','wali_kode',this.value||null)">${guruOpt(k.wali_kode)}</select></label>
+      <label>Nama Arab kelas <input dir="rtl" class="ar" value="${esc(k.nama_ar || "")}" style="width:240px" onchange="ubahKelas('${kid}','nama_ar',this.value)"></label></div></div>
+    <p class="lead">Hanya mapel dalam daftar ini yang tampil di raport ${esc(k.nama)}. Centang <b>Maharah</b> bila mapel memiliki nilai keterampilan (wali kelas juga bisa mengubahnya di Input Nilai).</p>
+    <div class="wrap-x"><table class="grid"><thead><tr><th>Mapel</th><th>Nama di raport Arab</th><th>Kelompok</th><th>Pengajar</th><th class="c">Maharah</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="toolbar" style="margin-top:10px"><select id="kmBaru">${sisa.map(m => `<option value="${m.id}">${esc(m.nama_id)} — ${KELOMPOK[m.kelompok]}</option>`).join("")}</select><button class="btn sec" onclick="tambahKM('${kid}')" ${sisa.length ? "" : "disabled"}>+ Tambah mapel ke kelas ini</button></div>
+    <details class="card" style="margin-top:14px"><summary><b>Katalog mapel (nama baris raport)</b> — berlaku untuk semua kelas</summary>
+      <div class="toolbar" style="margin-top:10px"><button class="btn sec sm" onclick="tambahMapel()">+ Mapel baru di katalog</button></div>
+      <div class="wrap-x"><table class="grid"><thead><tr><th>ID</th><th>Kelompok</th><th>Nama Indonesia</th><th>Nama Arab</th><th>Urutan</th></tr></thead><tbody>${kat}</tbody></table></div></details>`;
+}
+function ubahKM(kid, mid, k, v){ const x = S.kelas_mapel.find(r => r.kelas_id === kid && r.mapel_id === mid); simpan("kelas_mapel", { ...bersih(x), [k]:v }); }
+function hapusKM(kid, mid){ if (!confirm("Hapus mapel ini dari kelas? Nilai yang sudah diisi tetap tersimpan tetapi tidak tampil di raport.")) return; hapus("kelas_mapel", { kelas_id:kid, mapel_id:mid }); render(); }
+function tambahKM(kid){ const mid = $("#kmBaru").value; if (!mid) return; simpan("kelas_mapel", { kelas_id:kid, mapel_id:mid, guru_kode:null, pakai_maharah:false }); render(); }
+function ubahKelas(kid, k, v){ simpan("kelas", { ...bersih(kelasBy(kid)), [k]:(typeof v === "string" ? v.trim() || null : v) }); render(); }
+function ubahMapel(id, k, v){ if (typeof v === "string") { v = v.trim(); if (!v) return render(); } simpan("mapel", { ...bersih(mapelBy(id)), [k]:v }); }
+function tambahMapel(){
+  const nm = (prompt("Nama mapel (Indonesia):") || "").trim(); if (!nm) return;
+  const ar = (prompt("Nama mapel dalam bahasa Arab:") || "").trim(); if (!ar) return;
+  const id = nm.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || rid(); if (mapelBy(id)) return alert("Mapel sudah ada di katalog.");
+  simpan("mapel", { id, kelompok:"islam", nama_ar:ar, nama_id:nm, urutan:Math.max(...S.mapel.map(m => m.urutan)) + 1 }); render();
+}
+
+/* ---------- Bank Kalimat (admin) ---------- */
+function vBank(){
+  const blok = ASPEK.map(a => `<div class="card"><b>${a.id}</b> <span class="ar muted">${a.ar}</span>${["A","B","C","D"].map(p => { const b = S.bank_kalimat.find(x => x.id === `${a.k}-${p}`) || { id:`${a.k}-${p}`, jenis:a.k, predikat:p, teks_ar:"", teks_id:"" };
+      return `<div style="margin-top:8px"><span class="pill ok">Predikat ${p}</span><div class="two" style="margin-top:4px"><textarea class="ar" dir="rtl" onchange="ubahBank('${b.id}','${a.k}','${p}','teks_ar',this.value)">${esc(b.teks_ar)}</textarea><textarea onchange="ubahBank('${b.id}','${a.k}','${p}','teks_id',this.value)">${esc(b.teks_id)}</textarea></div></div>`; }).join("")}</div>`).join("");
+  const tb = S.bank_kalimat.filter(b => b.jenis === "tanbih").map((b, i) => `<div style="margin-top:8px"><span class="pill gold">Template ${i + 1}</span> <button class="linkbtn" onclick="hapusBank('${b.id}')">hapus</button>
+      <div class="two" style="margin-top:4px"><textarea class="ar" dir="rtl" rows="3" onchange="ubahBank('${b.id}','tanbih',null,'teks_ar',this.value)">${esc(b.teks_ar)}</textarea><textarea rows="3" onchange="ubahBank('${b.id}','tanbih',null,'teks_id',this.value)">${esc(b.teks_id)}</textarea></div></div>`).join("");
+  return `<h2>Bank Kalimat</h2><p class="lead">Deskripsi akhlak otomatis dipilih sesuai predikat nilai. Wali kelas tetap bisa mengubahnya per santri. Kolom kiri bahasa Arab, kanan bahasa Indonesia.</p>
+    ${blok}<div class="card"><b>Template nasihat wali kelas (تنبيه)</b> <button class="btn sec sm" onclick="tambahTanbih()">+ Template</button>${tb}</div>`;
+}
+function ubahBank(id, jenis, pred, k, v){ const b = S.bank_kalimat.find(x => x.id === id) || { id, jenis, predikat:pred, teks_ar:"", teks_id:"" }; simpan("bank_kalimat", { ...bersih(b), [k]:v.trim() }); }
+function tambahTanbih(){ simpan("bank_kalimat", { id:"tanbih-" + rid(), jenis:"tanbih", predikat:null, teks_ar:"", teks_id:"" }); render(); }
+function hapusBank(id){ if (confirm("Hapus template ini?")) { hapus("bank_kalimat", { id }); render(); } }
+
+/* ---------- Pengaturan ---------- */
+function vAtur(){
+  const P = S.pengaturan, ad = isAdmin(), dis = ad ? "" : "disabled";
+  const gOpt = sel => [...S.guru].sort((a, b) => a.nama.localeCompare(b.nama)).map(g => `<option value="${g.kode}" ${g.kode === sel ? "selected" : ""}>${esc(g.nama)}</option>`).join("");
+  const akunLain = AKUN.filter(a => a.role !== "admin");
+  return `<h2>Pengaturan</h2>
+    <div class="card"><b>Semester & raport</b>${ad ? "" : ' <span class="small muted">(hanya Bagian Pengajaran yang dapat mengubah)</span>'}
+      <div class="toolbar" style="margin-top:10px">
+        <label>Tahun ajaran <input value="${esc(P.tahun_ajaran)}" style="width:110px" ${dis} onchange="ubahAtur('tahun_ajaran',this.value)"></label>
+        <label>Semester <select ${dis} onchange="ubahAtur('semester',+this.value)"><option value="1" ${P.semester == 1 ? "selected" : ""}>1 (Ganjil)</option><option value="2" ${P.semester == 2 ? "selected" : ""}>2 (Genap)</option></select></label>
+        <label>Tanggal raport <input type="date" value="${esc(P.tanggal_raport || "")}" ${dis} onchange="ubahAtur('tanggal_raport',this.value||null)"></label>
+        <label>Tempat <input value="${esc(P.tempat || "")}" style="width:110px" ${dis} onchange="ubahAtur('tempat',this.value)"></label></div>
+      <div class="toolbar"><label>Bobot Al-Qur'an (%) <input value="${P.bobot_quran}" style="width:64px" inputmode="numeric" ${dis} onchange="ubahAtur('bobot_quran',Math.min(100,Math.max(0,parseInt(this.value)||0)))"></label>
+        <label>KKM <input value="${P.kkm}" style="width:64px" inputmode="numeric" ${dis} onchange="ubahAtur('kkm',parseInt(this.value)||75)"></label>
+        <label>Kepala Mu'adalah <select ${dis} onchange="ubahAtur('kepala_kode',this.value)">${gOpt(P.kepala_kode)}</select></label>
+        <label>Pengasuh <select ${dis} onchange="ubahAtur('pengasuh_kode',this.value)">${gOpt(P.pengasuh_kode)}</select></label></div>
+      <p class="small muted" style="margin:0">Nilai disimpan terpisah per semester. Mengganti tahun ajaran/semester berarti mulai mengisi nilai semester baru; nilai semester lama tetap tersimpan.</p></div>
+    ${!isDemo() ? `<div class="card"><b>PIN akun ini</b><div class="toolbar" style="margin-top:8px"><button class="btn sec" onclick="gantiPinSendiri()">Ganti PIN saya</button></div>
+      ${ad ? `<b>PIN akun lain</b><div class="toolbar" style="margin-top:8px"><select id="pinAkun">${akunLain.map(a => `<option value="${a.email}">${esc(a.label)}</option>`).join("")}</select><button class="btn sec" onclick="gantiPinAkun()">Tetapkan PIN baru</button></div>` : ""}</div>`
+      : `<div class="card"><b>Mode coba</b><p class="small muted">Data mode coba hanya tersimpan di perangkat ini.</p><button class="btn warn" onclick="resetDemo()">Kembalikan data contoh</button></div>`}`;
+}
+function ubahAtur(k, v){
+  if (k === "tahun_ajaran" && !/^\d{4}\/\d{4}$/.test(v.trim())) { alert("Format tahun ajaran: 2026/2027"); return render(); }
+  if ((k === "tahun_ajaran" || k === "semester") && !confirm("Ganti semester/tahun ajaran aktif? Semua akun akan mulai mengisi nilai untuk semester tersebut.")) return render();
+  simpan("pengaturan", { ...bersih(S.pengaturan), id:1, [k]:typeof v === "string" ? v.trim() : v });
+  if ((k === "tahun_ajaran" || k === "semester") && !isDemo()) tarik(); else render();
+}
+async function gantiPinSendiri(){
+  const n = prompt("PIN baru (6–12 angka):"); if (n == null) return; if (!/^\d{6,12}$/.test(n.trim())) return alert("PIN harus 6 sampai 12 angka.");
+  try { const t = await token(); const r = await fetch(SB_URL + "/auth/v1/user", { method:"PUT", headers:{ apikey:SB_KEY, Authorization:"Bearer " + t, "Content-Type":"application/json" }, body:JSON.stringify({ password:n.trim() }) }); if (!r.ok) throw 0; alert("PIN diperbarui."); }
+  catch(e){ alert("Gagal mengubah PIN. Periksa koneksi internet."); }
+}
+async function gantiPinAkun(){
+  const sel = $("#pinAkun"), nama = sel.options[sel.selectedIndex].text, n = prompt("PIN baru untuk " + nama + " (6–12 angka):"); if (n == null) return;
+  if (!/^\d{6,12}$/.test(n.trim())) return alert("PIN harus 6 sampai 12 angka.");
+  try { await api("rpc/set_pin", { method:"POST", body:JSON.stringify({ target_email:sel.value, pin_baru:n.trim() }) }); alert("PIN " + nama + " diperbarui."); }
+  catch(e){ const m = (e.message.match(/"message":"([^"]+)"/) || [])[1]; alert("Gagal: " + (m || (e instanceof TypeError ? "tidak ada koneksi internet." : e.message))); }
+}
+function resetDemo(){ if (!confirm("Kembalikan semua data mode coba ke data contoh awal?")) return; S = dataContoh(); simpanLokal(); render(); }
+
+/* ===================== MULAI ===================== */
+(function init(){
+  if (sesi?.mode === "demo") { try { S = JSON.parse(localStorage.getItem(K_DEMO)); } catch(e){} if (!S) S = dataContoh(); }
+  else if (sesi?.mode === "server") { try { S = JSON.parse(localStorage.getItem(K_CACHE)); } catch(e){} if (!S) S = stateDariSeed(); }
+  // uji cetak otomatis: Raport Digital.html#uji-cetak=2Pa:ar,id  (hanya mode coba)
+  const m = location.hash.match(/^#uji-cetak=([^:]+):([a-z,]+)(?::(\d+))?/);
+  if (m) { sesi = { mode:"demo", role:"admin", label:"Uji" }; S = dataContoh(); if (m[2].includes("terbit")) {} const ss = santriKelas(m[1]).slice(0, m[3] ? +m[3] : 1);
+    const pa = $("#print-area"); pa.innerHTML = ss.map(s => { const { d } = raportSantri(s); return m[2].split(",").map(L => halamanRaport(d, L, "2026-12-19T03:15:00Z")).join(""); }).join("");
+    document.body.innerHTML = pa.outerHTML; document.getElementById("print-area").style.display = "block"; return; }
+  { const h = new URLSearchParams(location.hash.slice(1)); ["tab","kelas","mapel","bahasa"].forEach(k => { if (h.get(k)) ui[k] = h.get(k); }); }
+  mulai(); if (sesi?.mode === "server") tarik();
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>
