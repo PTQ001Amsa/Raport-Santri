@@ -1,0 +1,62 @@
+# Raport-Santri
+
+Sistem **Raport Digital** Mu'adalah Mu'allimien — Pesantren Tadabbur Al-Qur'an Amsa001.
+
+Wali kelas menginput nilai dari para pengajar, sistem menghitung rata-rata, nilai akhir, dan peringkat, lalu raport dicetak dalam **versi Arab dan versi Indonesia** (kertas F4).
+
+## Arsitektur
+
+- `Raport Digital.html`: seluruh aplikasi (HTML, CSS, JavaScript biasa). Tanpa framework dan tanpa proses build.
+- Data disimpan di **Supabase** (PostgreSQL + Auth). Akses dijaga oleh *Row Level Security*, sehingga wali kelas hanya bisa membaca dan mengubah kelasnya sendiri.
+- Aplikasi di-host lewat **GitHub Pages** dan bisa dipasang di HP sebagai aplikasi (PWA, `manifest.webmanifest` + `sw.js`).
+- **Mode coba**: tanpa server pun aplikasi bisa dicoba dengan nilai contoh. Datanya hanya tersimpan di perangkat itu.
+
+## Peran akun
+
+| Akun | Email | Hak |
+|---|---|---|
+| Bagian Pengajaran | `pengajaran@ptqamsa.id` | Semua kelas; data santri, guru, mapel, bank kalimat, pengaturan, PIN akun lain |
+| Wali Kelas (8 akun) | `wali.1pa@`, `wali.2pa@`, `wali.3pa@`, `wali.intpa@`, `wali.5pa@`, `wali.1pi@`, `wali.2pi@`, `wali.3pi@` (domain `ptqamsa.id`) | Input nilai, absensi, akhlak, nasihat, dan menerbitkan raport kelasnya |
+| Pimpinan | `pimpinan@ptqamsa.id` | Hanya melihat dan mencetak |
+
+PIN adalah password akun di Supabase Auth (6–12 angka).
+
+## Cara memasang
+
+1. Buat project baru di [supabase.com](https://supabase.com).
+2. Buka **SQL Editor**, lalu jalankan berurutan:
+   1. `supabase/schema.sql`: tabel, aturan akses, dan fungsi.
+   2. `supabase/seed.sql`: data awal (kelas, guru, mapel per kelas, santri, bank kalimat).
+3. Buka **Authentication → Users → Add user** (centang *Auto Confirm User*), lalu buat 10 akun di atas. Password = PIN awal.
+4. Jalankan `supabase/akun.sql` untuk memberi peran pada setiap akun.
+5. Buka **Project Settings → API**, salin *Project URL* dan *anon public key* ke `Raport Digital.html`, di bagian:
+   ```js
+   const SB_URL = "";
+   const SB_KEY = "";
+   ```
+6. Aktifkan GitHub Pages: **Settings → Pages → Deploy from branch → `main` / root**.
+
+NIK santri **tidak** disimpan di repositori ini karena termasuk data pribadi. Isi NIK langsung lewat aplikasi (tab Data Santri) atau jalankan berkas SQL NIK yang disimpan terpisah di komputer pesantren.
+
+## Aturan penilaian
+
+- Nilai per mapel: **Ulum** (pengetahuan) wajib diisi, **Maharah** (keterampilan) opsional per mapel per kelas.
+- **Nilai Akhir** mapel = (Ulum + Maharah) ÷ 2. Kalau mapel tidak memakai Maharah, Nilai Akhir = Ulum.
+- **Rata-rata Akhir** = 20% Nilai Ujian Al-Qur'an + 80% Rata-rata Mapel. Bobotnya bisa diubah di Pengaturan.
+- **Peringkat** dihitung per kelas. Nilai yang sama mendapat peringkat yang sama.
+- KKM = 75.
+- Predikat akhlak: A ≥ 90, B 80–89, C 70–79, D < 70.
+
+## Penerbitan raport
+
+Wali kelas menekan **Terbitkan** setelah semua nilai wajib lengkap. Setelah terbit:
+
+- Nilai kelas tersebut terkunci (dijaga di sisi server).
+- Isi raport disimpan sebagai arsip (`terbit.snapshot`).
+- Waktu terbit tercetak di footer setiap halaman.
+
+Untuk koreksi, buka kunci lalu terbitkan ulang. Waktu dan versinya akan diperbarui, dan riwayatnya tersimpan di `terbit_log`.
+
+## Pembaruan aplikasi
+
+Setiap kali `Raport Digital.html` diubah, naikkan `VERSI` di `sw.js` supaya perangkat pengguna mengambil versi terbaru.
