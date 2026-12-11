@@ -17,7 +17,7 @@ Wali kelas menginput nilai dari para pengajar, sistem menghitung rata-rata, nila
 |---|---|---|
 | Bagian Pengajaran | `pengajaran@ptqamsa.id` | Semua kelas; data santri, guru, mapel, bank kalimat, pengaturan, PIN akun lain |
 | Wali Kelas (8 akun) | `wali.1pa@`, `wali.2pa@`, `wali.3pa@`, `wali.intpa@`, `wali.5pa@`, `wali.1pi@`, `wali.2pi@`, `wali.3pi@` (domain `ptqamsa.id`) | Input nilai, absensi, akhlak, nasihat, dan menerbitkan raport kelasnya |
-| Pimpinan | `pimpinan@ptqamsa.id` | Hanya melihat dan mencetak |
+| Pengasuh / Kepala Mu'adalah | `pimpinan@ptqamsa.id` | Hanya melihat dan mencetak |
 
 PIN adalah password akun di Supabase Auth (6–12 angka).
 
@@ -26,7 +26,8 @@ PIN adalah password akun di Supabase Auth (6–12 angka).
 1. Buat project baru di [supabase.com](https://supabase.com).
 2. Buka **SQL Editor**, lalu jalankan berurutan:
    1. `supabase/schema.sql`: tabel, aturan akses, dan fungsi.
-   2. `supabase/seed.sql`: data awal (kelas, guru, mapel per kelas, santri, bank kalimat).
+   2. `supabase/seed.sql`: data awal (kelas, guru, mapel per kelas, santri beserta NIK, bank kalimat).
+   3. `supabase/patch-01.sql`: **hanya** bila `seed.sql` versi lama (sebelum 11 Des 2026) sudah terlanjur dijalankan. Isinya NIK santri, ejaan nama guru, nama Arab Kepala Mu'adalah, dan 5 template nasihat. Aman diulang.
 3. Buka **Authentication → Users → Add user** (centang *Auto Confirm User*), lalu buat 10 akun di atas. Password = PIN awal.
 4. Jalankan `supabase/akun.sql` untuk memberi peran pada setiap akun.
 5. Buka **Project Settings → API**, salin *Project URL* dan *anon public key* ke `Raport Digital.html`, di bagian:
@@ -36,7 +37,16 @@ PIN adalah password akun di Supabase Auth (6–12 angka).
    ```
 6. Aktifkan GitHub Pages: **Settings → Pages → Deploy from branch → `main` / root**.
 
-NIK santri **tidak** disimpan di repositori ini karena termasuk data pribadi. Isi NIK langsung lewat aplikasi (tab Data Santri) atau jalankan berkas SQL NIK yang disimpan terpisah di komputer pesantren.
+NIK santri ikut disimpan di repositori ini atas keputusan pesantren (11 Des 2026). NIK hanya untuk arsip internal dan tidak dicetak di raport.
+
+## Tampilan
+
+- Tema **Editorial** dengan **mode siang** dan **mode malam**. Pilihannya ada di menu Lainnya/Akun (HP), di header (komputer), dan di tab Pengaturan. Pilihan disimpan per perangkat.
+- Ikon hijau (`icon-*.png`, `favicon.png`) untuk wali kelas. Ikon biru (`icon-admin-*.png`, `favicon-admin.png`) untuk Bagian Pengajaran dan Pengasuh/Kepala Mu'adalah.
+
+## Nasihat wali kelas
+
+Ada 5 template nasihat sesuai kategori Rata-rata Akhir santri: Sangat Baik (≥ 90), Baik (80–89), Lumayan (70–79), Buruk (60–69), Sangat Buruk (< 60). Tombol isi massal memilih template otomatis untuk tiap santri, dan dialog per santri menyarankan template yang cocok.
 
 ## Aturan penilaian
 

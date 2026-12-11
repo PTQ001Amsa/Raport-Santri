@@ -76,7 +76,7 @@ create table if not exists public.santri (
 create table if not exists public.bank_kalimat (
   id text primary key,
   jenis text not null check (jenis in ('ibadah','suluk','sosial','nazhafah','tanbih')),
-  predikat text check (predikat in ('A','B','C','D')),
+  predikat text check (predikat in ('A','B','C','D','E')),
   teks_ar text not null default '',
   teks_id text not null default '',
   updated_at timestamptz not null default now()
