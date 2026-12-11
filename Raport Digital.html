@@ -308,7 +308,7 @@ h2,.login-box h1,.dlg-h h3{font-family:var(--serif);color:var(--heading);font-we
 h2{font-size:23px;line-height:1.25}
 h2::after,.login-box h1::after{content:"";display:block;width:70px;height:12px;margin-top:5px;
   background:var(--orn) left center/12px 12px no-repeat,linear-gradient(var(--gold),var(--gold)) 17px 50%/52px 1px no-repeat}
-.login-box h1::after{margin:6px auto 0}
+.login-box h1::after{display:none}
 .lead{color:var(--subtle)}
 /* header identitas */
 header.top{background:var(--surface);border-bottom:0;box-shadow:0 2px 10px rgba(var(--shadow-c),.08)}
@@ -776,7 +776,7 @@ function masukDemo(){
   sesi = { mode:"demo", role:a.role, kelas:a.kelas || null, label:a.label, email:a.email };
   localStorage.setItem(K_SESI, JSON.stringify(sesi));
   let d = null; try { d = JSON.parse(localStorage.getItem(K_DEMO)); } catch(e){}
-  S = d || dataContoh(); catatLokal("Masuk ke sistem", "mode coba", a.kelas || null); simpanLokal(); ui.tab = "ringkasan"; ui.kelas = a.kelas || null; mulai();
+  S = d?.demoVer === DEMO_VER ? d : dataContoh(); catatLokal("Masuk ke sistem", "mode coba", a.kelas || null); simpanLokal(); ui.tab = "ringkasan"; ui.kelas = a.kelas || null; mulai();
 }
 function keluar(){
   const n = outbox.length;
@@ -790,6 +790,7 @@ function paksaKeluar(pesan){
 function muatUlang(){ if (isDemo()) { render(); return; } tarik(); }
 
 /* ---------- nilai contoh untuk mode coba ---------- */
+const DEMO_VER = 3;   // naikkan bila data contoh diubah
 function dataContoh(){
   /* Nilai contoh (bukan nilai sebenarnya). Sebagian besar belum diisi: kelengkapan nilai, akhlak, dan nasihat
      tiap kelas berbeda-beda antara 10% dan 90%. Santri yang sudah dinilai diberi "profil" agar nilainya bervariasi. */
@@ -813,8 +814,8 @@ function dataContoh(){
   };
   const URUT = ["pintar","biasa","rajin","bandel","tekun","biasa","aktif","malas","rajin","kurang","biasa","aktif","tekun","bandel"];
   // [nilai, akhlak, nasihat] yang sudah terisi per kelas
-  const PERSEN = { "1Pa":[.35,.20,.10], "2Pa":[.90,.80,.60], "3Pa":[.60,.50,.25], "IntPa":[.20,.40,.20],
-                   "5Pa":[.75,.50,.50], "1Pi":[.10,.15,.10], "2Pi":[.50,.30,.15], "3Pi":[.45,.70,.40] };
+  const PERSEN = { "1Pa":[1,1,1], "2Pa":[.90,.80,.60], "3Pa":[1,1,1], "IntPa":[.20,.40,.20],
+                   "5Pa":[.75,.50,.50], "1Pi":[.10,.15,.10], "2Pi":[.50,.30,.15], "3Pi":[1,1,1] };   // 1 Putra, 3 Putra, 3 Putri lengkap untuk mencoba cetak
   const tb = st.bank_kalimat.filter(b => b.jenis === "tanbih");
   const S0 = S; S = st;   // templateUntuk() & hitung() membaca S
   st.kelas.forEach(k => {
@@ -838,7 +839,7 @@ function dataContoh(){
       if (adaT) { const t = templateUntuk(s) || tb.find(b => b.predikat === P.kat); if (t) { R.tanbih_ar = t.teks_ar; R.tanbih_id = t.teks_id; } }
     });
   });
-  S = S0; return st;
+  S = S0; st.demoVer = DEMO_VER; return st;
 }
 
 /* ===================== HITUNGAN NILAI ===================== */
@@ -1611,7 +1612,7 @@ function resetDemo(){ if (!confirm("Kembalikan semua data mode coba ke data cont
 
 /* ===================== MULAI ===================== */
 (function init(){
-  if (sesi?.mode === "demo") { try { S = JSON.parse(localStorage.getItem(K_DEMO)); } catch(e){} if (!S) S = dataContoh(); }
+  if (sesi?.mode === "demo") { try { S = JSON.parse(localStorage.getItem(K_DEMO)); } catch(e){} if (S?.demoVer !== DEMO_VER) S = dataContoh(); }
   else if (sesi?.mode === "server") { try { S = JSON.parse(localStorage.getItem(K_CACHE)); } catch(e){} if (!S) S = stateDariSeed(); }
   // uji cetak otomatis: Raport Digital.html#uji-cetak=2Pa:ar,id  (hanya mode coba)
   const m = location.hash.match(/^#uji-cetak=([^:]+):([a-z,]+)(?::(\d+))?/);
