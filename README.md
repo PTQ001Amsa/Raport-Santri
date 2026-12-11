@@ -28,11 +28,11 @@ PIN adalah password akun di Supabase Auth: **tepat 6 angka**. PIN awal semua aku
    1. `supabase/schema.sql`: tabel, aturan akses, dan fungsi.
    2. `supabase/seed.sql`: data awal (kelas, guru, mapel per kelas, santri beserta NIK, bank kalimat).
    3. `supabase/patch-01.sql`: **hanya** bila `seed.sql` versi lama (sebelum 11 Des 2026) sudah terlanjur dijalankan. Isinya NIK santri, ejaan nama guru, nama Arab Kepala Mu'adalah, dan 5 template nasihat. Aman diulang.
-3. Jalankan `supabase/patch-02.sql` (fungsi PIN), lalu `supabase/akun.sql` (membuat 10 akun; ganti `PIN_AWAL` dengan PIN awal 6 angka sebelum menjalankan).
-4. Buka **Project Settings → API**, salin *Project URL* dan *anon public key* ke `Raport Digital.html`, di bagian:
+3. Bila database dibuat dengan `schema.sql` versi sebelum 11 Des 2026, jalankan `supabase/patch-02.sql` (fungsi PIN) dan `supabase/patch-03.sql` (hak akses tabel). Lalu jalankan `supabase/akun.sql` (membuat 10 akun; ganti `PIN_AWAL` dengan PIN awal 6 angka sebelum menjalankan).
+4. Buka **Project Settings → API**, salin *Project URL* dan *Publishable key* ke `Raport Digital.html`, di bagian:
    ```js
-   const SB_URL = "";
-   const SB_KEY = "";
+   const SB_URL = "https://<project-ref>.supabase.co";
+   const SB_KEY = "sb_publishable_...";   // publishable key, BUKAN secret key
    ```
 5. Aktifkan GitHub Pages: **Settings → Pages → Deploy from branch → `main` / root**.
 
