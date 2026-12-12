@@ -413,6 +413,7 @@ table.leger th:first-child{min-width:0}table.leger th:nth-child(2){min-width:200
 @media (prefers-reduced-motion:reduce){#loader .ld-dots i{animation-duration:3.2s}}
 @media print{#loader{display:none!important}}
 .login .lupa{text-align:right;margin-top:6px}
+.na-tetap{color:var(--subtle);font-weight:400;user-select:none}
 .pin-req{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 
 /* ===================== HALAMAN RAPORT (F4 215 x 330 mm) ===================== */
@@ -591,7 +592,7 @@ const AKUN = [   // urutan di dropdown "Masuk sebagai"
   { id:"bahasa", role:"bagian", bagian:"bahasa", label:"Bag. Bahasa", email:"bahasa@ptqamsa.id", grup:"Bagian Kepesantrenan" },
   { id:"ekskul", role:"bagian", bagian:"ekskul", label:"Bag. Ekstrakurikuler", email:"ekskul@ptqamsa.id", grup:"Bagian Kepesantrenan" },
   ...pegangan("kamar").map(({ g, ks }) => ({ id:"musyrif-"+g.toLowerCase(), role:"musyrif", guru:g,
-      label:rentangKamar(ks) + (ks[0].pp === "Pi" ? " Putri" : "") + " - " + panggil(g), email:"musyrif."+g.toLowerCase()+"@ptqamsa.id", grup:"Musyrif Kamar (Wali Asuh)" })),
+      label:rentangKamar(ks) + (ks[0].pp === "Pi" ? " Putri" : ""), email:"musyrif."+g.toLowerCase()+"@ptqamsa.id", grup:"Musyrif Kamar (Wali Asuh)" })),
   ...pegangan("halaqah").map(({ g, ks }) => ({ id:"tahfizh-"+g.toLowerCase(), role:"muhaffidh", guru:g,
       label:(ks[0].pp === "Pi" ? "Muhaffidhah - " : "Muhaffidh - ") + panggil(g), email:"tahfizh."+g.toLowerCase()+"@ptqamsa.id", grup:"Tahfizh (Muhaffidh)" })),
   { id:"admin", role:"admin", guru:"RI", label:"Bag. Pengajaran - " + panggil("RI"), email:"pengajaran@ptqamsa.id", grup:"Bagian Pengajaran" },
@@ -1301,7 +1302,7 @@ function panelNA(b, s){
     if (b.hadir) body += `<div class="na-row"><div class="na-l"><b>${b.hadir.t}</b></div>${teksNA(s.id, b.id, "x", isi.x, b.hadir.ph, dis, "160px")}</div>`;
   }
   if (b.jenis === "hafalan") {
-    body = b.butir.map((t, i) => `<div class="na-row"><div class="na-l"><span class="na-no">${i + 1}.</span>${esc(t)}${i === 0 ? `<div class="na-x" style="margin-top:6px"><span>Tanggal ujian</span><b>${esc(tglUjianQuran() || "—")}</b> <span class="pill">${ic("lock", 12)} ditetapkan</span></div>` : ""}</div>${abcd(s.id, b.id, "b" + i, isi["b" + i], dis)}</div>`).join("")
+    body = b.butir.map((t, i) => `<div class="na-row"><div class="na-l"><span class="na-no">${i + 1}.</span>${esc(t)}${i === 0 ? `<div class="na-x" style="margin-top:6px"><span>Tanggal ujian</span><span class="na-tetap">${esc(tglUjianQuran() || "—")}</span></div>` : ""}</div>${abcd(s.id, b.id, "b" + i, isi["b" + i], dis)}</div>`).join("")
       + `<div class="na-row"><div class="na-l"><span class="na-no">5.</span>Capaian hafalan sampai akhir semester ini</div><div class="na-k">${[["juz","Juz","30"],["surah","QS","An-Naba'"],["ayat","Ayat","1–40"]].map(([kk, t, ph]) => `<div><span>${t}</span>${teksNA(s.id, b.id, kk, isi[kk], ph, dis, "120px")}</div>`).join("")}</div></div>`;
   }
   if (b.jenis === "baris") {
