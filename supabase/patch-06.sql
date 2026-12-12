@@ -184,7 +184,6 @@ begin
 end $$;
 
 -- 6) DATA ---------------------------------------------------------------------
-insert into public.guru (kode, nama, nama_ar, pp, nik) values ('AB', 'Abel', null, 'Pi', null) on conflict (kode) do nothing;
 update public.guru set nik = '2122.23.11.20.1.009' where kode = 'BN';
 update public.guru set nik = '2627.06.06.26.1.007' where kode = 'RV';
 update public.guru set nama_ar = 'نياي سيتي ميمونة' where kode = 'SM' and nama_ar is null;
@@ -192,7 +191,7 @@ insert into public.kelompok (id, jenis, nama, pp, guru_kode, urutan) values
   ('ibnusina', 'kamar', 'Ibnu Sina (santri baru)', 'Pa', 'AF', 1),
   ('ibnurusydi', 'kamar', 'Ibnu Rusydi', 'Pa', 'IL', 2),
   ('ibnubatutah', 'kamar', 'Ibnu Batutah', 'Pa', 'AZ', 3),
-  ('kamar1pi', 'kamar', 'Kamar 1 (lantai bawah)', 'Pi', 'AB', 4),
+  ('kamar1pi', 'kamar', 'Kamar 1 (lantai bawah)', 'Pi', 'NA', 4),
   ('kamar2pi', 'kamar', 'Kamar 2 (aula sholat 1)', 'Pi', 'RV', 5),
   ('kamar3pi', 'kamar', 'Kamar 3 (aula sholat 2)', 'Pi', 'AH', 6),
   ('tasmi-bn', 'halaqah', 'Halaqah Ust. Hasbi', 'Pa', 'BN', 11),
@@ -259,3 +258,9 @@ update public.santri set kamar_id = coalesce(kamar_id, null), halaqah_id = coale
 update public.santri set kamar_id = coalesce(kamar_id, null), halaqah_id = coalesce(halaqah_id, 'tasmi-bn'), mi = coalesce(mi, '{"tahun": 2026, "top": [["Kinestetik", 9], ["Musikal", 9], ["Interpersonal", 9]]}'::jsonb) where id = 'gpc1z2q';
 alter table public.santri enable trigger trg_log_santri;
 select public.catat('Data kepesantrenan disiapkan (patch-06)', 'kamar, halaqah, hasil tes MI; NISN & NIK santri dikosongkan', null);
+
+-- tambahan 12 Des 2026: Usth. Abel = Nur Ainabillah (NA); kamar santri putra
+update public.kelompok set guru_kode = 'NA' where id = 'kamar1pi';
+update public.guru set aktif = false where kode = 'AB';   -- hanya ada bila patch versi awal sempat dijalankan
+update public.santri set kamar_id = 'ibnurusydi' where kelas_id in ('2Pa','3Pa') and kamar_id is null;
+update public.santri set kamar_id = 'ibnubatutah' where kelas_id in ('IntPa','5Pa') and kamar_id is null;
