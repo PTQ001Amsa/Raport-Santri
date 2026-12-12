@@ -15,13 +15,13 @@ Wali kelas menginput nilai dari para pengajar, sistem menghitung rata-rata, nila
 
 | Akun | Email | Hak |
 |---|---|---|
-| Bagian Pengajaran | `pengajaran@ptqamsa.id` | Semua kelas; data santri, guru, mapel, bank kalimat, pengaturan, PIN akun lain |
+| Bag. Pengajaran (2 akun) | `pengajaran@ptqamsa.id` (Ust. Raihan), `pengajaran.yuni@ptqamsa.id` (Usth. Yuni) | Semua kelas; data santri, guru, mapel, bank kalimat, pengaturan; memproses permintaan atur ulang PIN |
 | Wali Kelas (8 akun) | `wali.1pa@`, `wali.2pa@`, `wali.3pa@`, `wali.intpa@`, `wali.5pa@`, `wali.1pi@`, `wali.2pi@`, `wali.3pi@` (domain `ptqamsa.id`) | Input nilai, absensi, akhlak, nasihat, dan menerbitkan raport kelasnya |
 | Pengasuh / Kepala Mu'adalah | `pimpinan@ptqamsa.id` | Hanya melihat dan mencetak |
 | Bagian Bahasa | `bahasa@ptqamsa.id` | Raport kepesantrenan: Muhadloroh (semua kelas) |
-| Bagian Ekstrakurikuler | `ekskul@ptqamsa.id` | Raport kepesantrenan: Pramuka, Olahraga, Kesenian (semua kelas) |
-| Musyrif kamar / Wali Asuh (6 akun) | `musyrif.ibnusina@`, `musyrif.ibnurusydi@`, `musyrif.ibnubatutah@`, `musyrif.kamar1pi@`, `musyrif.kamar2pi@`, `musyrif.kamar3pi@` | Kebersihan, Kejujuran, Disiplin, Ibadah, Pembiasaan Baik untuk santri di kamarnya; tanda tangan Wali Asuh |
-| Muhaffidh (7 akun) | `tahfizh.bn@`, `tahfizh.ri@`, `tahfizh.az@`, `tahfizh.aa@`, `tahfizh.il@`, `tahfizh.af@`, `tahfizh.im@` | Membaca & Menghafal Al-Qur'an untuk anggota halaqahnya |
+| Bagian Ekstrakurikuler | `ekskul@ptqamsa.id` | Raport kepesantrenan: Pramuka, Olahraga (semua kelas) |
+| Musyrif kamar / Wali Asuh (1 akun per guru) | `musyrif.<kode guru>@` — af (Ibnu Sina), il (Ibnu Rusydi), az (Ibnu Batutah), na (Kamar 1–5 putri), rv (Kamar 6 putri) | Kebersihan, Kejujuran, Disiplin, Ibadah, Pembiasaan Baik untuk santri di semua kamar yang dipegangnya; tanda tangan Wali Asuh |
+| Muhaffidh/ah (1 akun per guru, 12 akun) | `tahfizh.<kode guru>@` — bn, ri, az, aa, il, af, im (putra); ns, rv, na, ah, rh (putri) | Bacaan & Hafalan Al-Qur'an untuk anggota halaqahnya |
 
 Wali kelas juga mengisi Project Work dan Kegiatan Praktik di raport kepesantrenan, serta Keorganisasian khusus Kelas 5.
 
@@ -64,9 +64,10 @@ Ada 5 template nasihat sesuai kategori Rata-rata Akhir santri: Sangat Baik (≥ 
 
 ## Raport kepesantrenan (non-akademik)
 
-Dokumen terpisah dari raport akademik, berbahasa Indonesia, tiga halaman F4, predikat **A–D**. Isinya mengikuti template *Raport Non-Akademik*: Muhadloroh, Pramuka, Olahraga, Kesenian, Kebersihan & Kerapihan, Kejujuran, Disiplin, Keorganisasian (Kelas 5), Ibadah, Pembiasaan Baik, hasil tes Multiple Intelligence (diimpor dari `Hasil Tes MI 2026.xlsx`), Project Work, Kegiatan Praktik, serta Membaca dan Menghafal Al-Qur'an. Ditandatangani Wali Santri, Wali Asuh (musyrif kamar), dan Pengasuh.
+Dokumen terpisah dari raport akademik, berbahasa Indonesia, tiga halaman F4, predikat **A–D**. Isinya mengikuti template *Raport Non-Akademik*: Muhadloroh, Pramuka, Olahraga, Kebersihan & Kerapihan, Kejujuran, Disiplin, Keorganisasian (Kelas 5), Ibadah, Pembiasaan Baik, hasil tes Multiple Intelligence (diimpor dari `Hasil Tes MI 2026.xlsx`), Project Work, Kegiatan Praktik, serta Perkembangan Bacaan dan Hafalan Al-Qur'an (tanggal ujian Al-Qur'an semester ini ditetapkan 28 Nov – 1 Des 2026). Tiap bagian paling banyak 5 butir penilaian. Ditandatangani Wali Asuh, Wali Kelas, Kepala Mu'adalah, dan Pengasuh.
 
-- Kamar dan halaqah tiap santri diatur di tab **Data Santri**. Musyrif dan muhaffidh hanya bisa mengisi santri anggotanya.
+- Kamar dan halaqah tiap santri diatur di tab **Data Santri**; guru pemegang kamar/halaqah diatur di **Data Guru**. Akun musyrif dan muhaffidh terikat ke kode guru, jadi bila satu guru memegang beberapa kamar, semuanya terbuka di akunnya.
+- **Lupa PIN:** pemilik akun menekan *Lupa PIN?* di halaman masuk. Permintaan muncul di **Pengaturan** akun Bag. Pengajaran, yang memberi PIN sementara (atau mengembalikan ke PIN awal). PIN akun lain tidak bisa diatur ulang tanpa permintaan. Server: `patch-07.sql`.
 - Di tab **Raport**, pilih *Jenis*: Akademik, Kepesantrenan, atau Keduanya (dicetak berurutan per santri).
 - Penerbitan dan kunci terpisah dari raport akademik (`terbit_pesantren`).
 - Database: jalankan `supabase/patch-06.sql`, lalu `supabase/akun.sql` untuk membuat 15 akun baru.
