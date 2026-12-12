@@ -1,5 +1,5 @@
 -- =====================================================================
--- Raport Digital — BUAT 10 AKUN LOGIN (jalankan SETELAH schema.sql & seed.sql)
+-- Raport Digital — BUAT AKUN LOGIN (10 akun raport akademik + 15 akun kepesantrenan) (jalankan SETELAH schema.sql & seed.sql)
 -- GANTI 'PIN_AWAL' di bawah dengan PIN awal 6 angka sebelum dijalankan (jangan simpan PIN aslinya di repo).
 -- Setiap akun wajib membuat PIN baru saat pertama kali masuk (flag wajib_ganti_pin).
 -- Aman diulang: akun yang sudah ada dilewati.
@@ -11,6 +11,12 @@ begin
     select 'pengajaran@ptqamsa.id' email, '{"role":"admin"}'::jsonb meta
     union all select 'pimpinan@ptqamsa.id', '{"role":"pembaca"}'::jsonb
     union all select 'wali.' || lower(k.id) || '@ptqamsa.id', jsonb_build_object('role','wali','kelas',k.id) from public.kelas k
+    -- raport kepesantrenan (patch-06): Bagian Bahasa, Bagian Ekstrakurikuler, musyrif per kamar, muhaffidh per halaqah
+    union all select 'bahasa@ptqamsa.id', '{"role":"bagian","bagian":"bahasa"}'::jsonb
+    union all select 'ekskul@ptqamsa.id', '{"role":"bagian","bagian":"ekskul"}'::jsonb
+    union all select case k.jenis when 'kamar' then 'musyrif.' else 'tahfizh.' end || replace(k.id, 'tasmi-', '') || '@ptqamsa.id',
+                     jsonb_build_object('role', case k.jenis when 'kamar' then 'musyrif' else 'muhaffidh' end, 'kelompok', k.id)
+              from public.kelompok k
   loop
     if exists (select 1 from auth.users where email = r.email) then continue; end if;
     uid := gen_random_uuid();

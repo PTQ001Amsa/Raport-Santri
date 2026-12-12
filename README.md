@@ -18,6 +18,12 @@ Wali kelas menginput nilai dari para pengajar, sistem menghitung rata-rata, nila
 | Bagian Pengajaran | `pengajaran@ptqamsa.id` | Semua kelas; data santri, guru, mapel, bank kalimat, pengaturan, PIN akun lain |
 | Wali Kelas (8 akun) | `wali.1pa@`, `wali.2pa@`, `wali.3pa@`, `wali.intpa@`, `wali.5pa@`, `wali.1pi@`, `wali.2pi@`, `wali.3pi@` (domain `ptqamsa.id`) | Input nilai, absensi, akhlak, nasihat, dan menerbitkan raport kelasnya |
 | Pengasuh / Kepala Mu'adalah | `pimpinan@ptqamsa.id` | Hanya melihat dan mencetak |
+| Bagian Bahasa | `bahasa@ptqamsa.id` | Raport kepesantrenan: Muhadloroh (semua kelas) |
+| Bagian Ekstrakurikuler | `ekskul@ptqamsa.id` | Raport kepesantrenan: Pramuka, Olahraga, Kesenian (semua kelas) |
+| Musyrif kamar / Wali Asuh (6 akun) | `musyrif.ibnusina@`, `musyrif.ibnurusydi@`, `musyrif.ibnubatutah@`, `musyrif.kamar1pi@`, `musyrif.kamar2pi@`, `musyrif.kamar3pi@` | Kebersihan, Kejujuran, Disiplin, Ibadah, Pembiasaan Baik untuk santri di kamarnya; tanda tangan Wali Asuh |
+| Muhaffidh (7 akun) | `tahfizh.bn@`, `tahfizh.ri@`, `tahfizh.az@`, `tahfizh.aa@`, `tahfizh.il@`, `tahfizh.af@`, `tahfizh.im@` | Membaca & Menghafal Al-Qur'an untuk anggota halaqahnya |
+
+Wali kelas juga mengisi Project Work dan Kegiatan Praktik di raport kepesantrenan, serta Keorganisasian khusus Kelas 5.
 
 PIN adalah password akun di Supabase Auth: **tepat 6 angka**. PIN awal semua akun adalah `PIN-AWAL`, dan setiap akun **wajib membuat PIN baru** saat pertama masuk. PIN baru tidak boleh `PIN-AWAL`, tidak boleh sama dengan PIN saat ini, dan **tidak boleh sama dengan PIN akun lain** (ditolak oleh server). Bagian Pengajaran bisa mengembalikan PIN akun lain ke PIN awal (tab Pengaturan), tanpa pernah mengetahui PIN barunya.
 
@@ -28,7 +34,7 @@ PIN adalah password akun di Supabase Auth: **tepat 6 angka**. PIN awal semua aku
    1. `supabase/schema.sql`: tabel, aturan akses, dan fungsi.
    2. `supabase/seed.sql`: data awal (kelas, guru, mapel per kelas, santri beserta NIK, bank kalimat).
    3. `supabase/patch-01.sql`: **hanya** bila `seed.sql` versi lama (sebelum 11 Des 2026) sudah terlanjur dijalankan. Isinya NIK santri, ejaan nama guru, nama Arab Kepala Mu'adalah, dan 5 template nasihat. Aman diulang.
-3. Bila database dibuat dengan `schema.sql` versi sebelum 11 Des 2026, jalankan `supabase/patch-02.sql` (fungsi PIN) dan `supabase/patch-03.sql` (hak akses tabel), dan `supabase/patch-04.sql` (log aktivitas). Lalu jalankan `supabase/akun.sql` (membuat 10 akun; ganti `PIN_AWAL` dengan PIN awal 6 angka sebelum menjalankan).
+3. Bila database dibuat dengan `schema.sql` versi sebelum 11 Des 2026, jalankan `supabase/patch-02.sql` (fungsi PIN) dan `supabase/patch-03.sql` (hak akses tabel), dan `supabase/patch-04.sql` (log aktivitas). Lalu jalankan `supabase/patch-05.sql` (NIS & NIK guru), `supabase/patch-06.sql` (raport kepesantrenan), dan `supabase/akun.sql` (membuat 25 akun; ganti `PIN_AWAL` dengan PIN awal 6 angka sebelum menjalankan).
 4. Buka **Project Settings → API**, salin *Project URL* dan *Publishable key* ke `Raport Digital.html`, di bagian:
    ```js
    const SB_URL = "https://<project-ref>.supabase.co";
@@ -55,6 +61,15 @@ Ada 5 template nasihat sesuai kategori Rata-rata Akhir santri: Sangat Baik (≥ 
 - **Peringkat** dihitung per kelas. Nilai yang sama mendapat peringkat yang sama.
 - KKM = 75.
 - Predikat akhlak: A ≥ 90, B 80–89, C 70–79, D < 70.
+
+## Raport kepesantrenan (non-akademik)
+
+Dokumen terpisah dari raport akademik, berbahasa Indonesia, tiga halaman F4, predikat **A–D**. Isinya mengikuti template *Raport Non-Akademik*: Muhadloroh, Pramuka, Olahraga, Kesenian, Kebersihan & Kerapihan, Kejujuran, Disiplin, Keorganisasian (Kelas 5), Ibadah, Pembiasaan Baik, hasil tes Multiple Intelligence (diimpor dari `Hasil Tes MI 2026.xlsx`), Project Work, Kegiatan Praktik, serta Membaca dan Menghafal Al-Qur'an. Ditandatangani Wali Santri, Wali Asuh (musyrif kamar), dan Pengasuh.
+
+- Kamar dan halaqah tiap santri diatur di tab **Data Santri**. Musyrif dan muhaffidh hanya bisa mengisi santri anggotanya.
+- Di tab **Raport**, pilih *Jenis*: Akademik, Kepesantrenan, atau Keduanya (dicetak berurutan per santri).
+- Penerbitan dan kunci terpisah dari raport akademik (`terbit_pesantren`).
+- Database: jalankan `supabase/patch-06.sql`, lalu `supabase/akun.sql` untuk membuat 15 akun baru.
 
 ## Penerbitan raport
 

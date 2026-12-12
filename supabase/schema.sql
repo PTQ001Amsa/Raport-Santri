@@ -460,7 +460,7 @@ begin
   kid := case tg_table_name when 'santri' then coalesce(b ->> 'kelas_id', a ->> 'kelas_id') when 'kelas' then coalesce(b ->> 'id', a ->> 'id') end;
   perform public.catat(
     case tg_table_name when 'pengaturan' then 'Pengaturan diubah' when 'santri' then 'Data santri diubah' when 'guru' then 'Data guru diubah'
-                       when 'kelas' then 'Data kelas diubah' when 'mapel' then 'Katalog mapel diubah' else 'Bank kalimat diubah' end
+                       when 'kelas' then 'Data kelas diubah' when 'mapel' then 'Katalog mapel diubah' when 'kelompok' then 'Data kamar/halaqah diubah' else 'Bank kalimat diubah' end
       || case tg_op when 'INSERT' then ' (baru)' when 'DELETE' then ' (dihapus)' else '' end,
     case when tg_table_name = 'pengaturan' then kolom else nama || case when tg_op = 'UPDATE' then ': ' || kolom else '' end end, kid);
   return null;
@@ -527,3 +527,178 @@ begin
   perform public.catat('PIN dikembalikan ke PIN awal', target_email, kid);
   return 'ok';
 end $$;
+
+-- 8) RAPORT KEPESANTRENAN (isi sama dengan patch-06.sql) =====================
+-- 1) KELOMPOK -----------------------------------------------------------
+create table if not exists public.kelompok (
+  id text primary key,
+  jenis text not null check (jenis in ('kamar','halaqah')),
+  nama text not null,
+  pp text not null check (pp in ('Pa','Pi')),
+  guru_kode text references public.guru(kode) on update cascade on delete set null,
+  urutan int not null default 0,
+  updated_at timestamptz not null default now()
+);
+
+-- 2) KOLOM SANTRI ---------------------------------------------------------
+alter table public.santri add column if not exists kamar_id text, add column if not exists halaqah_id text, add column if not exists mi jsonb;
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'santri_kamar_fk') then
+    alter table public.santri add constraint santri_kamar_fk foreign key (kamar_id) references public.kelompok(id) on update cascade on delete set null;
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'santri_halaqah_fk') then
+    alter table public.santri add constraint santri_halaqah_fk foreign key (halaqah_id) references public.kelompok(id) on update cascade on delete set null;
+  end if;
+end $$;
+
+-- 3) NILAI & TERBIT KEPESANTRENAN -------------------------------------------
+-- bagian: muhadloroh (Bagian Bahasa) | pramuka, olahraga, kesenian (Bagian Ekstrakurikuler)
+--         kebersihan, kejujuran, disiplin, ibadah, pembiasaan (musyrif kamar) | baca_quran, hafalan (muhaffidh)
+--         organisasi (wali kelas 5), project, praktik (wali kelas)
+-- isi: {"a1":"B","a2":"A",...} — kunci per butir sesuai definisi di aplikasi; nilai A/B/C/D atau teks pendek
+create table if not exists public.nilai_pesantren (
+  semester text not null,
+  santri_id text not null references public.santri(id) on delete cascade on update cascade,
+  bagian text not null check (bagian in ('muhadloroh','pramuka','olahraga','kesenian','kebersihan','kejujuran','disiplin',
+                                         'ibadah','pembiasaan','baca_quran','hafalan','organisasi','project','praktik')),
+  isi jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now(),
+  updated_by text default (auth.jwt() ->> 'email'),
+  primary key (semester, santri_id, bagian)
+);
+create table if not exists public.terbit_pesantren (
+  semester text not null,
+  kelas_id text not null references public.kelas(id) on delete cascade on update cascade,
+  diterbitkan_at timestamptz not null default now(),
+  diterbitkan_oleh text default (auth.jwt() ->> 'email'),
+  versi int not null default 1,
+  snapshot jsonb not null,
+  primary key (semester, kelas_id)
+);
+alter table public.terbit_log add column if not exists jenis text not null default 'akademik';
+
+do $$ declare t text; begin
+  foreach t in array array['kelompok','nilai_pesantren'] loop
+    if not exists (select 1 from pg_trigger where tgname = 'trg_' || t || '_upd') then
+      execute format('create trigger trg_%1$s_upd before update on public.%1$s for each row execute function public.set_updated_at()', t);
+    end if;
+  end loop;
+end $$;
+
+-- 4) PERAN & ATURAN AKSES -----------------------------------------------------
+-- app_metadata:  {"role":"bagian","bagian":"bahasa"|"ekskul"}
+--                {"role":"musyrif","kelompok":"<id kamar>"}   {"role":"muhaffidh","kelompok":"<id halaqah>"}
+create or replace function public.app_bagian() returns text language sql stable as $$
+  select coalesce(auth.jwt() -> 'app_metadata' ->> 'bagian', '') $$;
+create or replace function public.app_kelompok() returns text language sql stable as $$
+  select coalesce(auth.jwt() -> 'app_metadata' ->> 'kelompok', '') $$;
+create or replace function public.is_pengisi() returns boolean language sql stable as $$
+  select public.app_role() in ('bagian','musyrif','muhaffidh') $$;
+create or replace function public.can_read() returns boolean language sql stable as $$
+  select public.app_role() in ('admin','wali','pembaca','bagian','musyrif','muhaffidh') $$;
+create or replace function public.terkunci_pesantren(sem text, kid text) returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.terbit_pesantren where semester = sem and kelas_id = kid) $$;
+-- siapa boleh mengisi bagian tertentu untuk santri tertentu
+create or replace function public.boleh_isi_pesantren(b text, sid text) returns boolean language sql stable security definer set search_path = public as $$
+  select case public.app_role()
+    when 'admin' then true
+    when 'wali' then b in ('organisasi','project','praktik') and public.kelas_santri(sid) = public.app_kelas()
+    when 'bagian' then (public.app_bagian() = 'bahasa' and b = 'muhadloroh')
+                    or (public.app_bagian() = 'ekskul' and b in ('pramuka','olahraga','kesenian'))
+    when 'musyrif' then b in ('kebersihan','kejujuran','disiplin','ibadah','pembiasaan')
+                    and exists (select 1 from public.santri where id = sid and kamar_id = public.app_kelompok())
+    when 'muhaffidh' then b in ('baca_quran','hafalan')
+                    and exists (select 1 from public.santri where id = sid and halaqah_id = public.app_kelompok())
+    else false end $$;
+
+alter table public.kelompok enable row level security;
+alter table public.nilai_pesantren enable row level security;
+alter table public.terbit_pesantren enable row level security;
+
+do $$ begin
+  -- kelompok: semua akun baca, admin ubah
+  if not exists (select 1 from pg_policies where tablename = 'kelompok' and policyname = 'kelompok_baca') then
+    create policy kelompok_baca on public.kelompok for select to authenticated using (public.can_read());
+    create policy kelompok_tulis on public.kelompok for all to authenticated using (public.is_admin()) with check (public.is_admin());
+  end if;
+  -- nilai kepesantrenan
+  if not exists (select 1 from pg_policies where tablename = 'nilai_pesantren' and policyname = 'nilai_pesantren_baca') then
+    create policy nilai_pesantren_baca on public.nilai_pesantren for select to authenticated
+      using (public.is_pengisi() or public.boleh_baca_kelas(public.kelas_santri(santri_id)));
+    create policy nilai_pesantren_tulis on public.nilai_pesantren for all to authenticated
+      using (public.boleh_isi_pesantren(bagian, santri_id) and not public.terkunci_pesantren(semester, public.kelas_santri(santri_id)))
+      with check (public.boleh_isi_pesantren(bagian, santri_id) and not public.terkunci_pesantren(semester, public.kelas_santri(santri_id)));
+  end if;
+  -- terbit kepesantrenan: baca sesuai kelas (pengisi boleh melihat status kunci); terbit / buka kunci oleh admin atau wali kelasnya
+  if not exists (select 1 from pg_policies where tablename = 'terbit_pesantren' and policyname = 'terbit_pesantren_baca') then
+    create policy terbit_pesantren_baca on public.terbit_pesantren for select to authenticated
+      using (public.is_pengisi() or public.boleh_baca_kelas(kelas_id));
+    create policy terbit_pesantren_tulis on public.terbit_pesantren for all to authenticated
+      using (public.boleh_tulis_kelas(kelas_id)) with check (public.boleh_tulis_kelas(kelas_id));
+  end if;
+end $$;
+-- santri: pengisi kepesantrenan boleh membaca daftar santri (mengubah tetap hanya admin)
+alter policy santri_baca on public.santri using (public.boleh_baca_kelas(kelas_id) or public.is_pengisi());
+-- log: pengisi kepesantrenan melihat riwayat miliknya sendiri
+alter policy log_baca on public.log_aktivitas
+  using (public.is_admin() or (public.app_role() = 'wali' and kelas_id = public.app_kelas())
+         or (public.is_pengisi() and email = auth.jwt() ->> 'email'));
+
+grant select, insert, update, delete on public.kelompok, public.nilai_pesantren, public.terbit_pesantren to authenticated;
+revoke truncate, trigger, references on public.kelompok, public.nilai_pesantren, public.terbit_pesantren from authenticated, anon;
+
+-- 5) LOG AKTIVITAS -------------------------------------------------------------
+create or replace function public.nama_bagian(b text) returns text language sql immutable as $$
+  select case b when 'muhadloroh' then 'Muhadloroh' when 'pramuka' then 'Pramuka' when 'olahraga' then 'Olahraga'
+    when 'kesenian' then 'Kesenian' when 'kebersihan' then 'Kebersihan & Kerapihan' when 'kejujuran' then 'Kejujuran'
+    when 'disiplin' then 'Disiplin & Tanggung Jawab' when 'ibadah' then 'Ibadah' when 'pembiasaan' then 'Pembiasaan Baik'
+    when 'baca_quran' then 'Membaca Al-Qur''an' when 'hafalan' then 'Menghafal Al-Qur''an' when 'organisasi' then 'Keorganisasian'
+    when 'project' then 'Project Work' when 'praktik' then 'Kegiatan Praktik' else b end $$;
+create or replace function public.log_nilai_pesantren() returns trigger language plpgsql security definer set search_path = public as $$
+declare r record; nm text;
+begin
+  r := case when tg_op = 'DELETE' then old else new end;
+  if tg_op = 'UPDATE' and old.isi is not distinct from new.isi then return null; end if;
+  select nama into nm from public.santri where id = r.santri_id;
+  perform public.catat(case tg_op when 'DELETE' then 'Nilai kepesantrenan dihapus' else 'Nilai kepesantrenan diubah' end,
+                       public.nama_bagian(r.bagian) || ' · ' || coalesce(nm, r.santri_id), public.kelas_santri(r.santri_id));
+  return null;
+end $$;
+create or replace trigger trg_log_nilai_pesantren after insert or update or delete on public.nilai_pesantren for each row execute function public.log_nilai_pesantren();
+
+create or replace function public.log_terbit_pesantren() returns trigger language plpgsql security definer set search_path = public as $$
+declare nk text;
+begin
+  select nama into nk from public.kelas where id = coalesce(new.kelas_id, old.kelas_id);
+  if tg_op = 'DELETE' then
+    insert into public.terbit_log(semester, kelas_id, aksi, versi, jenis) values (old.semester, old.kelas_id, 'buka', old.versi, 'pesantren');
+    perform public.catat('Kunci raport kepesantrenan dibuka', nk || ' (versi ' || old.versi || ')', old.kelas_id);
+  else
+    insert into public.terbit_log(semester, kelas_id, aksi, versi, jenis) values (new.semester, new.kelas_id, 'terbit', new.versi, 'pesantren');
+    perform public.catat('Raport kepesantrenan diterbitkan', nk || ' (versi ' || new.versi || ')', new.kelas_id);
+  end if;
+  return null;
+end $$;
+create or replace trigger trg_log_terbit_pesantren after insert or update or delete on public.terbit_pesantren for each row execute function public.log_terbit_pesantren();
+create or replace trigger trg_log_kelompok after insert or update or delete on public.kelompok for each row execute function public.log_induk();
+
+-- log_induk: tambahan nama tabel kelompok
+create or replace function public.log_induk() returns trigger language plpgsql security definer set search_path = public as $$
+declare a jsonb := case when tg_op = 'INSERT' then '{}'::jsonb else to_jsonb(old) end;
+        b jsonb := case when tg_op = 'DELETE' then '{}'::jsonb else to_jsonb(new) end;
+        kolom text; nama text; kid text;
+begin
+  select string_agg(k, ', ' order by k) into kolom from (
+    select key k from jsonb_each(b) where key not in ('updated_at', 'updated_by') and (a -> key) is distinct from value
+    union select key from jsonb_each(a) where tg_op = 'DELETE') x;
+  if kolom is null then return null; end if;
+  nama := coalesce(b ->> 'nama', a ->> 'nama', b ->> 'id', a ->> 'id', b ->> 'kode', '');
+  kid := case tg_table_name when 'santri' then coalesce(b ->> 'kelas_id', a ->> 'kelas_id') when 'kelas' then coalesce(b ->> 'id', a ->> 'id') end;
+  perform public.catat(
+    case tg_table_name when 'pengaturan' then 'Pengaturan diubah' when 'santri' then 'Data santri diubah' when 'guru' then 'Data guru diubah'
+                       when 'kelas' then 'Data kelas diubah' when 'mapel' then 'Katalog mapel diubah' when 'kelompok' then 'Data kamar/halaqah diubah' else 'Bank kalimat diubah' end
+      || case tg_op when 'INSERT' then ' (baru)' when 'DELETE' then ' (dihapus)' else '' end,
+    case when tg_table_name = 'pengaturan' then kolom else nama || case when tg_op = 'UPDATE' then ': ' || kolom else '' end end, kid);
+  return null;
+end $$;
+
