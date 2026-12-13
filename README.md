@@ -9,7 +9,7 @@ Wali kelas menginput nilai dari para pengajar, sistem menghitung rata-rata, nila
 - `Raport Digital.html`: seluruh aplikasi (HTML, CSS, JavaScript biasa). Tanpa framework dan tanpa proses build.
 - Data disimpan di **Supabase** (PostgreSQL + Auth). Akses dijaga oleh *Row Level Security*, sehingga wali kelas hanya bisa membaca dan mengubah kelasnya sendiri.
 - Aplikasi di-host lewat **GitHub Pages** dan bisa dipasang di HP sebagai aplikasi (PWA, `manifest.webmanifest` + `sw.js`).
-- **Mode coba**: tanpa server pun aplikasi bisa dicoba dengan nilai contoh. Datanya hanya tersimpan di perangkat itu.
+- **Mode coba** (nilai contoh, data hanya di perangkat) hanya muncul saat aplikasi dibuka dari komputer pengembang (`file://` atau `localhost`); di situs publik sudah ditutup sejak peluncuran 13 Des 2026.
 
 ## Peran akun
 

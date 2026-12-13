@@ -725,6 +725,8 @@ const PK = { pengaturan:["id"], guru:["kode"], kelas:["id"], mapel:["id"], kelas
 const PETA = new Set(["nilai","rapor","terbit","nilai_pesantren","terbit_pesantren"]);   // disimpan sebagai objek berkunci
 const kunci = (t, r) => PK[t].map(c => r[c]).join("|");
 const isDemo = () => sesi?.mode === "demo";
+/* Mode coba & uji cetak hanya untuk pengujian di komputer pengembang (file:// atau localhost), tidak tersedia di situs publik */
+const LOKAL = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
 const role = () => sesi?.role;
 const isAdmin = () => role() === "admin";
 const bolehTulis = () => role() === "admin" || role() === "wali";
@@ -877,7 +879,7 @@ function viewLogin(){
     <button class="btn" id="bmasuk" onclick="masuk()">Masuk</button>
     <div class="lupa"><button class="linkbtn" onclick="bukaLupaPin()">Lupa PIN?</button></div>
     <div class="msg" id="lmsg">${SERVER_SIAP ? "" : "Server belum disambungkan. Gunakan mode coba di bawah."}</div>
-    <div class="demo"><button class="linkbtn" onclick="masukDemo()">Coba tanpa server (mode coba)</button><br><span class="small">Mode coba memakai nilai contoh dan menyimpan data hanya di perangkat ini.</span></div>
+    ${LOKAL ? `<div class="demo"><button class="linkbtn" onclick="masukDemo()">Coba tanpa server (mode coba)</button><br><span class="small">Mode coba memakai nilai contoh dan menyimpan data hanya di perangkat ini.</span></div>` : ""}
   </div></div>`;
 }
 /* ---------- Lupa PIN: pemilik akun meminta, Bagian Pengajaran memproses (Pengaturan) ---------- */
@@ -965,6 +967,7 @@ async function masuk(){
   finally { b.disabled = false; b.textContent = "Masuk"; }
 }
 function masukDemo(){
+  if (!LOKAL) return;
   const a = AKUN.find(x => x.id === $("#akun").value);
   sesi = { mode:"demo", akunId:a.id, super:!!a.super, role:a.role, kelas:a.kelas || null, bagian:a.bagian || null, guru:a.guru || null, label:a.label, email:a.email };
   localStorage.setItem(K_SESI, JSON.stringify(sesi));
@@ -2540,11 +2543,12 @@ function resetDemo(){ if (!confirm("Kembalikan semua data mode coba ke data cont
 /* ===================== MULAI ===================== */
 (function init(){
   if (sesi && (sesi.role === "musyrif" || sesi.role === "muhaffidh") && !sesi.guru) { sesi = null; localStorage.removeItem(K_SESI); }   // sesi lama (akun per kamar)
+  if (sesi?.mode === "demo" && !LOKAL) { sesi = null; localStorage.removeItem(K_SESI); localStorage.removeItem(K_DEMO); }   // mode coba sudah ditutup di situs publik
   if (sesi?.mode === "demo") { try { S = JSON.parse(localStorage.getItem(K_DEMO)); } catch(e){} if (S?.demoVer !== DEMO_VER) S = dataContoh(); }
   else if (sesi?.mode === "server") { sesi.wajib = wajibDari(sesi.access_token || ""); try { S = JSON.parse(localStorage.getItem(K_CACHE)); } catch(e){} if (!S) S = stateDariSeed(); lengkapiState(S); }
   // uji cetak otomatis: Raport Digital.html#uji-cetak=2Pa:ar,id  (hanya mode coba)
   const m = location.hash.match(/^#uji-cetak=([^:]+):([a-z,]+)(?::(\d+))?/);
-  if (m) { sesi = { mode:"demo", role:"admin", label:"Uji" }; S = dataContoh(); if (m[2].includes("terbit")) {} const ss = santriKelas(m[1]).slice(0, m[3] ? +m[3] : 1);
+  if (m && LOKAL) { sesi = { mode:"demo", role:"admin", label:"Uji" }; S = dataContoh(); if (m[2].includes("terbit")) {} const ss = santriKelas(m[1]).slice(0, m[3] ? +m[3] : 1);
     const pa = $("#print-area"); pa.innerHTML = ss.map(s => { const { d } = raportSantri(s); return m[2].split(",").map(L => L === "pes" ? halamanPesantren(dataPesantren(s), null) : halamanRaport(d, L, "2026-12-19T03:15:00Z")).join(""); }).join("");
     document.body.innerHTML = pa.outerHTML; document.getElementById("print-area").style.display = "block"; return; }
   { const h = new URLSearchParams(location.hash.slice(1)); ["tab","kelas","mapel","bahasa"].forEach(k => { if (h.get(k)) ui[k] = h.get(k); }); }
