@@ -633,6 +633,7 @@ const pegangan = (jenis, daftar = SEED.kelompok || []) => { const ks = daftar.fi
   return [...new Set(ks.map(k => k.guru_kode))].map(g => ({ g, ks:ks.filter(k => k.guru_kode === g) })); };
 const AKUN = [   // urutan di dropdown "Masuk sebagai"
   { id:"pembaca", role:"pembaca", label:"Pengasuh / Kepala Mu'adalah", email:"pimpinan@ptqamsa.id", grup:"Pimpinan" },
+  { id:"direktur", role:"pembaca", guru:"AT", label:"Direktur Pesantren - KH. Ahmadie Thaha", email:"direktur@ptqamsa.id", grup:"Pimpinan" },
   ...SEED.kelas.map(k => ({ id:"wali-"+k.id, role:"wali", kelas:k.id, label:"Wali " + k.nama, email:"wali."+k.id.toLowerCase()+"@ptqamsa.id", grup:"Wali Kelas" })),
   { id:"bahasa", role:"bagian", bagian:"bahasa", label:"Bag. Bahasa", email:"bahasa@ptqamsa.id", grup:"Bagian Kepesantrenan" },
   { id:"ekskul", role:"bagian", bagian:"ekskul", label:"Bag. Ekstrakurikuler", email:"ekskul@ptqamsa.id", grup:"Bagian Kepesantrenan" },
@@ -965,7 +966,7 @@ async function masuk(){
     S = stateDariSeed(); S.nilai = {}; ui.tab = "ringkasan"; ui.kelas = a.kelas || null;
     if (sesi.wajib) mulai(); else { memuat(true, "Memuat data raport…"); mulai(); await tarik(); memuat(false); }
     api("rpc/catat_masuk", { method:"POST", body:"{}" }).catch(() => {});
-  } catch(e){ memuat(false); m.textContent = e.status === 400 ? "PIN salah." : (e instanceof TypeError ? "Tidak ada koneksi internet." : e.message); }
+  } catch(e){ memuat(false); m.textContent = /banned/i.test(e.message) ? "Akun ini diblokir karena PIN belum diganti sampai Kamis, 17 Desember 2026. Tekan “Lupa PIN?” lalu hubungi Bag. Pengajaran untuk mendapat PIN acak." : e.status === 400 ? "PIN salah." : (e instanceof TypeError ? "Tidak ada koneksi internet." : e.message); }
   finally { b.disabled = false; b.textContent = "Masuk"; }
 }
 function masukDemo(){
@@ -1931,7 +1932,7 @@ function keNotif(i){
   keTab(x.tab);
 }
 let pinDimuat = 0;   // permintaan PIN dimuat paling sering 1x/menit saat Bagian Pengajaran membuka Beranda/Pengaturan
-function keTab(k){ ui.tab = k; render(); scrollTo(0, 0); if (isAdmin() && (k === "atur" || k === "ringkasan") && Date.now() - pinDimuat > 60000) { pinDimuat = Date.now(); muatPermintaanPin(true); } }
+function keTab(k){ ui.tab = k; render(); scrollTo(0, 0); if (k === "atur") bukaInfoWewenangPin(); if (isAdmin() && (k === "atur" || k === "ringkasan") && Date.now() - pinDimuat > 60000) { pinDimuat = Date.now(); muatPermintaanPin(true); } }
 function pilihKelasHtml(cb = "gantiKelas(this.value)"){
   if (role() === "wali") return `<span class="pill ok">${esc(kelasBy(ui.kelas)?.nama)}</span>`;
   return `<label>Kelas <select onchange="${cb}">${urutKelas().map(k => `<option value="${k.id}" ${k.id === ui.kelas ? "selected" : ""}>${esc(k.nama)}</option>`).join("")}</select></label>`;
@@ -2502,19 +2503,52 @@ function kartuPermintaanPin(){
   const baris = L.map(x => { const w = wib(x.dibuat_at), a = AKUN.find(y => y.email === x.email);
     return `<div class="pin-req"><div style="flex:1;min-width:200px"><b>${esc(a?.label || x.email)}</b>${a ? `<div class="small muted">${esc(lingkupDari(a) || "")}</div>` : ""}
         <div class="small muted">Diminta ${HARI_ID[w.hari]}, ${w.d} ${BLN_ID[w.m]} ${w.y} · ${w.jam} WIB${x.catatan ? ` · “${esc(x.catatan)}”` : ""}</div></div>
-      <div class="toolbar" style="margin:0"><button class="btn sm" onclick="tetapkanPinAkun('${x.email}')">Beri PIN sementara</button>
-        <button class="btn sec sm" onclick="resetPinAkun('${x.email}')">Kembalikan ke PIN awal</button><button class="btn sec sm" onclick="tolakPin('${x.email}')">Tolak</button></div></div>`; }).join("");
+      <div class="toolbar" style="margin:0"><button class="btn sm" onclick="beriPinAcak('${x.email}')">Beri PIN acak</button>
+        <button class="btn sec sm" onclick="tolakPin('${x.email}')">Tolak</button></div></div>`; }).join("");
+  const blok = (S.akun_diblokir || []).map(x => { const a = AKUN.find(y => y.email === x.email);
+    return `<div class="pin-req"><div style="flex:1;min-width:200px"><b>${esc(a?.label || x.email)}</b>${a && lingkupDari(a) ? `<div class="small muted">${esc(lingkupDari(a))}</div>` : ""}
+        <div class="small muted">Diblokir karena belum mengganti PIN sampai Kamis, 17 Des 2026</div></div>
+      <div class="toolbar" style="margin:0"><button class="btn sm" onclick="beriPinAcak('${x.email}', true)">Buka blokir &amp; beri PIN acak</button></div></div>`; }).join("");
   return `<div class="card"><div class="toolbar" style="margin:0 0 6px"><b style="flex:1">Permintaan atur ulang PIN</b><button class="btn sec sm" onclick="muatPermintaanPin()">${ic("segar", 15)}Muat ulang</button></div>
-    <p class="small muted" style="margin:0 0 8px">Akun yang lupa PIN menekan <b>“Lupa PIN?”</b> di halaman masuk. Permintaannya muncul di sini. PIN akun lain <b>hanya bisa diatur ulang bila pemiliknya sudah meminta</b>. Sampaikan PIN sementara langsung kepada pemilik akun; ia wajib membuat PIN baru saat masuk.</p>
-    ${baris || `<div class="small muted">Tidak ada permintaan yang menunggu.</div>`}</div>`;
+    <p class="small muted" style="margin:0 0 8px">Akun yang lupa PIN menekan <b>“Lupa PIN?”</b> di halaman masuk. Permintaannya muncul di sini. PIN acak dibuat sistem dan <b>hanya bisa diberikan bila pemilik akun sudah meminta atau akunnya terblokir</b>. Sampaikan PIN langsung (japri) kepada pemilik akun; ia wajib membuat PIN baru saat masuk. <button class="linkbtn" onclick="bukaInfoWewenangPin(true)">Wewenang Anda atas PIN</button></p>
+    ${baris || `<div class="small muted">Tidak ada permintaan yang menunggu.</div>`}
+    ${blok ? `<div class="grp" style="margin:12px 0 6px;font-weight:700">Akun terblokir (${(S.akun_diblokir || []).length})</div>${blok}` : ""}</div>`;
 }
 async function muatPermintaanPin(diam){
   if (isDemo()) S.permintaan_pin = pinDemo();
-  else { try { S.permintaan_pin = await api("permintaan_pin?select=*&status=eq.menunggu&order=dibuat_at"); } catch(e){ if (!diam) alert("Gagal memuat permintaan: " + pesanServer(e)); return; } }
+  else { try { [S.permintaan_pin, S.akun_diblokir] = await Promise.all([api("permintaan_pin?select=*&status=eq.menunggu&order=dibuat_at"), api("rpc/daftar_akun_diblokir", { method:"POST", body:"{}" }).catch(() => [])]); } catch(e){ if (!diam) alert("Gagal memuat permintaan: " + pesanServer(e)); return; } }
   if (ui.tab === "atur" || ui.tab === "ringkasan") render();
 }
 function selesaiPinDemo(email, status){ localStorage.setItem(K_PINDEMO, JSON.stringify(pinDemo().map(x => x.email === email && x.status === "menunggu" ? { ...x, status, diproses_oleh:sesi.email, diproses_at:new Date().toISOString() } : x))); }
 const pinAcak = () => { let p; do { p = String(Math.floor(100000 + Math.random() * 900000)); } while (pinMudah(p)); return p; };
+async function beriPinAcak(email, blokir){
+  const nama = labelAkun(email);
+  if (!confirm(`${blokir ? "Buka blokir akun" : "Beri PIN acak untuk"} "${nama}"?\n\nSistem membuat PIN acak 6 angka. Sampaikan langsung (japri) kepada pemilik akun; ia wajib membuat PIN baru saat masuk.`)) return;
+  try {
+    let pin;
+    if (isDemo()) { selesaiPinDemo(email, "selesai"); catatLokal("PIN acak diberikan", email, null); simpanLokal(); pin = pinAcak(); }
+    else pin = await api("rpc/beri_pin_acak", { method:"POST", body:JSON.stringify({ target_email:email }) });
+    alert(`PIN acak untuk ${nama}:\n\n${pin}\n\nCatat sekarang — PIN ini tidak bisa dilihat lagi. Sampaikan langsung (japri) kepada pemilik akun, jangan di grup.${isDemo() ? "\n\n(Mode coba: PIN tidak benar-benar diubah.)" : ""}`); muatPermintaanPin();
+  } catch(e){ alert("Gagal: " + pesanServer(e)); }
+}
+/* ---------- Wewenang Bag. Pengajaran atas PIN (muncul saat membuka Pengaturan) ---------- */
+const K_INFOPIN = "raportDigital.infoPinDibaca";
+function bukaInfoWewenangPin(paksa){
+  if (!isAdmin() || (!paksa && localStorage.getItem(K_INFOPIN) === "1")) return;
+  const d = $("#dlg");
+  d.innerHTML = `<div class="dlg-h"><h3>Wewenang Bag. Pengajaran atas PIN</h3></div>
+    <div class="dlg-b"><ul style="margin:0;padding-left:20px;line-height:1.55">
+      <li><b>Tidak bisa melihat PIN siapa pun.</b> PIN tersimpan terenkripsi di server.</li>
+      <li><b>Bisa memberi PIN acak</b> hanya untuk: (1) akun yang <b>terblokir</b> karena belum mengganti PIN sampai Kamis, 17 Desember 2026, atau (2) akun yang pemiliknya sudah menekan <b>“Lupa PIN?”</b>.</li>
+      <li>PIN acak dibuat otomatis oleh sistem dan <b>hanya tampil sekali</b> di layar Anda. Sampaikan langsung (japri) kepada pemilik akun, <b>jangan di grup</b>.</li>
+      <li>Pemilik akun <b>wajib membuat PIN baru</b> saat masuk dengan PIN acak.</li>
+      <li>Bisa <b>menolak</b> permintaan “Lupa PIN?” yang mencurigakan; pastikan dulu langsung ke orangnya.</li>
+      <li><b>Tidak bisa</b> mengubah PIN akun lain di luar dua keadaan di atas, dan tidak bisa memakai fitur ini untuk akun sendiri (pakai <b>Ganti PIN saya</b>).</li>
+      <li>Semua tindakan <b>tercatat di Log Aktivitas</b> atas nama akun Anda.</li></ul>
+      <label class="small" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="infoPinCek"> Jangan tampilkan lagi di perangkat ini</label></div>
+    <div class="dlg-f"><button class="btn" onclick="if($('#infoPinCek').checked)localStorage.setItem(K_INFOPIN,'1');$('#dlg').close()">Mengerti</button></div>`;
+  d.showModal();
+}
 async function tetapkanPinAkun(email){
   const nama = labelAkun(email), n = (prompt(`PIN sementara untuk ${nama} (6 angka). Pemilik akun wajib menggantinya saat masuk.`, pinAcak()) || "").trim(); if (!n) return;
   if (!/^\d{6}$/.test(n)) return alert("PIN harus tepat 6 angka.");

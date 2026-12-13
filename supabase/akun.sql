@@ -13,6 +13,7 @@ begin
     union all select 'wali.' || lower(k.id) || '@ptqamsa.id', jsonb_build_object('role','wali','kelas',k.id) from public.kelas k
     union all select 'pengajaran.yuni@ptqamsa.id', '{"role":"admin","guru":"YP"}'::jsonb   -- Bag. Pengajaran ke-2 (patch-07)
     union all select 'admin@ptqamsa.id', '{"role":"admin","super":true}'::jsonb   -- Admin: akses penuh + "Lihat sebagai" akun mana pun (13 Des 2026)
+    union all select 'direktur@ptqamsa.id', '{"role":"pembaca","guru":"AT"}'::jsonb   -- Direktur Pesantren KH. Ahmadie Thaha: hanya melihat (13 Des 2026)
     -- raport kepesantrenan: Bagian Bahasa, Bagian Ekstrakurikuler, lalu SATU akun per guru untuk musyrif (kamar) & muhaffidh (halaqah)
     union all select 'bahasa@ptqamsa.id', '{"role":"bagian","bagian":"bahasa"}'::jsonb
     union all select 'ekskul@ptqamsa.id', '{"role":"bagian","bagian":"ekskul"}'::jsonb
