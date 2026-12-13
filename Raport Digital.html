@@ -2486,7 +2486,8 @@ async function simpanPin(wajib){
   if (a !== b) { m.textContent = "Pengulangan PIN tidak sama."; return; }
   btn.disabled = true; btn.textContent = "Menyimpan…"; m.textContent = "";
   try {
-    await api("rpc/ganti_pin", { method:"POST", body:JSON.stringify({ pin_baru:a }) });
+    const hasil = await api("rpc/ganti_pin", { method:"POST", body:JSON.stringify({ pin_baru:a }) });   // 'ok' atau pesan penolakan (tiap percobaan dicatat server)
+    if (hasil !== "ok") { m.textContent = hasil || "Gagal mengganti PIN."; btn.disabled = false; btn.textContent = "Simpan PIN"; return; }
     const j = await sbAuth("token?grant_type=refresh_token", { refresh_token:sesi.refresh_token });   // token baru tanpa tanda wajib ganti PIN
     sesi = { ...sesi, wajib:wajibDari(j.access_token), access_token:j.access_token, refresh_token:j.refresh_token, expires_at:Math.floor(Date.now()/1000) + j.expires_in };
     localStorage.setItem(K_SESI, JSON.stringify(sesi));
