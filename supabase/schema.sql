@@ -1,3 +1,5 @@
+-- CATATAN (13 Des 2026): fungsi PIN di file ini sudah digantikan patch-12-sesi-pin.sql. Pada instalasi baru,
+-- jalankan patch-12 sesudah file ini lalu isi hash PIN awal di tabel public.rahasia (lihat petunjuk di patch-12).
 -- =====================================================================
 -- Raport Digital PTQ AMSA 001 — SKEMA DATABASE SUPABASE
 -- Jalankan SELURUH isi file ini di dasbor Supabase: SQL Editor -> New query -> Run.
