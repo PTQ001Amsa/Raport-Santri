@@ -6,15 +6,15 @@
 --    10 percobaan per 15 menit per akun. Hasil dikembalikan sebagai teks ('ok' atau pesan),
 --    tidak lewat error, supaya setiap percobaan tetap tercatat.
 -- 2. Fungsi bantu tidak bisa dipanggil pengguna tanpa login (anon).
--- 3. Akun lama yang tidak dipakai diblokir. Akun hasil pendaftaran liar ditolak.
+-- 3. Akun lama yang tidak dipakai diblokir. (Pendaftaran akun baru dimatikan di Dashboard: Authentication → Sign In / Providers.)
+-- Dijalankan 13 Des 2026.
 -- =====================================================================
 create table if not exists public.pin_percobaan (id bigserial primary key, uid uuid not null, waktu timestamptz not null default now());
 alter table public.pin_percobaan enable row level security;
 revoke all on public.pin_percobaan from anon, authenticated;
 create index if not exists pin_percobaan_uid_waktu on public.pin_percobaan (uid, waktu);
 
-drop function if exists public.ganti_pin(text);
-create function public.ganti_pin(pin_baru text)
+create or replace function public.ganti_pin(pin_baru text)
 returns text language plpgsql security definer set search_path = public, auth, extensions as $$
 declare v_uid uuid := auth.uid(); lama text; lemah text;
 begin
