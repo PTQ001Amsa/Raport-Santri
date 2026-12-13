@@ -793,7 +793,8 @@ async function sbAuth(path, body, token){
 }
 async function token(){
   if (Date.now()/1000 < (sesi.expires_at||0) - 60) return sesi.access_token;
-  const j = await sbAuth("token?grant_type=refresh_token", { refresh_token:sesi.refresh_token });
+  let j; try { j = await sbAuth("token?grant_type=refresh_token", { refresh_token:sesi.refresh_token }); }
+  catch(e){ if (e.status >= 400 && e.status < 500) { paksaKeluar("Sesi berakhir. Silakan masuk lagi."); e.status = 401; } throw e; }
   sesi = { ...sesi, wajib:wajibDari(j.access_token), access_token:j.access_token, refresh_token:j.refresh_token, expires_at:Math.floor(Date.now()/1000) + j.expires_in };
   localStorage.setItem(K_SESI, JSON.stringify(sesi)); return sesi.access_token;
 }
@@ -825,7 +826,9 @@ async function tarik(){
   if (isDemo()) return;
   syncState = "busy"; updSync();
   try {
-    await token(); if (sesi.wajib) { syncState = "idle"; mulai(); updSync(); return; }
+    await token();
+    if (!(await api("rpc/sesi_aktif", { method:"POST", body:"{}" }))) return paksaKeluar("Sesi berakhir. Silakan masuk lagi.");   // dicabut dari server
+    if (sesi.wajib) { syncState = "idle"; mulai(); updSync(); return; }
     if (outbox.length) await flush();
     const st = stateKosong();
     const p = await api("pengaturan?select=*&id=eq.1"); st.pengaturan = p?.[0] || { id:1, tahun_ajaran:"2026/2027", semester:1, bobot_quran:20, kkm:75, tempat:"Bogor" };
@@ -1730,7 +1733,7 @@ const IC = {
   log:'<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
   pesantren:'<path d="M12 6.6C10 5.1 7 4.6 3.5 5.1v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5v-13C17 4.6 14 5.1 12 6.6z"/><path d="M12 6.6v13"/>',
   lock:'<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8.5 11V7.5a3.5 3.5 0 0 1 7 0V11"/>',
-  kiri:'<path d="m14.5 6-6 6 6 6"/>', kanan:'<path d="m9.5 6 6 6-6 6"/>', bawah:'<path d="m6 9.5 6 6 6-6"/>',
+  kiri:'<path d="m14.5 6-6 6 6 6"/>', kanan:'<path d="m9.5 6 6 6-6 6"/>', unduh:'<path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/>', bawah:'<path d="m6 9.5 6 6 6-6"/>',
   cek:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   segar:'<path d="M19.5 9A8 8 0 0 0 5.6 7.1L4 9"/><path d="M4 4.5V9h4.5"/><path d="M4.5 15a8 8 0 0 0 13.9 1.9L20 15"/><path d="M20 19.5V15h-4.5"/>',
   bulan:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
@@ -1868,10 +1871,44 @@ function daftarNotif(){
       const per = {}; k.forEach(s => per[kelasBy(s.kelas_id)?.nama || "?"] = (per[kelasBy(s.kelas_id)?.nama || "?"] || 0) + 1);
       L.push({ saya:true, t:jd(b), d:`${k.length} santri belum lengkap · ` + Object.entries(per).map(([n, c]) => `${n}: ${c}`).join(", "), tab:"pesantren", bag:b.id }); });
   } else {
+    if (r === "admin" && perluCadangan()) L.push({ saya:true, t:"Raport sudah terbit: unduh & buat cadangan", d:"Unduh seluruh raport (PDF) dan cadangan data ke laptop/flashdisk", aksi:"bukaCadangan" });
     urutKelas().forEach(k => { const a = getT(k.id) ? 0 : cekKelas(k.id).blok.length, p = getTP(k.id) ? 0 : cekPesantren(k.id).blok.length;
       if (a || p) L.push({ saya:false, t:k.nama, d:[a && `${a} hal akademik`, p && `${p} hal kepesantrenan`].filter(Boolean).join(" · ") + " belum lengkap", tab:"raport", kelas:k.id }); });
   }
   return L;
+}
+/* ---------- Pengingat & unduhan cadangan (Admin / Bag. Pengajaran) ---------- */
+const tglJam = t => { const w = wib(t); return `${w.d} ${BLN_ID[w.m]} ${w.y} pukul ${w.jam} WIB`; };
+function terbitTerakhir(){ return [...Object.values(S.terbit || {}), ...Object.values(S.terbit_pesantren || {})].map(t => t.diterbitkan_at).filter(Boolean).sort().pop() || null; }
+function perluCadangan(){ const t = terbitTerakhir(); return !!t && !isDemo() && (!S.pengaturan.cadangan_at || new Date(S.pengaturan.cadangan_at) < new Date(t)); }
+function bukaCadangan(){
+  const kls = urutKelas().filter(k => getT(k.id) || getTP(k.id));
+  const btn = k => `<button onclick="$('#dlg').close();unduhRaportKelas('${k.id}')">${ic("raport")}<span class="nm"><b>${esc(k.nama)}</b><span>${[getT(k.id) && "Akademik (Arab + Indonesia)", getTP(k.id) && "Kepesantrenan"].filter(Boolean).join(" + ")}</span></span>${ic("kanan", 16)}</button>`;
+  bukaSheet("Unduh raport & cadangan data", `<p class="small muted" style="margin:8px 16px">Lakukan setiap kali raport selesai diterbitkan, lalu simpan filenya di laptop dan flashdisk kantor.</p>
+    <div class="sheet-list"><div class="grp">1. Unduh seluruh raport (PDF)</div>
+    ${kls.length ? kls.map(btn).join("") : `<p class="small muted" style="margin:6px 16px">Belum ada raport yang terbit.</p>`}
+    <p class="small muted" style="margin:4px 16px 8px">Di jendela cetak, pilih <b>Simpan sebagai PDF</b> (Save as PDF). Satu file per kelas.</p>
+    <div class="grp">2. Cadangan data</div>
+    <button onclick="unduhCadangan()" ${isDemo() ? "disabled" : ""}>${ic("unduh")}<span class="nm"><b>Unduh cadangan data (.json)</b><span>${S.pengaturan.cadangan_at ? "Terakhir: " + esc(tglJam(S.pengaturan.cadangan_at)) : "Belum pernah dibuat"}${isDemo() ? " · tidak tersedia di mode coba" : ""}</span></span>${ic("kanan", 16)}</button>
+    <p class="small muted" style="margin:4px 16px 14px">Berisi semua data santri (termasuk NIK), nilai, raport terbit, dan log. <b>Simpan di tempat aman, jangan dibagikan.</b></p></div>`);
+}
+function unduhRaportKelas(kid){
+  const ss = santriKelas(kid), a = !!getT(kid), p = !!getTP(kid); if (!ss.length || (!a && !p)) return;
+  cetak(ss, a ? ["ar", "id"] : [], a && p ? "keduanya" : a ? "akademik" : "pesantren");
+}
+async function unduhCadangan(){
+  const b = event?.currentTarget; if (b) b.disabled = true;
+  try {
+    memuat(true, "Menyiapkan cadangan data…");
+    const T = ["pengaturan","guru","kelas","mapel","kelas_mapel","kelompok","santri","bank_kalimat","nilai","rapor","terbit","terbit_log","nilai_pesantren","terbit_pesantren","permintaan_pin","log_aktivitas"];
+    const isi = {}; for (const t of T) isi[t] = await api(`${t}?select=*`);
+    const now = new Date().toISOString(), w = wib(now);
+    const blob = new Blob([JSON.stringify({ dibuat:now, oleh:sesi.email, sistem:"Raport Digital PTQ Amsa001", data:isi }, null, 1)], { type:"application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `cadangan-raport-${w.y}-${String(w.m + 1).padStart(2, "0")}-${String(w.d).padStart(2, "0")}.json`; a.click(); URL.revokeObjectURL(a.href);
+    await api("pengaturan?id=eq.1", { method:"PATCH", headers:{ Prefer:"return=minimal" }, body:JSON.stringify({ cadangan_at:now }) });
+    S.pengaturan.cadangan_at = now; simpanLokal(); memuat(false); $("#dlg").close(); render();
+    alert("Cadangan data sudah diunduh. Simpan file .json itu di laptop dan flashdisk kantor.");
+  } catch(e){ memuat(false); if (b) b.disabled = false; alert("Gagal membuat cadangan: " + pesanServer(e)); }
 }
 function bukaNotif(){
   const L = daftarNotif(), it = (x, i) => `<button onclick="keNotif(${i})"><span class="ndot ${x.saya ? "" : "lain"}"></span><span class="nm"><b>${esc(x.t)}</b><span>${esc(x.d)}</span></span>${ic("kanan", 16)}</button>`;
@@ -1884,6 +1921,7 @@ function bukaNotif(){
 }
 function keNotif(i){
   const x = daftarNotif()[i]; $("#dlg").close(); if (!x) return;
+  if (x.aksi) return window[x.aksi]();
   if (x.kelas) ui.kelas = x.kelas; if (x.mapel) ui.mapel = x.mapel; if (x.bag) ui.naBag = x.bag;
   keTab(x.tab);
 }
@@ -2396,8 +2434,10 @@ function vAtur(){
       </div>
       <div class="small" style="margin:0 0 8px"><div><span class="muted">Kepala Mu'adalah:</span> <b>${esc(guruBy(P.kepala_kode)?.nama || "—")}</b></div><div><span class="muted">Pengasuh:</span> <b>${esc(guruBy(P.pengasuh_kode)?.nama || "—")}</b></div></div>
       <p class="small muted" style="margin:0">Nilai disimpan terpisah per semester. Mengganti tahun ajaran/semester berarti mulai mengisi nilai semester baru; nilai semester lama tetap tersimpan.</p></div>
-    <div class="card"><b>PIN akun ini</b><p class="small muted" style="margin:2px 0 8px">PIN 6 angka, tidak boleh PIN-AWAL dan tidak boleh sama dengan PIN akun lain.</p>
+    <div class="card"><b>PIN akun ini</b><p class="small muted" style="margin:2px 0 8px">PIN 6 angka, bukan PIN awal, bukan angka kembar/berurutan, dan tidak boleh sama dengan PIN guru lain.</p>
       <button class="btn sec" ${isDemo() ? 'disabled title="Tidak tersedia di mode coba"' : ""} onclick="gantiPinSendiri()">Ganti PIN saya</button>${isDemo() ? ' <span class="small muted">(tidak tersedia di mode coba)</span>' : ""}</div>
+    ${ad ? `<div class="card"><b>Unduh raport &amp; cadangan data</b><p class="small muted" style="margin:2px 0 8px">Setiap selesai terbit, unduh seluruh raport (PDF) dan cadangan data, lalu simpan di laptop/flashdisk kantor.${S.pengaturan.cadangan_at ? ` Cadangan terakhir: <b>${esc(tglJam(S.pengaturan.cadangan_at))}</b>.` : " Belum pernah dibuat."}</p>
+      <button class="btn sec" onclick="bukaCadangan()">Buka</button>${perluCadangan() ? ' <span class="pill warn">Ada raport terbit yang belum dicadangkan</span>' : ""}</div>` : ""}
     ${ad ? kartuPermintaanPin() : ""}
     ${isDemo() ? `<div class="card"><b>Mode coba</b><p class="small muted">Data mode coba hanya tersimpan di perangkat ini.</p><button class="btn warn" onclick="resetDemo()">Kembalikan data contoh</button></div>` : ""}
     ${kartuLog}`;
@@ -2408,13 +2448,14 @@ function ubahAtur(k, v){
   simpan("pengaturan", { ...bersih(S.pengaturan), id:1, [k]:typeof v === "string" ? v.trim() : v });
   if ((k === "tahun_ajaran" || k === "semester") && !isDemo()) tarik(); else render();
 }
-/* ---------- PIN: 6 angka, bukan PIN-AWAL, tidak boleh sama dengan PIN akun lain (dijaga di server) ---------- */
+/* ---------- PIN: 6 angka, bukan PIN awal, bukan angka kembar/berurutan, tidak boleh sama dengan PIN guru lain (dijaga di server) ---------- */
+const pinMudah = p => /^(\d)\1{5}$/.test(p) || [1, -1].some(d => [...p].every((c, i) => !i || +c === +p[i - 1] + d));
 function pesanServer(e){ const m = (e.message || "").match(/"message":"([^"]+)"/); return m ? m[1] : (e instanceof TypeError ? "Tidak ada koneksi internet." : e.message); }
 function viewWajibPin(){
   return `<div class="login"><div class="login-box">
     <img src="icon-192.png" alt="Logo Raport Digital" id="llogo">
     <h1>Buat PIN baru</h1><p class="sub">${esc(sesi.label)}</p>
-    <div class="note" style="text-align:left;margin:4px 0 10px">Akun ini masih memakai <b>PIN awal / PIN sementara</b>. Aplikasi baru bisa dipakai setelah Anda membuat PIN sendiri.<br>PIN <b>6 angka</b>, tidak boleh PIN-AWAL, dan tidak boleh sama dengan PIN guru lain. Jika memegang beberapa akun, boleh memakai PIN yang sama untuk semuanya.</div>
+    <div class="note" style="text-align:left;margin:4px 0 10px">Akun ini masih memakai <b>PIN awal / PIN sementara</b>. Aplikasi baru bisa dipakai setelah Anda membuat PIN sendiri.<br>PIN <b>6 angka</b>, bukan PIN awal, bukan angka kembar/berurutan, dan tidak boleh sama dengan PIN guru lain. Jika memegang beberapa akun, boleh memakai PIN yang sama untuk semuanya.</div>
     <label for="pinBaru">PIN baru</label><input id="pinBaru" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="6 angka">
     <label for="pinUlang">Ulangi PIN baru</label><input id="pinUlang" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="6 angka" onkeydown="if(event.key==='Enter')simpanPin(true)">
     <button class="btn" id="pinBtn" onclick="simpanPin(true)">Simpan PIN</button>
@@ -2425,7 +2466,7 @@ function viewWajibPin(){
 function bukaDialogPin(wajib){
   const d = $("#dlg");
   d.innerHTML = `<div class="dlg-h"><h3>${wajib ? "Buat PIN baru" : "Ganti PIN"}</h3>${wajib ? "" : `<button class="btn sec sm" onclick="$('#dlg').close()">Tutup</button>`}</div>
-    <div class="dlg-b"><div class="note ${wajib ? "" : "info"}">${wajib ? "Akun ini masih memakai <b>PIN awal (PIN-AWAL)</b>. Demi keamanan, buat PIN baru sebelum melanjutkan." : "Buat PIN baru untuk akun ini."} PIN terdiri dari <b>6 angka</b>, tidak boleh PIN-AWAL, dan <b>tidak boleh sama dengan PIN guru lain</b>. Jika Anda memegang beberapa akun (mis. wali kelas sekaligus muhaffidh), boleh memakai PIN yang sama untuk semuanya.</div>
+    <div class="dlg-b"><div class="note ${wajib ? "" : "info"}">${wajib ? "Akun ini masih memakai <b>PIN awal</b>. Demi keamanan, buat PIN baru sebelum melanjutkan." : "Buat PIN baru untuk akun ini."} PIN terdiri dari <b>6 angka</b>, bukan PIN awal, bukan angka kembar/berurutan, dan <b>tidak boleh sama dengan PIN guru lain</b>. Jika Anda memegang beberapa akun (mis. wali kelas sekaligus muhaffidh), boleh memakai PIN yang sama untuk semuanya.</div>
       <label class="small" style="display:block;font-weight:600;margin:8px 0 4px">PIN baru</label><input id="pinBaru" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" style="width:100%" placeholder="6 angka">
       <label class="small" style="display:block;font-weight:600;margin:8px 0 4px">Ulangi PIN baru</label><input id="pinUlang" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" style="width:100%" placeholder="6 angka" onkeydown="if(event.key==='Enter')simpanPin(${!!wajib})">
       <div class="small" id="pinMsg" style="color:var(--danger);min-height:20px;margin-top:8px"></div></div>
@@ -2436,7 +2477,7 @@ function bukaDialogPin(wajib){
 async function simpanPin(wajib){
   const a = $("#pinBaru").value.trim(), b = $("#pinUlang").value.trim(), m = $("#pinMsg"), btn = $("#pinBtn");
   if (!/^\d{6}$/.test(a)) { m.textContent = "PIN harus tepat 6 angka."; return; }
-  if (a === "PIN-AWAL") { m.textContent = "PIN PIN-AWAL adalah PIN awal dan tidak boleh dipakai."; return; }
+  if (pinMudah(a)) { m.textContent = "PIN tidak boleh angka kembar atau berurutan. Pilih PIN lain."; return; }
   if (a !== b) { m.textContent = "Pengulangan PIN tidak sama."; return; }
   btn.disabled = true; btn.textContent = "Menyimpan…"; m.textContent = "";
   try {
@@ -2456,7 +2497,7 @@ function kartuPermintaanPin(){
     return `<div class="pin-req"><div style="flex:1;min-width:200px"><b>${esc(a?.label || x.email)}</b>${a ? `<div class="small muted">${esc(lingkupDari(a) || "")}</div>` : ""}
         <div class="small muted">Diminta ${HARI_ID[w.hari]}, ${w.d} ${BLN_ID[w.m]} ${w.y} · ${w.jam} WIB${x.catatan ? ` · “${esc(x.catatan)}”` : ""}</div></div>
       <div class="toolbar" style="margin:0"><button class="btn sm" onclick="tetapkanPinAkun('${x.email}')">Beri PIN sementara</button>
-        <button class="btn sec sm" onclick="resetPinAkun('${x.email}')">Kembalikan ke PIN-AWAL</button><button class="btn sec sm" onclick="tolakPin('${x.email}')">Tolak</button></div></div>`; }).join("");
+        <button class="btn sec sm" onclick="resetPinAkun('${x.email}')">Kembalikan ke PIN awal</button><button class="btn sec sm" onclick="tolakPin('${x.email}')">Tolak</button></div></div>`; }).join("");
   return `<div class="card"><div class="toolbar" style="margin:0 0 6px"><b style="flex:1">Permintaan atur ulang PIN</b><button class="btn sec sm" onclick="muatPermintaanPin()">${ic("segar", 15)}Muat ulang</button></div>
     <p class="small muted" style="margin:0 0 8px">Akun yang lupa PIN menekan <b>“Lupa PIN?”</b> di halaman masuk. Permintaannya muncul di sini. PIN akun lain <b>hanya bisa diatur ulang bila pemiliknya sudah meminta</b>. Sampaikan PIN sementara langsung kepada pemilik akun; ia wajib membuat PIN baru saat masuk.</p>
     ${baris || `<div class="small muted">Tidak ada permintaan yang menunggu.</div>`}</div>`;
@@ -2467,7 +2508,7 @@ async function muatPermintaanPin(diam){
   if (ui.tab === "atur" || ui.tab === "ringkasan") render();
 }
 function selesaiPinDemo(email, status){ localStorage.setItem(K_PINDEMO, JSON.stringify(pinDemo().map(x => x.email === email && x.status === "menunggu" ? { ...x, status, diproses_oleh:sesi.email, diproses_at:new Date().toISOString() } : x))); }
-const pinAcak = () => { let p; do { p = String(Math.floor(100000 + Math.random() * 900000)); } while (p === "PIN-AWAL" || /^(\d)\1{5}$/.test(p)); return p; };
+const pinAcak = () => { let p; do { p = String(Math.floor(100000 + Math.random() * 900000)); } while (pinMudah(p)); return p; };
 async function tetapkanPinAkun(email){
   const nama = labelAkun(email), n = (prompt(`PIN sementara untuk ${nama} (6 angka). Pemilik akun wajib menggantinya saat masuk.`, pinAcak()) || "").trim(); if (!n) return;
   if (!/^\d{6}$/.test(n)) return alert("PIN harus tepat 6 angka.");
@@ -2479,11 +2520,11 @@ async function tetapkanPinAkun(email){
 }
 async function resetPinAkun(email){
   const nama = labelAkun(email);
-  if (!confirm(`Kembalikan PIN akun "${nama}" ke PIN awal (PIN-AWAL)?\n\nAkun itu wajib membuat PIN baru saat masuk berikutnya.`)) return;
+  if (!confirm(`Kembalikan PIN akun "${nama}" ke PIN awal?\n\nAkun itu wajib membuat PIN baru saat masuk berikutnya.`)) return;
   try {
     if (isDemo()) { selesaiPinDemo(email, "selesai"); catatLokal("PIN dikembalikan ke PIN awal (atas permintaan)", email, null); simpanLokal(); }
     else await api("rpc/reset_pin", { method:"POST", body:JSON.stringify({ target_email:email }) });
-    alert(`PIN ${nama} dikembalikan ke PIN awal (PIN-AWAL). Beri tahu pemilik akun agar masuk dan membuat PIN baru.`); muatPermintaanPin();
+    alert(`PIN ${nama} dikembalikan ke PIN awal. Beri tahu pemilik akun agar masuk dan membuat PIN baru.`); muatPermintaanPin();
   } catch(e){ alert("Gagal: " + pesanServer(e)); }
 }
 async function tolakPin(email){
