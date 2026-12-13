@@ -1,86 +1,13 @@
 -- =====================================================================
 -- PATCH 01 (11 Des 2026) — jalankan di SQL Editor bila seed.sql versi lama SUDAH dijalankan.
--- Isi: NIK santri, ejaan nama guru, nama Arab Kepala Mu'adalah, 5 template nasihat per kategori nilai.
+-- Isi: ejaan nama guru, nama Arab Kepala Mu'adalah, 5 template nasihat per kategori nilai.
 -- Aman diulang. Dibuat otomatis oleh tools/seed.py
 -- =====================================================================
+-- Catatan: NIK santri tidak disimpan di repo publik (data pribadi anak, UU PDP). NIK dimasukkan langsung ke database.
 alter table public.bank_kalimat drop constraint if exists bank_kalimat_predikat_check;
 alter table public.bank_kalimat add constraint bank_kalimat_predikat_check check (predikat in ('A','B','C','D','E'));
 update public.guru set nama = 'KH. Drs. Zubaidi, MM', nama_ar = 'كياهي الحاج دكتوراندوس زبيدي الماجستير' where kode = 'ZB';
 update public.guru set nama = 'Azmi Najat Daraini', nama_ar = 'عَزْمِي نَجَات دَارَيْنِي' where kode = 'AZ';
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'sgemcuw' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'mecz7nw' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'bcwpx24' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'ek5s40q' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = '5yae964' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'wce75us' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = '26eyz3u' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'f9sukc2' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'f6pxrh3' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = '3pk4g6q' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'i540mji' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'e4f2bdy' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'im355tf' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'r7c7mmr' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'ismgxwc' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'ooew04h' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = '2cdosbh' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'scjw29m' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'dc1mcbl' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'xcwjebj' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'ple489n' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'ug7yoi1' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'n26n2bv' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'bvzhu4g' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'bpp9cao' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'd4zc1hk' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'hxqozjs' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = '1rjz4wl' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'mla05n5' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'cmjket0' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'q682bth' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = '8zzk5jq' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'zh1p6vs' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'drol2wi' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'fmbc535' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'vz3mkyn' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'rdx309i' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = '6a92j23' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'qhexhx2' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = '5aq1izk' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'jcd6ie9' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = '5gdqd4v' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = '64v2586' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 't4ps38j' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'ko466rh' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = '7912fv3' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'gqq0l1e' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'xqphpgm' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'gpc1z2q' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'qspkrxb' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'cco9bew' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'sdo4fgs' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'd71exj3' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = '3lkqprk' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'alx0o5q' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = '6acsroo' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'in9ylnz' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'b72hk3w' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'j84qczy' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = '3qzgko0' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'zroq5t0' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'zuzwibz' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = '1dmcc6t' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'gujp3vx' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'ggh01im' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = '1ppwtuo' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = '5rq83sf' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = '7hss6po' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'yytomzf' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'vvji8bz' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'gmcii82' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = '4mvp2p0' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = '0qqtk4s' and nik is null;
-update public.santri set nik = 'NIK-DIHAPUS' where id = 'hrdy2z0' and nik is null;
 insert into public.bank_kalimat (id, jenis, predikat, teks_ar, teks_id) values
   ('tanbih-1', 'tanbih', 'A', 'الحمد لله، نتيجتك في هذا النصف ممتازة تدعو إلى الفخر. حافظ على جدّك في الدراسة والعبادة وحسن خلقك، وكن قدوة حسنة لزملائك، وساعد من يحتاج منهم إلى المساعدة، ولا تقنع بما وصلت إليه. واصل حفظ القرآن الكريم وتدبّره، وحافظ على تواضعك.', 'Alhamdulillah, hasil belajarmu semester ini sangat membanggakan. Pertahankan kesungguhanmu dalam belajar, beribadah, dan berakhlak. Jadilah teladan bagi teman-temanmu, bantu mereka yang kesulitan, dan jangan cepat merasa puas. Teruslah menghafal dan mentadabburi Al-Qur''an, serta jagalah kerendahan hatimu.'),
   ('tanbih-2', 'tanbih', 'B', 'نتيجتك في هذا النصف جيدة، فاشكر الله عليها واجتهد في رفعها، ولا سيما في المواد التي يمكن أن تتحسن فيها درجتك. نظّم وقتك للمذاكرة والمراجعة بانضباط، وأكثر من السؤال لأساتذتك، وحافظ على همّتك لتكون في النصف القادم أفضل.', 'Hasil belajarmu semester ini baik. Syukuri dan tingkatkan lagi, terutama pada mata pelajaran yang nilainya masih bisa naik. Atur waktu belajar dan muraja''ah dengan disiplin, perbanyak bertanya kepada ustadz/ustadzah, dan jaga semangatmu agar semester depan lebih baik lagi.'),
