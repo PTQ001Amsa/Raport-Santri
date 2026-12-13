@@ -1217,7 +1217,7 @@ const tglUjianQuran = () => TGL_UJIAN_QURAN[SEM()] || "";
 const NA = [
   { id:"muhadloroh", hal:1, judul:"Muhadloroh / Latihan Pidato", oleh:"bahasa", jenis:"matriks", jumlah:true,
     kolom:["B. Indonesia","B. Inggris","B. Arab"], hadirKolom:{ t:"Jumlah hadir & tampil", ph:"4 & 2 dari 5" },
-    butir:["Sistematika penyampaian pidato","Vokal dan intonasi","Gaya dan improvisasi"] },
+    butir:["Gaya penyampaian","Vokal dan intonasi","Gaya dan improvisasi"] },
   { id:"pramuka", hal:1, judul:"Pramuka", oleh:"ekskul", jenis:"matriks", jumlah:true,
     kolom:["Kamping","Cross Country","Latihan Harian"], hadir:{ t:"Jumlah hadir", ph:"4 x dari 5" },
     butir:["Pengetahuan Dasadharma dan Tri Satya","Keterampilan LKBB","Keterampilan tali-temali dan pioneering","Keterampilan sandi, Morse, dan semaphore","Keaktifan & kreativitas dalam kegiatan kepramukaan"] },
@@ -1247,7 +1247,7 @@ const NA = [
     butir:["Mampu melafalkan huruf secara benar","Mampu menyambung huruf dan kata secara cepat dan benar","Mampu membaca ayat Al-Qur'an secara lancar dan benar","Mampu membaca min. 1 surat Al-Qur'an secara lancar dan benar dalam 1 pertemuan","Mampu membaca min. 1 juz Al-Qur'an secara cepat, lancar, dan benar dalam 1 pertemuan"] },
   { id:"hafalan", hal:3, huruf:"D", judul:"Perkembangan Hafalan Al-Qur'an", oleh:"halaqah", jenis:"hafalan",
     butir:["Ujian Al-Qur'an","Kelancaran hafalan","Kefasihan (makhraj & sifat)","Tajwid"] },
-  { id:"pelanggaran", hal:3, huruf:"E", judul:"Catatan Pelanggaran Santri", chip:"Pelanggaran", oleh:"wali", jenis:"baris", opsional:true, tanpaPred:true, maks:6,
+  { id:"pelanggaran", hal:3, huruf:"E", judul:"Catatan Pelanggaran Santri", chip:"Pelanggaran", oleh:"wali", jenis:"baris", opsional:true, tanpaPred:true, maks:5,
     info:"Catatan pelanggaran dari Bag. Bahasa, Bag. Keamanan, dan Bag. Peribadatan, diinput oleh wali kelas. Kosongkan bila santri tidak punya catatan pelanggaran.",
     teks:[{ k:"waktu", t:"Waktu", w:"22%", tipe:"tgl" },{ k:"bagian", t:"Dicatat oleh", w:"18%", tipe:"pilih", opsi:["Bag. Bahasa","Bag. Keamanan","Bag. Peribadatan"] },
           { k:"jenis", t:"Pelanggaran", w:"40%" },{ k:"kat", t:"Kategori", w:"14%", tipe:"pilih", opsi:["Ringan","Sedang","Berat"] }] }
@@ -1509,8 +1509,8 @@ function tabelNA(b, isi, no, pp = "Pa"){
   if (b.jenis === "baris") {
     if (b.tanpaPred) {
       const ada = Array.from({ length:b.maks }, (x, i) => i).filter(i => b.teks.some(c => I[`r${i}_${c.k}`]));
-      const rows = ada.length ? ada.map((i, q) => `<tr><td class="c">${q + 1}</td>${b.teks.map(c => `<td${c.tipe ? ' class="c"' : ""}>${esc(c.tipe === "tgl" ? teksTgl(I[`r${i}_${c.k}`], true) : I[`r${i}_${c.k}`] || "")}</td>`).join("")}</tr>`).join("")
-        : `<tr><td colspan="${b.teks.length + 1}" class="c">Tidak ada catatan pelanggaran pada semester ini.</td></tr>`;
+      if (!ada.length) return "";   // tanpa catatan → bagian tidak dicetak
+      const rows = ada.map((i, q) => `<tr><td class="c">${q + 1}</td>${b.teks.map(c => `<td${c.tipe ? ' class="c"' : ""}>${esc(c.tipe === "tgl" ? teksTgl(I[`r${i}_${c.k}`], true) : I[`r${i}_${c.k}`] || "")}</td>`).join("")}</tr>`).join("");
       return `<div class="sec">${b.huruf}. ${esc(b.judul)}</div><table class="na"><tr><th style="width:6%">No</th>${b.teks.map(c => `<th style="width:${c.w}">${c.t}</th>`).join("")}</tr>${rows}</table>`;
     }
     const n = Math.max(2, ...Array.from({ length:b.maks }, (x, i) => i + 1).filter(i => b.teks.some(c => I[`r${i - 1}_${c.k}`]) || I[`r${i - 1}_p`]));   // cetak baris terisi (min. 2)
