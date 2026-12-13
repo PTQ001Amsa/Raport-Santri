@@ -615,7 +615,7 @@ const PANGGILAN = { BN:"Hasbi", AA:"Alfarisi", AH:"Hilda", NA:"Nur Ainabillah", 
 const panggil = kode => { const g = (SEED.guru || []).find(x => x.kode === kode); if (!g) return kode;
   return (g.pp === "Pi" ? "Usth. " : "Ust. ") + (PANGGILAN[kode] || g.nama.replace(/^(Muhammad|Moh\.?|M\.)\s+/, "").split(/[\s,]/)[0]); };
 /* guru tiap bagian (Struktur Pesantren 2026–2027) */
-const BAGIAN_GURU = { bahasa:["NH","NS","RV"], ekskul:["IM","AF","AH"], keamanan:[], peribadatan:[] };
+const BAGIAN_GURU = { bahasa:["NH","NS","RV"], ekskul:["IM","AF","AH"], keamanan:["AA","RH"], peribadatan:["IL","AZ","NA"] };
 /* kode guru bagian sesuai putra/putri kelas: kelas putra -> ustadz, kelas putri -> ustadzah */
 const guruBagian = (bag, pp) => (BAGIAN_GURU[bag] || []).filter(k => (((typeof S !== "undefined" && S?.guru) || SEED.guru || []).find(g => g.kode === k)?.pp || "Pa") === pp);
 /* kelas yang memakai penilaian Keorganisasian */

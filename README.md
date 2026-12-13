@@ -23,7 +23,7 @@ Wali kelas menginput nilai dari para pengajar, sistem menghitung rata-rata, nila
 | Musyrif kamar / Wali Asuh (1 akun per guru) | `musyrif.<kode guru>@` — af (Ibnu Sina), il (Ibnu Rusydi), az (Ibnu Batutah), na (Kamar 1–5 putri), rv (Kamar 6 putri) | Kebersihan, Kejujuran, Disiplin, Ibadah, Pembiasaan Baik untuk santri di semua kamar yang dipegangnya; tanda tangan Wali Asuh |
 | Muhaffidh/ah (1 akun per guru, 12 akun) | `tahfizh.<kode guru>@` — bn, ri, az, aa, il, af, im (putra); ns, rv, na, ah, rh (putri) | Bacaan & Hafalan Al-Qur'an untuk anggota halaqahnya |
 
-Wali kelas juga mengisi **Project Work atau Kegiatan Praktik** (dipilih per santri; raport hanya mencetak yang dipilih) di raport kepesantrenan, serta Keorganisasian khusus Kelas 5.
+Wali kelas juga mengisi **Project Work atau Kegiatan Praktik** (dipilih per santri; raport hanya mencetak yang dipilih) di raport kepesantrenan, serta Keorganisasian untuk Kelas 5 dan Kelas Intensif.
 
 PIN adalah password akun di Supabase Auth: **tepat 6 angka**. PIN awal semua akun adalah `PIN-AWAL`, dan setiap akun **wajib membuat PIN baru** saat pertama masuk. PIN baru tidak boleh `PIN-AWAL`, tidak boleh sama dengan PIN saat ini, dan **tidak boleh sama dengan PIN guru lain** (ditolak oleh server). Akun-akun milik guru yang sama (mis. wali kelas sekaligus muhaffidh) **boleh** memakai PIN yang sama; pemilik akun dibaca dari `app_metadata.guru` atau wali kelas kelasnya (`patch-08.sql`). Akun bersama (Bag. Bahasa, Bag. Ekskul) dan Pimpinan tetap harus unik. Bagian Pengajaran bisa mengembalikan PIN akun lain ke PIN awal (tab Pengaturan), tanpa pernah mengetahui PIN barunya.
 
