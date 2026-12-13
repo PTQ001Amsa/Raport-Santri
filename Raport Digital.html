@@ -164,6 +164,9 @@ dialog::backdrop{background:rgba(20,30,40,.45)}
 .log-b{flex:1;min-width:0}.log-b span{color:var(--ink)}
 @media (max-width:760px){.log-i{flex-direction:column;gap:2px}.log-t{width:auto}}
 .urut{display:inline-block;min-width:24px;color:var(--muted);font-weight:600}
+.savebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.savebar .sv-st{font-size:12.5px;font-weight:600;color:var(--muted);flex:1;min-width:200px}
+.savebar .sv-st.ok{color:var(--success)}.savebar .sv-st.busy{color:var(--muted)}.savebar .sv-st.off,.savebar .sv-st.err{color:var(--danger)}
 footer.sf{text-align:center;color:var(--muted);font-size:12px;padding:22px 14px 26px;margin-top:26px;background:var(--surface);border-top:1px solid var(--line);line-height:1.5}
 footer.sf::before{content:"";display:block;width:44px;height:2px;margin:0 auto 14px;background:var(--accent)}
 footer.sf .t1{font-family:Georgia,"Times New Roman",serif;font-weight:700;color:var(--ink);font-size:15.5px}
@@ -854,6 +857,57 @@ async function tarik(){
   }
   updSync();
 }
+/* ---------- Tombol "Simpan" per bagian: kirim perubahan sekarang, lalu cocokkan dengan data di server ---------- */
+const svJam = t => new Date(t).toLocaleTimeString("id-ID", { hour:"2-digit", minute:"2-digit" });
+function statusSimpan(){
+  const n = outbox.length;
+  if (isDemo()) return ["busy", "Mode coba · tersimpan di perangkat ini saja"];
+  if (syncState === "busy") return ["busy", "Menyimpan ke server…"];
+  if (n && (syncState === "off" || !navigator.onLine)) return ["off", `⚠ ${n} perubahan belum terkirim (tidak ada sinyal). Tersimpan di perangkat, terkirim otomatis saat online.`];
+  if (n) return ["busy", `${n} perubahan sedang dikirim…`];
+  if (syncState === "err") return ["err", "⚠ Ada perubahan yang ditolak server. Tekan Muat ulang lalu periksa lagi."];
+  return ["ok", "✓ Semua perubahan tersimpan di server" + (lastSync ? " · " + svJam(lastSync) : "")];
+}
+function barSimpan(lingkup){
+  const [c, t] = statusSimpan();
+  return `<div class="savebar"><span class="sv-st ${c}" data-sv>${esc(t)}</span><button type="button" class="btn sm" data-svl='${esc(JSON.stringify(lingkup))}' onclick="simpanSekarang(this)">${ic("cek", 16)}Simpan</button></div>`;
+}
+function tulisStatusSimpan(c, t){ document.querySelectorAll("[data-sv]").forEach(el => { el.className = "sv-st " + c; el.textContent = t; }); }
+const samaJSON = (a, b) => { const urut = o => JSON.stringify(Object.keys(o || {}).filter(k => o[k] != null && o[k] !== "").sort().map(k => [k, o[k]])); return urut(a) === urut(b); };
+async function verifikasiSimpan(L){
+  const sem = encodeURIComponent(SEM()), ids = x => x.map(encodeURIComponent).join(",");
+  if (L.t === "nilai_pesantren") {
+    const r = await api(`nilai_pesantren?select=isi&semester=eq.${sem}&santri_id=eq.${encodeURIComponent(L.sid)}&bagian=eq.${encodeURIComponent(L.bag)}`);
+    return samaJSON(r?.[0]?.isi, getNP(L.sid, L.bag)?.isi);
+  }
+  const ss = santriKelas(L.kid).map(x => x.id); if (!ss.length) return true;
+  if (L.t === "nilai") {
+    const r = await api(`nilai?select=santri_id,ulum,maharah&semester=eq.${sem}&mapel_id=eq.${encodeURIComponent(L.mid)}&santri_id=in.(${ids(ss)})`);
+    const sv = Object.fromEntries((r || []).map(x => [x.santri_id, x]));
+    return ss.every(id => { const a = getN(id, L.mid) || {}, b = sv[id] || {}; return num(a.ulum) === num(b.ulum) && num(a.maharah) === num(b.maharah); });
+  }
+  if (L.t === "rapor") {
+    const r = await api(`rapor?select=santri_id,sakit,izin,alpa&semester=eq.${sem}&santri_id=in.(${ids(ss)})`);
+    const sv = Object.fromEntries((r || []).map(x => [x.santri_id, x]));
+    return ss.every(id => { const a = getR(id) || {}, b = sv[id] || {}; return ["sakit","izin","alpa"].every(f => (a[f] ?? 0) == (b[f] ?? 0)); });
+  }
+  return true;
+}
+async function simpanSekarang(btn){
+  const L = JSON.parse(btn.dataset.svl || "{}"), asli = btn.innerHTML;
+  document.activeElement?.blur?.();   // isian yang sedang diketik ikut tersimpan (memicu onchange)
+  btn.disabled = true; btn.textContent = "Menyimpan…";
+  try {
+    if (isDemo()) { simpanLokal(); tulisStatusSimpan("ok", "✓ Tersimpan di perangkat ini (mode coba) · " + svJam(Date.now())); return; }
+    clearTimeout(flushTimer); await flush();
+    if (outbox.length) { const [c, t] = statusSimpan(); tulisStatusSimpan(c, t); return; }
+    tulisStatusSimpan("busy", "Memeriksa data di server…");
+    const ok = await verifikasiSimpan(L);
+    tulisStatusSimpan(ok ? "ok" : "err", ok ? "✓ Tersimpan & terverifikasi di server · " + svJam(Date.now())
+      : "⚠ Data di server belum sama dengan isian di layar. Tekan Simpan sekali lagi; bila tetap begini, tekan Muat ulang.");
+  } catch(e){ tulisStatusSimpan("off", e instanceof TypeError ? "⚠ Tidak ada sinyal. Isian tersimpan di perangkat dan terkirim otomatis saat online." : "⚠ Gagal memeriksa: " + pesanServer(e)); }
+  finally { btn.disabled = false; btn.innerHTML = asli; }
+}
 function updSync(){
   const el = $("#hsync"); if (!el) return; const n = outbox.length; let t, c;
   if (isDemo()) { t = "Mode coba · data hanya di perangkat ini"; c = "busy"; }
@@ -864,6 +918,7 @@ function updSync(){
   else if (syncState === "off") { t = "Offline · menampilkan data tersimpan"; c = "off"; }
   else { t = "Tersinkron ✓" + (lastSync ? " " + new Date(lastSync).toLocaleTimeString("id-ID", { hour:"2-digit", minute:"2-digit" }) : ""); c = "ok"; }
   el.textContent = t; el.className = "sync " + c;
+  { const [c2, t2] = statusSimpan(); if (!document.querySelector("[data-sv].ok") || c2 !== "ok") tulisStatusSimpan(c2, t2); }
   const d = $("#hdot"); if (d) d.className = "sdot " + c;
 }
 addEventListener("online", () => { syncState = "idle"; flush().then(tarik); });
@@ -1376,7 +1431,7 @@ function vPesantren(){
     return `<button class="${x.id === ui.naSantri ? "on" : ""}" onclick="pilihSantriNA('${x.id}')"><span class="small muted" style="width:20px">${i + 1}</span><span class="nm"><b>${esc(x.nama)}</b><span>${pakaiKelompok() ? (role() === "musyrif" && kelompokAkun("kamar").length > 1 ? esc(kelompokBy(x.kamar_id)?.nama || "") + " · " : "") + esc(kelasBy(x.kelas_id)?.nama || "") + " · " : ""}${st === "ok" ? "Lengkap" : st === "sebagian" ? "Sebagian" : "Belum diisi"}</span></span><span class="na-dot ${st}"></span></button>`; }).join("");
   const kosong = !ss.length ? `<div class="card">${pakaiKelompok() ? `Belum ada santri di ${role() === "musyrif" ? "kamar" : "halaqah"} yang Anda pegang. Bagian Pengajaran mengatur kamar/halaqah di tab <b>Data Santri</b> dan <b>Data Guru</b>.` : b.kelas5 ? "Keorganisasian hanya untuk Kelas 5 dan Kelas Intensif." : "Belum ada santri di kelas ini."}</div>` : "";
   return `<div class="toolbar"><h2 style="margin:0;flex:1">Kepesantrenan</h2>${kelasSel}</div>
-    <p class="lead">${lk ? "<b>" + esc(lk) + "</b> · " : ""}Raport kepesantrenan (non-akademik). Pilih bagian, lalu ketuk predikat <b>A / B / C / D</b> untuk tiap butir. Tersimpan otomatis.</p>${kunci}
+    <p class="lead">${lk ? "<b>" + esc(lk) + "</b> · " : ""}Raport kepesantrenan (non-akademik). Pilih bagian, lalu ketuk predikat <b>A / B / C / D</b> untuk tiap butir. Isian tersimpan otomatis; tekan <b>Simpan</b> di bawah tiap bagian untuk memastikan sudah masuk ke server.</p>${kunci}
     <div class="na-chips">${chips}</div>
     ${kosong || `${s ? pickSantriNA(ss, s, b) : ""}<div class="cols"><div class="side" id="naSide">${list}</div><div id="naPanel">${s ? panelNA(b.id === "project" ? naBy(jenisPW(s.id)) : b, s) : ""}</div></div>`}`;
 }
@@ -1434,7 +1489,7 @@ function panelNA(b, s){
       <span class="pill ${statusNA(b, s) === "ok" ? "ok" : statusNA(b, s) === "sebagian" ? "warn" : ""}" id="naStat">${statusNA(b, s) === "ok" ? "Lengkap" : statusNA(b, s) === "sebagian" ? "Sebagian" : "Belum diisi"}</span></div>
     ${boleh ? "" : `<div class="note small">${getTP(s.kelas_id) ? "Raport kepesantrenan kelas ini sudah terbit (terkunci)." : "Hanya bisa dilihat. Bagian ini diisi oleh " + NA_OLEH[b.oleh] + (b.oleh === "kamar" || b.oleh === "halaqah" ? " santri ini" : "") + "."}</div>`}
     ${b.opsional && b.jenis === "matriks" ? `<div class="note info small">Isi hanya cabang olahraga yang diikuti santri. Baris yang kosong dicetak “—”.</div>` : ""}
-    ${pw}${sama}${cepat}<div class="na-body">${body}</div></div>`;
+    ${pw}${sama}${cepat}<div class="na-body">${body}</div>${boleh ? barSimpan({ t:"nilai_pesantren", sid:s.id, bag:b.id }) : ""}</div>`;
 }
 const selNA = (sid, bag, key, val, opts, dis, cb) => `<select class="na-t" ${dis} onchange="${cb || `setNA('${sid}','${bag}','${key}',this.value,this)`}"><option value="">— pilih —</option>${opts.map(([v, t]) => `<option value="${esc(v)}" ${v === val ? "selected" : ""}>${esc(t)}</option>`).join("")}${val && !opts.some(o => o[0] === val) ? `<option value="${esc(val)}" selected>${esc(val)}</option>` : ""}</select>`;
 function pilihPelPW(sid, bag, i, el){   // pengajar otomatis mengikuti pengajar mapel di kelas itu
@@ -2056,7 +2111,7 @@ function panelNilai(km, ss, lock){
       ${q ? "" : isAdmin() ? `<label class="small" style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" ${km.pakai_maharah ? "checked" : ""} ${dis} onchange="setMaharah('${km.kelas_id}','${km.mapel_id}',this.checked)"> Mapel ini punya nilai Maharah</label>`
         : `<span class="pill ${km.pakai_maharah ? "ok" : ""}" title="Diatur oleh Bagian Pengajaran">${km.pakai_maharah ? "Dengan nilai Maharah" : "Tanpa nilai Maharah"}</span>`}</div>
     <div class="note info small">Ketik nilai lalu tekan <b>Enter</b> untuk turun ke santri berikutnya. Bisa juga <b>menempel satu kolom nilai</b> sekaligus dari Excel/WhatsApp (urutan sama seperti daftar ini)${M ? "; tempel dua kolom (Ulum ⇥ Maharah) juga bisa" : ""}. Tersimpan otomatis.</div>
-    <div class="wrap-x tcards"><table class="grid"><thead><tr><th class="c">No</th><th>Nama santri</th><th class="c">${q ? "Nilai Ujian" : "Ulum"}</th>${M ? '<th class="c">Maharah</th>' : ""}<th class="c">Nilai Akhir</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+    <div class="wrap-x tcards"><table class="grid"><thead><tr><th class="c">No</th><th>Nama santri</th><th class="c">${q ? "Nilai Ujian" : "Ulum"}</th>${M ? '<th class="c">Maharah</th>' : ""}<th class="c">Nilai Akhir</th></tr></thead><tbody>${rows}</tbody></table></div>${dis ? "" : barSimpan({ t:"nilai", kid:km.kelas_id, mid:km.mapel_id })}</div>`;
 }
 function bacaAngka(v){ v = String(v).trim().replace(",", "."); if (v === "") return { ok:true, v:null }; const x = Number(v); return (isNaN(x) || x < 0 || x > 100) ? { ok:false } : { ok:true, v:Math.round(x * 100) / 100 }; }
 function ubahNilai(el){
@@ -2109,7 +2164,7 @@ function vAkhlak(){
       <b>Nasihat</b> terisi otomatis sesuai akumulasi nilai santri (rata-rata Nilai Akhir akademik dan 4 nilai akhlak). Ubah per santri lewat tombol <b>Deskripsi & Nasihat</b> bila perlu. Predikat: A ≥ 90 · B 80–89 · C 70–79 · D &lt; 70.</div>
     <div class="seg" role="tablist" aria-label="Bagian yang diisi">${SEG.map(([v, t]) => `<button role="tab" data-v="${v}" class="${(ui.seg || "absen") === v ? "on" : ""}" aria-selected="${(ui.seg || "absen") === v}" onclick="gantiSeg('${v}')">${t}</button>`).join("")}</div>
     <div id="akhWrap" class="seg-${ui.seg || "absen"}">
-    <div class="wrap-x tcards akh"><table class="grid"><thead><tr><th class="c">No</th><th>Nama santri</th><th class="c">Sakit</th><th class="c">Izin</th><th class="c">Alpa</th><th class="c">Ibadah</th><th class="c">Suluk</th><th class="c">Sosial</th><th class="c">Kebersihan</th><th class="c">Nasihat</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+    <div class="wrap-x tcards akh"><table class="grid"><thead><tr><th class="c">No</th><th>Nama santri</th><th class="c">Sakit</th><th class="c">Izin</th><th class="c">Alpa</th><th class="c">Ibadah</th><th class="c">Suluk</th><th class="c">Sosial</th><th class="c">Kebersihan</th><th class="c">Nasihat</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>${dis ? "" : `<div class="card" style="padding:4px 14px 12px">${barSimpan({ t:"rapor", kid })}</div>`}`;
 }
 function rowRapor(sid){ const sem = SEM(); return { semester:sem, santri_id:sid, sakit:0, izin:0, alpa:0, ibadah:null, suluk:null, sosial:null, nazhafah:null, deskripsi:{}, tanbih_ar:null, tanbih_id:null, ...bersih(getR(sid) || {}) }; }
 function ubahRapor(el){
