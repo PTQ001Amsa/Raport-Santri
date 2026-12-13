@@ -516,6 +516,10 @@ input.na-t{max-width:100%}
 /* ---------- Kepesantrenan: halaman cetak ---------- */
 .rp-page.na-page .judul .j2{font-size:9.5pt}
 .rp-page.na-page .sec{font-size:9pt;margin:2.4mm 0 1mm}
+.rp-page .sec.fx{display:flex;justify-content:space-between;align-items:baseline;gap:4mm}
+.rp-page .sec .kg{font-weight:400;font-size:7.6pt;color:#555;white-space:nowrap}
+.rp-page.ar .sec .kg{font-size:9pt}
+.rp-page .ket-hf{color:#777;font-style:italic;margin-inline-start:4mm}
 .rp-page table.na{width:100%;table-layout:fixed;border-collapse:collapse}
 .rp-page table.na th,.rp-page table.na td{border:1px solid #222;padding:0 1.4mm;height:4.4mm;font-size:7.9pt;line-height:1.12;vertical-align:middle}
 .rp-page table.na th{background:#eef2ec;font-size:7.2pt;text-align:center;font-weight:700;padding:.5mm 1mm}
@@ -611,7 +615,11 @@ const PANGGILAN = { BN:"Hasbi", AA:"Alfarisi", AH:"Hilda", NA:"Nur Ainabillah", 
 const panggil = kode => { const g = (SEED.guru || []).find(x => x.kode === kode); if (!g) return kode;
   return (g.pp === "Pi" ? "Usth. " : "Ust. ") + (PANGGILAN[kode] || g.nama.replace(/^(Muhammad|Moh\.?|M\.)\s+/, "").split(/[\s,]/)[0]); };
 /* guru tiap bagian (Struktur Pesantren 2026–2027) */
-const BAGIAN_GURU = { bahasa:["NH","NS","RV"], ekskul:["IM","AF","AH"] };
+const BAGIAN_GURU = { bahasa:["NH","NS","RV"], ekskul:["IM","AF","AH"], keamanan:[], peribadatan:[] };
+/* kode guru bagian sesuai putra/putri kelas: kelas putra -> ustadz, kelas putri -> ustadzah */
+const guruBagian = (bag, pp) => (BAGIAN_GURU[bag] || []).filter(k => (((typeof S !== "undefined" && S?.guru) || SEED.guru || []).find(g => g.kode === k)?.pp || "Pa") === pp);
+/* kelas yang memakai penilaian Keorganisasian */
+const kelasOrg = kid => /^(5|Int)/.test(kid || "");
 /* "Kamar 1", "Kamar 2", … "Kamar 5" -> "Kamar 1–5";  "Ibnu Sina" -> "Kamar Ibnu Sina" */
 function rentangKamar(ks){
   const n = ks.map(k => (k.nama.match(/^Kamar (\d+)$/) || [])[1]);
@@ -1065,7 +1073,7 @@ function dataRaport(s, rk){
   const grup = {}; h.baris.forEach(b => { const g = b.km.m.kelompok; (grup[g] = grup[g] || []).push({ id:b.km.mapel_id, ar:b.km.m.nama_ar, nm:b.km.m.nama_id, u:b.u, m:b.m, na:b.na, q:b.q }); });
   const ta = P.tahun_ajaran || "";
   return {
-    santri:{ id:s.id, nama:s.nama, nama_ar:s.nama_ar || "", nis:s.nis || "" },
+    santri:{ id:s.id, nama:s.nama, nama_ar:s.nama_ar || "", nis:s.nis || "", nisn:s.nisn || "" }, musyrif:kelompokBy(s.kamar_id)?.guru_kode || "",
     kelas:{ id:k.id, nama:k.nama, nama_ar:k.nama_ar || k.nama, pp:k.pp },
     ta, semester:P.semester, kkm:P.kkm ?? 75, bobot:P.bobot_quran ?? 20, tempat:P.tempat || "Bogor", tanggal:P.tanggal_raport || "",
     grup, sumU:h.sumU, sumM:h.sumM, rataMapel:h.rataMapel, quran:h.quran, rataAkhir:h.rataAkhir,
@@ -1102,12 +1110,12 @@ function identitas(d, L){
       <td class="k">الطالب / الطالبة</td><td class="c">:</td><td>${nmAr(d.santri)} <span class="lat">(${esc(d.santri.nama)})</span></td>
       <td class="k">رقم القيد</td><td class="c">:</td><td><span class="lat">${esc(d.santri.nis ?? d.santri.nisn) || "—"}</span></td></tr><tr>
       <td class="k">الفصل</td><td class="c">:</td><td>${esc(d.kelas.nama_ar)}</td>
-      <td class="k">نصف السنة</td><td class="c">:</td><td>${semAr} — العام الدراسي ${arNum(d.ta.replace("/", " - "))}</td></tr></table>`;
+      <td class="k">رقم القيد الوطني</td><td class="c">:</td><td><span class="lat">${esc(d.santri.nisn)}</span></td></tr></table>`;
   return `<table class="ident"><tr>
       <td class="k">Nama Santri</td><td class="c">:</td><td><b>${esc(d.santri.nama)}</b></td>
       <td class="k">NIS</td><td class="c">:</td><td>${esc(d.santri.nis ?? d.santri.nisn) || "—"}</td></tr><tr>
       <td class="k">Kelas</td><td class="c">:</td><td>${esc(d.kelas.nama)}</td>
-      <td class="k">Semester / Tahun Ajaran</td><td class="c">:</td><td>${semId} / ${esc(d.ta)}</td></tr></table>`;
+      <td class="k">NISN</td><td class="c">:</td><td>${esc(d.santri.nisn)}</td></tr></table>`;
 }
 function kaki(d, L, hal, terbit){
   let teks;
@@ -1132,7 +1140,7 @@ function halaman1(d, L, terbit){
       rows += `<tr class="grp"><td colspan="8">${judul}</td></tr>`;
       list.forEach((m, i) => {
         if (m.q) { rows += `<tr><td class="n">${f(i + 1)}</td><td>${ar ? esc(m.ar) + " <small>(امتحان القرآن)</small>" : esc(m.nm) + " <small>(Ujian Al-Qur'an)</small>"}</td><td class="n">${f(d.kkm)}</td>
-            <td class="num">${f(m.u)}</td><td class="tb">${tb(m.u)}</td><td colspan="2" class="tb">${ar ? "وزن " + arNum(d.bobot) + "٪ في المعدل النهائي" : "Bobot " + d.bobot + "% dari Rata-rata Akhir"}</td><td class="num na">${f(m.na)}</td></tr>`; return; }
+            <td class="num">${f(m.u)}</td><td class="tb">${tb(m.u)}</td><td colspan="2" class="tb"></td><td class="num na">${f(m.na)}</td></tr>`; return; }
         rows += `<tr><td class="n">${f(i + 1)}</td><td>${ar ? esc(m.ar) : esc(m.nm)}</td><td class="n">${f(d.kkm)}</td>
           <td class="num">${f(m.u)}</td><td class="tb">${tb(m.u)}</td><td class="num">${f(m.m)}</td><td class="tb">${tb(m.m)}</td><td class="num na">${f(m.na)}</td></tr>`;
       });
@@ -1181,7 +1189,7 @@ function halaman2(d, L, terbit){
   return `<div class="rp-page ${L}">${identitas(d, L)}
     <div class="dua"><div style="flex:1"><div class="sec">${ar ? "١ أيام الغياب" : "A. Ketidakhadiran"}</div>${absen}</div>
       <div style="flex:1.25"><div class="sec">${ar ? "٢ الملاحظة" : "B. Rekapitulasi Nilai"}</div>${rek}</div></div>
-    <div class="sec">${ar ? "٣ روح المواظبة" : "C. Sikap dan Kepribadian"}</div><table class="box akh">${akhHead}${akh}</table><div class="catatan">${ket}</div>
+    <div class="sec${d.musyrif ? " fx" : ""}"><span>${ar ? "٣ روح المواظبة" : "C. Sikap dan Kepribadian"}</span>${d.musyrif ? `<span class="kg">${ar ? "المقيِّم: المشرف · رمز المعلم" : "Penilai: Wali Asuh (Musyrif) · Kode guru"} <b class="lat">${esc(d.musyrif)}</b></span>` : ""}</div><table class="box akh">${akhHead}${akh}</table><div class="catatan">${ket}</div>
     <div class="sec">${ar ? "٤ تنبيه" : "D. Nasihat Wali Kelas"}</div>
     <div class="tanbih">${ar ? esc(d.tanbih.ar) + (d.tanbih.id ? `<div class="idn">${esc(d.tanbih.id)}</div>` : "") : esc(d.tanbih.id)}</div>
     <div class="ttd"><div class="tempat">${ar ? `تحريرًا ببوغور، في التاريخ: ${tglTeks(d.tanggal, "ar")}` : `${esc(d.tempat)}, ${tglTeks(d.tanggal, "id")}`}</div>
@@ -1242,16 +1250,34 @@ const NA = [
     teks:[{ k:"pel", t:"Pelajaran", w:"21%", tipe:"mapel" },{ k:"kode", t:"Pengajar", w:"10%", tipe:"guru" },{ k:"waktu", t:"Waktu", w:"21%", tipe:"tgl" },{ k:"bentuk", t:"Bentuk proyek", w:"30%" }] },
   { id:"praktik", hal:3, huruf:"B", judul:"Laporan Kegiatan Praktik", oleh:"wali", jenis:"baris", maks:4, pasangan:"project",
     teks:[{ k:"keg", t:"Kegiatan", w:"28%" },{ k:"tempat", t:"Tempat", w:"20%" },{ k:"waktu", t:"Waktu", w:"21%", tipe:"tgl" },{ k:"kode", t:"Pembimbing", w:"13%", tipe:"guru" }] },
-  { id:"baca_quran", hal:3, huruf:"C", judul:"Perkembangan Bacaan Al-Qur'an", oleh:"halaqah", jenis:"daftar",
-    tingkat:["Iqro'","Iqro'","Al-Qur'an","Al-Qur'an","Al-Qur'an"],
-    butir:["Mampu melafalkan huruf secara benar","Mampu menyambung huruf dan kata secara cepat dan benar","Mampu membaca ayat Al-Qur'an secara lancar dan benar","Mampu membaca min. 1 surat Al-Qur'an secara lancar dan benar dalam 1 pertemuan","Mampu membaca min. 1 juz Al-Qur'an secara cepat, lancar, dan benar dalam 1 pertemuan"] },
-  { id:"hafalan", hal:3, huruf:"D", judul:"Perkembangan Hafalan Al-Qur'an", oleh:"halaqah", jenis:"hafalan",
-    butir:["Ujian Al-Qur'an","Kelancaran hafalan","Kefasihan (makhraj & sifat)","Tajwid"] },
-  { id:"pelanggaran", hal:3, huruf:"E", judul:"Catatan Pelanggaran Santri", chip:"Pelanggaran", oleh:"wali", jenis:"baris", opsional:true, tanpaPred:true, maks:5,
-    info:"Catatan pelanggaran dari Bag. Bahasa, Bag. Keamanan, dan Bag. Peribadatan, diinput oleh wali kelas. Kosongkan bila santri tidak punya catatan pelanggaran.",
-    teks:[{ k:"waktu", t:"Waktu", w:"22%", tipe:"tgl" },{ k:"bagian", t:"Dicatat oleh", w:"18%", tipe:"pilih", opsi:["Bag. Bahasa","Bag. Keamanan","Bag. Peribadatan"] },
-          { k:"jenis", t:"Pelanggaran", w:"40%" },{ k:"kat", t:"Kategori", w:"14%", tipe:"pilih", opsi:["Ringan","Sedang","Berat"] }] }
+  { id:"baca_quran", hal:3, huruf:"C", judul:"Perkembangan Bacaan dan Hafalan Al-Qur'an", chip:"Bacaan & Hafalan Al-Qur'an", oleh:"halaqah", jenis:"daftar", capaian:true,
+    butir:["Tajwid","Kefasihan (makhraj & sifat)","Kelancaran bacaan dan adab"] },
+  { id:"pelanggaran", hal:3, huruf:"D", judul:"Catatan Pelanggaran Santri", chip:"Pelanggaran", oleh:"wali", jenis:"baris", opsional:true, tanpaPred:true, maks:5,
+    info:"Catatan pelanggaran dari Bag. Bahasa, Bag. Keamanan, dan Bag. Peribadatan, diinput oleh wali kelas. Kosongkan bila santri tidak punya catatan pelanggaran (tabelnya tetap dicetak, kosong).",
+    teks:[{ k:"bagian", t:"Bagian", w:"17%", tipe:"pilih", opsi:["Bag. Bahasa","Bag. Keamanan","Bag. Peribadatan"] },{ k:"waktu", t:"Waktu", w:"19%", tipe:"tgl" },
+          { k:"jenis", t:"Pelanggaran", w:"37%" },{ k:"kat", t:"Kategori", w:"12%", tipe:"pilih", opsi:["Ringan","Sedang","Berat"] }] }
 ];
+/* Target hafalan (hanya untuk keterangan Lulus / Tidak Lulus Target Hafalan; angka target tidak dicetak).
+   Urutan hafalan: Juz 30 (An-Naba' -> An-Nas), lalu Juz 1, 2, 3, ... Target 1 juz per tahun = setengah juz per semester. */
+const SURAH30 = ["An-Naba'","An-Nazi'at","'Abasa","At-Takwir","Al-Infitar","Al-Mutaffifin","Al-Insyiqaq","Al-Buruj","At-Tariq","Al-A'la","Al-Gasyiyah","Al-Fajr","Al-Balad","Asy-Syams","Al-Lail","Ad-Duha","Asy-Syarh","At-Tin","Al-'Alaq","Al-Qadr","Al-Bayyinah","Az-Zalzalah","Al-'Adiyat","Al-Qari'ah","At-Takasur","Al-'Asr","Al-Humazah","Al-Fil","Quraisy","Al-Ma'un","Al-Kausar","Al-Kafirun","An-Nasr","Al-Lahab","Al-Ikhlas","Al-Falaq","An-Nas"];
+const kunciSurah = t => String(t || "").toLowerCase().trim().replace(/^(al|an|at|as|asy|ash|ad|adh|az|ar)[-\s]+/, "").replace(/[^a-z]/g, "").replace(/h/g, "").replace(/[aiueo]/g, "");
+const idxSurah = t => SURAH30.findIndex(x => kunciSurah(x) === kunciSurah(t));
+/* kelas intensif: target per santri (juz yang sedang ditempuh) */
+const TARGET_INTENSIF = [["SANTRI",3],["SANTRI",3],["SANTRI",2],["SANTRI",2],["SANTRI",1]];
+function targetHafalan(kid, nama, sem){
+  const akhir = sem == 2;   // semester 2: target satu juz penuh
+  if (/^Int/.test(kid)) { const n = String(nama || "").toLowerCase(), t = TARGET_INTENSIF.find(([k]) => n.includes(k)); return t ? { juz:t[1], kaca:akhir ? 20 : 10 } : null; }
+  return ({ "1":akhir ? { surah:"An-Nas", ayat:6 } : { surah:"Al-A'la", ayat:19 }, "2":{ juz:1, kaca:akhir ? 20 : 10 }, "3":{ juz:2, kaca:akhir ? 20 : 10 }, "5":{ juz:4, kaca:akhir ? 20 : 10 } })[String(kid || "")[0]] || null;
+}
+function lulusHafalan(kid, nama, sem, c){   // true | false | null (data / target belum ada)
+  const t = targetHafalan(kid, nama, sem), juz = parseInt(c?.juz); if (!t || !juz) return null;
+  if (juz === 30) { const i = idxSurah(c.surah); if (i < 0) return null; if (!t.surah) return false; const ti = idxSurah(t.surah); return i > ti || (i === ti && (parseInt(c.ayat) || 0) >= t.ayat); }
+  if (t.surah) return true;   // sudah melewati juz 30
+  const kaca = parseInt(c.kaca) || 0; return juz > t.juz || (juz === t.juz && kaca >= t.kaca);
+}
+const teksLulus = v => v == null ? "" : v ? "Lulus Target Hafalan" : "Tidak Lulus Target Hafalan";
+/* capaian hafalan santri: isian muhaffidh (baca_quran), isian lama (hafalan), lalu data Bagian Ketahfidhan */
+function capaianDari(isi, H){ const o = {}; CAPAIAN.forEach(([k]) => { const v = isi?.baca_quran?.[k] ?? isi?.hafalan?.[k] ?? H?.[k]; if (v != null && v !== "") o[k] = v; }); return o; }
 const MI_DAFTAR = [["Interpersonal","Interpersonal / Sosial"],["Intrapersonal","Intrapersonal / Soliter"],["Logika","Logis / Matematis"],["Eksistensial","Eksistensial"],
   ["Musikal","Musikal / Aural"],["Naturalis","Naturalis"],["Visual","Visual / Spasial"],["Kinestetik","Kinestetik / Fisik"],["Linguistik","Verbal / Linguistik"]];
 const naBy = id => NA.find(b => b.id === id);
@@ -1266,7 +1292,7 @@ const kelompokBy = id => (S.kelompok || []).find(k => k.id === id);
 const getNP = (sid, bag) => S.nilai_pesantren?.[`${SEM()}|${sid}|${bag}`];
 const getTP = kid => S.terbit_pesantren?.[`${SEM()}|${kid}`];
 const isPengisi = () => ["bagian","musyrif","muhaffidh"].includes(role());
-const naBerlaku = (b, s) => !b.kelas5 || /^5/.test(s.kelas_id);
+const naBerlaku = (b, s) => !b.kelas5 || kelasOrg(s.kelas_id);
 const ppSantri = s => kelasBy(s.kelas_id)?.pp || s.pp || "Pa";
 const barisNA = (b, pp) => b.butir.map((t, i) => [t, i]).filter(([t, i]) => !(pp === "Pi" && b.hanyaPa?.includes(i)));
 const kunciNA = (b, s) => b.jenis === "daftar" ? b.butir.map((x, i) => "b" + i)
@@ -1285,7 +1311,7 @@ function statusNA(b, s){   // "ok" | "sebagian" | "kosong"
 function naBagianAkun(){
   const r = role();
   if (r === "admin" || r === "pembaca") return NA;
-  if (r === "wali") return NA.filter(b => b.oleh === "wali" && (!b.kelas5 || /^5/.test(sesi.kelas)));
+  if (r === "wali") return NA.filter(b => b.oleh === "wali" && (!b.kelas5 || kelasOrg(sesi.kelas)));
   if (r === "bagian") return NA.filter(b => b.oleh === sesi.bagian);
   if (r === "musyrif") return NA.filter(b => b.oleh === "kamar");
   if (r === "muhaffidh") return NA.filter(b => b.oleh === "halaqah");
@@ -1334,7 +1360,7 @@ function vPesantren(){
     return `<button class="${x.id === b.id ? "on" : ""}" onclick="ui.naBag='${x.id}';render()"><b>${esc(x.chip || x.judul.replace(/ \(.*\)$/, ""))}</b><small>${ok}/${c.length}</small></button>`; }).join("");
   const list = ss.map((x, i) => { const st = stNA(b, x);
     return `<button class="${x.id === ui.naSantri ? "on" : ""}" onclick="pilihSantriNA('${x.id}')"><span class="small muted" style="width:20px">${i + 1}</span><span class="nm"><b>${esc(x.nama)}</b><span>${pakaiKelompok() ? (role() === "musyrif" && kelompokAkun("kamar").length > 1 ? esc(kelompokBy(x.kamar_id)?.nama || "") + " · " : "") + esc(kelasBy(x.kelas_id)?.nama || "") + " · " : ""}${st === "ok" ? "Lengkap" : st === "sebagian" ? "Sebagian" : "Belum diisi"}</span></span><span class="na-dot ${st}"></span></button>`; }).join("");
-  const kosong = !ss.length ? `<div class="card">${pakaiKelompok() ? `Belum ada santri di ${role() === "musyrif" ? "kamar" : "halaqah"} yang Anda pegang. Bagian Pengajaran mengatur kamar/halaqah di tab <b>Data Santri</b> dan <b>Data Guru</b>.` : b.kelas5 ? "Keorganisasian hanya untuk Kelas 5." : "Belum ada santri di kelas ini."}</div>` : "";
+  const kosong = !ss.length ? `<div class="card">${pakaiKelompok() ? `Belum ada santri di ${role() === "musyrif" ? "kamar" : "halaqah"} yang Anda pegang. Bagian Pengajaran mengatur kamar/halaqah di tab <b>Data Santri</b> dan <b>Data Guru</b>.` : b.kelas5 ? "Keorganisasian hanya untuk Kelas 5 dan Kelas Intensif." : "Belum ada santri di kelas ini."}</div>` : "";
   return `<div class="toolbar"><h2 style="margin:0;flex:1">Kepesantrenan</h2>${kelasSel}</div>
     <p class="lead">${lk ? "<b>" + esc(lk) + "</b> · " : ""}Raport kepesantrenan (non-akademik). Pilih bagian, lalu ketuk predikat <b>A / B / C / D</b> untuk tiap butir. Tersimpan otomatis.</p>${kunci}
     <div class="na-chips">${chips}</div>
@@ -1355,6 +1381,9 @@ function panelNA(b, s){
   const isi = getNP(s.id, b.id)?.isi || {}, boleh = bolehIsiNA(b, s), dis = boleh ? "" : "disabled", k = kelasBy(s.kelas_id);
   let body = "";
   if (b.jenis === "daftar") body = b.butir.map((t, i) => `<div class="na-row"><div class="na-l"><span class="na-no">${i + 1}.</span>${esc(t)}${b.tingkat ? ` <span class="pill">${b.tingkat[i]}</span>` : ""}</div>${abcd(s.id, b.id, "b" + i, isi["b" + i], dis)}</div>`).join("");
+  if (b.capaian) { const lama = getNP(s.id, "hafalan")?.isi || {}, c = capaianDari({ baca_quran:isi, hafalan:lama }, s.hafalan), lu = teksLulus(lulusHafalan(s.kelas_id, s.nama, S.pengaturan.semester, c));
+    body += `<div class="na-row"><div class="na-l"><span class="na-no">${b.butir.length + 1}.</span>Capaian hafalan sampai akhir semester ini${lu ? ` <span class="pill ${/^Lulus/.test(lu) ? "ok" : "warn"}">${lu}</span>` : ""}${s.hafalan ? `<div class="small muted" style="margin-top:4px">Terisi dari data Bagian Ketahfidhan (pencatatan terakhir 24 Nov 2026). Ubah bila ada setoran baru. Juz 30 diisi QS &amp; ayat; juz lain diisi kaca.</div>` : ""}</div>
+      <div class="na-k">${CAPAIAN.map(([kk, t, ph]) => `<div><span>${t}</span>${teksNA(s.id, b.id, kk, isi[kk] ?? lama[kk] ?? s.hafalan?.[kk], ph, dis, "120px")}</div>`).join("")}</div></div>`; }
   if (b.jenis === "matriks") {
     body = barisNA(b, ppSantri(s)).map(([t, i], n) => `<div class="na-row m"><div class="na-l"><span class="na-no">${n + 1}.</span>${esc(t)}${b.rataBaris ? ` <span class="pill" id="na-rb-${i}">${rataPred(b.kolom.map((x, j) => isi[`b${i}k${j}`])) || "—"}</span>` : ""}</div>
       ${b.jenisBaris ? `<div class="na-x"><span>${b.jenisBaris.t}</span>${teksNA(s.id, b.id, "j" + i, isi["j" + i], b.jenisBaris.ph[i], dis, "130px")}</div>` : ""}
@@ -1454,6 +1483,7 @@ function setNA(sid, bag, key, val, el){
   if (val == null || val === "") delete isi[key]; else isi[key] = val;
   simpan("nilai_pesantren", { semester:SEM(), santri_id:sid, bagian:bag, isi });
   if (el?.tagName === "BUTTON") el.parentElement.querySelectorAll("button").forEach(x => { const on = x.textContent === val; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+  if (b.capaian && CAPAIAN.some(c => c[0] === key)) render();
   const m = key.match(/^b(\d+)k\d+$/); if (b.rataBaris && m) { const p = $("#na-rb-" + m[1]); if (p) p.textContent = rataPred(b.kolom.map((x, j) => isi[`b${m[1]}k${j}`])) || "—"; }
   const st = statusNA(b, s), sp = $("#naStat"); if (sp) { sp.className = "pill " + (st === "ok" ? "ok" : st === "sebagian" ? "warn" : ""); sp.textContent = st === "ok" ? "Lengkap" : st === "sebagian" ? "Sebagian" : "Belum diisi"; }
   const sd = $(`#naSide button.on .na-dot`); if (sd) sd.className = "na-dot " + st;
@@ -1472,11 +1502,13 @@ function isiKosongNA(sid, bag, p){
 function dataPesantren(s){
   const k = kelasBy(s.kelas_id), P = S.pengaturan, ta = P.tahun_ajaran || "", km = kelompokBy(s.kamar_id), hq = kelompokBy(s.halaqah_id);
   const isi = {}; NA.forEach(b => { const r = getNP(s.id, b.id); if (r) isi[b.id] = r.isi; });
-  return { jenis:"pesantren", santri:{ id:s.id, nama:s.nama, nis:s.nis || "" }, kelas:{ id:k.id, nama:k.nama, pp:k.pp }, kelas5:/^5/.test(k.id),
+  const kb = bag => guruBagian(bag, k.pp).join(", "), cp = capaianDari(isi, s.hafalan);
+  return { jenis:"pesantren", santri:{ id:s.id, nama:s.nama, nis:s.nis || "", nisn:s.nisn || "" }, kelas:{ id:k.id, nama:k.nama, pp:k.pp }, kelas5:kelasOrg(k.id),
+    penilai:{ bahasa:kb("bahasa"), ekskul:kb("ekskul"), keamanan:kb("keamanan"), peribadatan:kb("peribadatan"), kamar:km?.guru_kode || "", wali:k.wali_kode || "" },
     ta, semester:P.semester, tempat:P.tempat || "Bogor", tanggal:P.tanggal_raport || "",
     kamar:km ? km.nama : "", waliAsuh:orang(km?.guru_kode), muhaffidh:hq ? { ...orang(hq.guru_kode), kode:hq.guru_kode } : null, pengasuh:orang(P.pengasuh_kode),
     waliKelas:orang(k.wali_kode), kepala:orang(P.kepala_kode), tglUjian:TGL_UJIAN_QURAN[SEM()] || "",
-    isi, mi:s.mi || null, hafalan:s.hafalan || null,
+    isi, mi:s.mi || null, hafalan:s.hafalan || null, capaian:cp, lulus:lulusHafalan(k.id, s.nama, P.semester, cp),
     kode:`RKP-${ta.replace(/^20(\d\d)\/20(\d\d)$/, "$1$2")}-S${P.semester}-${k.id.toUpperCase()}-${String(s.urutan || 0).padStart(2, "0")}` };
 }
 function raportPesantren(s){
@@ -1485,13 +1517,20 @@ function raportPesantren(s){
   return { d:dataPesantren(s), terbit:null };
 }
 function identitasNA(d){
-  const semId = d.semester == 2 ? "2 (Genap)" : "1 (Ganjil)";
   return `<table class="ident"><tr><td class="k">Nama Santri</td><td class="c">:</td><td><b>${esc(d.santri.nama)}</b></td><td class="k">NIS</td><td class="c">:</td><td>${esc(d.santri.nis) || "—"}</td></tr>
-    <tr><td class="k">Kelas</td><td class="c">:</td><td>${esc(d.kelas.nama)}</td><td class="k">Semester / Tahun Ajaran</td><td class="c">:</td><td>${semId} / ${esc(d.ta)}</td></tr></table>`;
+    <tr><td class="k">Kelas</td><td class="c">:</td><td>${esc(d.kelas.nama)}</td><td class="k">NISN</td><td class="c">:</td><td>${esc(d.santri.nisn)}</td></tr></table>`;
 }
 const predV = v => PRED4.includes(v) ? v : "—";
-function tabelNA(b, isi, no, pp = "Pa"){
-  const I = isi || {}, judul = `<div class="sec">${no}. ${esc(b.judul)}</div>`;
+/* kode guru penilai di judul bagian (supaya orang tua tahu harus bertanya ke bagian mana) */
+function labelPenilai(b, d){
+  const P = d?.penilai; if (!P) return "";
+  const m = { bahasa:["Bag. Bahasa", P.bahasa], ekskul:["Bag. Ekstrakurikuler", P.ekskul], kamar:["Wali Asuh", P.kamar], wali:["Wali Kelas", P.wali] }[b.oleh];
+  if (!m || (b.oleh === "wali" && b.id !== "organisasi")) return "";
+  return `<span class="kg">Penilai: ${m[0]} · Kode guru <b>${esc(m[1] || "—")}</b></span>`;
+}
+const BAGIAN_PEL = { "Bag. Bahasa":"bahasa", "Bag. Keamanan":"keamanan", "Bag. Peribadatan":"peribadatan" };
+function tabelNA(b, isi, no, pp = "Pa", d){
+  const I = isi || {}, kg = labelPenilai(b, d), judul = `<div class="sec${kg ? " fx" : ""}"><span>${no}. ${esc(b.judul)}</span>${kg}</div>`;
   if (b.jenis === "daftar") return judul + `<table class="na"><colgroup><col style="width:6%"><col>${b.tingkat ? '<col style="width:13%">' : ""}<col style="width:13%"></colgroup>
     <tr><th>No</th><th>Komponen Penilaian</th>${b.tingkat ? "<th>Iqro' / Al-Qur'an</th>" : ""}<th>Predikat</th></tr>
     ${b.butir.map((t, i) => `<tr><td class="c">${i + 1}</td><td>${esc(t)}</td>${b.tingkat ? `<td class="c">${b.tingkat[i]}</td>` : ""}<td class="c p">${predV(I["b" + i])}</td></tr>`).join("")}</table>`;
@@ -1509,9 +1548,11 @@ function tabelNA(b, isi, no, pp = "Pa"){
   if (b.jenis === "baris") {
     if (b.tanpaPred) {
       const ada = Array.from({ length:b.maks }, (x, i) => i).filter(i => b.teks.some(c => I[`r${i}_${c.k}`]));
-      if (!ada.length) return "";   // tanpa catatan → bagian tidak dicetak
-      const rows = ada.map((i, q) => `<tr><td class="c">${q + 1}</td>${b.teks.map(c => `<td${c.tipe ? ' class="c"' : ""}>${esc(c.tipe === "tgl" ? teksTgl(I[`r${i}_${c.k}`], true) : I[`r${i}_${c.k}`] || "")}</td>`).join("")}</tr>`).join("");
-      return `<div class="sec">${b.huruf}. ${esc(b.judul)}</div><table class="na"><tr><th style="width:6%">No</th>${b.teks.map(c => `<th style="width:${c.w}">${c.t}</th>`).join("")}</tr>${rows}</table>`;
+      const kode = i => esc(d?.penilai?.[BAGIAN_PEL[I[`r${i}_bagian`]]] || "");
+      const sel = (c, i) => `<td${c.tipe ? ' class="c"' : ""}>${esc(c.tipe === "tgl" ? teksTgl(I[`r${i}_${c.k}`], true) : I[`r${i}_${c.k}`] || "")}</td>`;
+      const rows = ada.length ? ada.map((i, q) => `<tr><td class="c">${q + 1}</td>${b.teks.map(c => sel(c, i) + (c.k === "bagian" ? `<td class="c">${kode(i)}</td>` : "")).join("")}</tr>`).join("")
+        : `<tr><td class="c">&nbsp;</td>${b.teks.map(c => "<td></td>" + (c.k === "bagian" ? "<td></td>" : "")).join("")}</tr>`;   // tanpa catatan: tabel tetap dicetak, kosong
+      return `<div class="sec">${b.huruf}. ${esc(b.judul)}</div><table class="na"><tr><th style="width:6%">No</th>${b.teks.map(c => `<th style="width:${c.w}">${c.t}</th>` + (c.k === "bagian" ? '<th style="width:9%">Kode Guru</th>' : "")).join("")}</tr>${rows}</table>`;
     }
     const n = Math.max(2, ...Array.from({ length:b.maks }, (x, i) => i + 1).filter(i => b.teks.some(c => I[`r${i - 1}_${c.k}`]) || I[`r${i - 1}_p`]));   // cetak baris terisi (min. 2)
     const rows = Array.from({ length:n }, (x, i) => `<tr><td class="c">${i + 1}</td>${b.teks.map(c => `<td${c.tipe === "guru" || c.tipe === "tgl" ? ' class="c"' : ""}>${esc(c.tipe === "tgl" ? teksTgl(I[`r${i}_${c.k}`], true) : I[`r${i}_${c.k}`] || "")}</td>`).join("")}<td class="c p">${I[`r${i}_p`] ? predV(I[`r${i}_p`]) : ""}</td></tr>`).join("");
@@ -1519,18 +1560,18 @@ function tabelNA(b, isi, no, pp = "Pa"){
   }
   return "";
 }
-const CAPAIAN = [["juz","Juz","2"],["kaca","Kaca (halaman)","12"],["surah","QS (juz 30)","An-Naba'"],["ayat","Ayat","26"],["total","Total hafalan (kaca)","55"]];
-function teksCapaian(I, H){
-  const v = k => I?.[k] ?? H?.[k] ?? "", b = x => `<b>${esc(x)}</b>`, juz = v("juz"), kaca = v("kaca"), su = v("surah"), ay = v("ayat"), tot = v("total");
-  if (!juz && !kaca && !su && !tot) return "Juz <b>....</b> &nbsp;·&nbsp; Kaca <b>....</b>";
-  return [juz && "Juz " + b(juz), kaca && "Kaca " + b(kaca), su && "QS " + b(su) + (ay ? " ayat " + b(ay) : ""), tot && "Total hafalan " + b(tot) + " kaca"].filter(Boolean).join(" &nbsp;·&nbsp; ");
+const CAPAIAN = [["juz","Juz","2"],["kaca","Kaca (halaman)","12"],["surah","QS (juz 30)","An-Naba'"],["ayat","Ayat","26"]];
+function teksCapaian(c){
+  const b = x => `<b>${esc(x)}</b>`, { juz, kaca, surah:su, ayat:ay } = c || {};
+  if (!juz && !kaca && !su) return "Juz <b>....</b> &nbsp;·&nbsp; Kaca <b>....</b>";
+  return [juz && "Juz " + b(juz), kaca && "Kaca " + b(kaca), su && "QS " + b(su) + (ay ? " ayat " + b(ay) : "")].filter(Boolean).join(" &nbsp;·&nbsp; ");
 }
-function tabelHafalan(b, I = {}, d){
-  const kode = d.muhaffidh?.kode || "";
-  const rows = b.butir.map((t, i) => `<tr><td class="c">${i + 1}</td><td>${esc(t)}</td><td class="c">${i === 0 ? esc(d.tglUjian || I.tgl || "") : ""}</td><td class="c">${i === 0 ? esc(kode) : ""}</td><td class="c p">${predV(I["b" + i])}</td></tr>`).join("");
-  return `<div class="sec">${b.huruf}. ${esc(b.judul)}</div><table class="na"><colgroup><col style="width:6%"><col><col style="width:15%"><col style="width:11%"><col style="width:13%"></colgroup>
-    <tr><th>No</th><th>Komponen Perkembangan</th><th>Tanggal</th><th>Kode Guru</th><th>Predikat</th></tr>${rows}
-    <tr><td class="c">5</td><td colspan="4">Capaian hafalan sampai akhir semester ini: &nbsp; ${teksCapaian(I, d.hafalan)}</td></tr></table>`;
+function tabelQuran(b, I = {}, d){
+  const kode = d.muhaffidh?.kode || "", n = b.butir.length, lu = teksLulus(d.lulus);
+  const rows = b.butir.map((t, i) => `<tr><td class="c">${i + 1}</td><td>${esc(t)}</td>${i === 0 ? `<td class="c" rowspan="${n}">${esc(kode)}</td>` : ""}<td class="c p">${predV(I["b" + i])}</td></tr>`).join("");
+  return `<div class="sec">${b.huruf}. ${esc(b.judul)}</div><table class="na"><colgroup><col style="width:6%"><col><col style="width:15%"><col style="width:13%"></colgroup>
+    <tr><th>No</th><th>Komponen Penilaian</th><th>${d.kelas?.pp === "Pi" ? "Muhaffidhah" : "Muhaffidh"}</th><th>Predikat</th></tr>${rows}
+    <tr><td class="c">${n + 1}</td><td colspan="3">Capaian hafalan sampai akhir semester ini: &nbsp; ${teksCapaian(d.capaian || capaianDari(d.isi, d.hafalan))}${lu ? `<span class="ket-hf">${lu}</span>` : ""}</td></tr></table>`;
 }
 function tabelMI(d){
   const top = d.mi?.top || [], urut = Object.fromEntries(top.map((x, i) => [x[0], i + 1])), skor = Object.fromEntries(top.map(x => [x[0], x[1]]));
@@ -1548,7 +1589,7 @@ function kakiNA(d, hal, total, terbit){
 function halamanPesantren(d, terbit){
   const semId = d.semester == 2 ? "2 (Genap)" : "1 (Ganjil)", wm = terbit ? "" : `<div class="wm">DRAF</div>`;
   let no = 0; const HAL2 = d.kelas5 ? ["ibadah","pembiasaan"] : ["pembiasaan"];   // 2 halaman: bagian terakhir pindah ke halaman 2 agar seimbang
-  const tb = f => NA.filter(b => !b.huruf && (!b.kelas5 || d.kelas5) && f(b)).map(b => tabelNA(b, d.isi[b.id], ++no, d.kelas.pp)).join("");
+  const tb = f => NA.filter(b => !b.huruf && (!b.kelas5 || d.kelas5) && f(b)).map(b => tabelNA(b, d.isi[b.id], ++no, d.kelas.pp, d)).join("");
   const p1 = tb(b => !HAL2.includes(b.id)), p2 = tb(b => HAL2.includes(b.id));
   const ttdOrang = (jab, o, gelar) => `<div>${jab}<div class="ruang"></div><div class="nama">${o?.nama ? (gelar ? (o.pp === "Pi" ? "Usth. " : "Ust. ") : "") + esc(o.nama) : "( .................................... )"}</div>${o ? `<div class="nik">NIK : ${esc(o.nik) || "..................."}</div>` : ""}</div>`;
   const ttd = `<div class="ttd"><div class="tempat">${esc(d.tempat)}, ${tglTeks(d.tanggal, "id")}</div>
@@ -1559,8 +1600,8 @@ function halamanPesantren(d, terbit){
       ${ttdOrang("Pengasuh Pesantren Tadabbur Al-Qur'an Amsa001", d.pengasuh, false)}</div>`;
   return `<div class="rp-page id na-page">${kop()}<div class="judul"><div class="j1">LAPORAN PERKEMBANGAN KEGIATAN SANTRI</div><div class="j2">Kepesantrenan & Ekstrakurikuler · Semester ${semId} — Tahun Ajaran ${esc(d.ta)}</div></div>
       ${identitasNA(d)}${p1}<div class="catatan">Predikat: A = Sangat Baik · B = Baik · C = Cukup · D = Kurang. Tanda “—” = tidak diikuti / belum dinilai.</div>${wm}${kakiNA(d, 1, 2, terbit)}</div>
-    <div class="rp-page id na-page">${identitasNA(d)}${p2}${tabelMI(d)}${tabelNA(naBy(pwDari(d.isi)), d.isi[pwDari(d.isi)])}${tabelNA(naBy("baca_quran"), d.isi.baca_quran, "C")}
-      ${tabelHafalan(naBy("hafalan"), d.isi.hafalan, d)}${tabelNA(naBy("pelanggaran"), d.isi.pelanggaran)}${ttd}${wm}${kakiNA(d, 2, 2, terbit)}</div>`;
+    <div class="rp-page id na-page">${identitasNA(d)}${p2}${tabelMI(d)}${tabelNA(naBy(pwDari(d.isi)), d.isi[pwDari(d.isi)])}${tabelQuran(naBy("baca_quran"), d.isi.baca_quran, d)}
+      ${tabelNA(naBy("pelanggaran"), d.isi.pelanggaran, "D", d.kelas.pp, d)}${ttd}${wm}${kakiNA(d, 2, 2, terbit)}</div>`;
 }
 
 /* ---------- Terbit raport kepesantrenan ---------- */
@@ -1614,7 +1655,7 @@ function contohPesantren(st, ss, profNama, persen, r, rnd, sem){
   ss.slice(0, n).forEach((s, i) => {
     const base = DASAR[profNama[i]] ?? 1, put = (bag, isi) => { st.nilai_pesantren[`${sem}|${s.id}|${bag}`] = { semester:sem, santri_id:s.id, bagian:bag, isi }; };
     NA.forEach(b => {
-      if (b.kelas5 && !/^5/.test(s.kelas_id)) return;
+      if (b.kelas5 && !kelasOrg(s.kelas_id)) return;
       if (b.id === (i % 3 ? "praktik" : "project")) return;   // tiap santri: Project Work ATAU Kegiatan Praktik
       const isi = {};
       if (b.jenis === "daftar" || b.jenis === "hafalan") b.butir.forEach((x, j) => isi["b" + j] = pil(b.id === "baca_quran" && j < 2 ? Math.max(0, base - 1) : base));
@@ -1772,7 +1813,8 @@ function pengisiNA(b, s){   // siapa yang bertanggung jawab mengisi bagian b unt
   if (b.oleh === "kamar") { const k = kelompokBy(s.kamar_id); return k?.guru_kode ? `${namaPendek(k.guru_kode)} · Wali Asuh` : "Musyrif kamar (kamar belum diatur)"; }
   if (b.oleh === "halaqah") { const k = kelompokBy(s.halaqah_id); return k?.guru_kode ? `${namaPendek(k.guru_kode)} · ${guruBy(k.guru_kode)?.pp === "Pi" ? "Muhaffidhah" : "Muhaffidh"}` : "Muhaffidh (halaqah belum diatur)"; }
   if (b.oleh === "wali") return "Wali kelas";
-  return NAMA_BAGIAN[b.oleh] || NA_OLEH[b.oleh];
+  const g = guruBagian(b.oleh, ppSantri(s));
+  return (NAMA_BAGIAN[b.oleh] || NA_OLEH[b.oleh]) + (g.length ? " · " + g.map(namaPendek).join(", ") : "");
 }
 function santriTugas(){ if (role() === "bagian") return S.santri.filter(s => s.aktif !== false); return santriNA(); }
 function daftarNotif(){
@@ -1786,7 +1828,7 @@ function daftarNotif(){
       const akh = ss.filter(s => ASPEK.some(a => nilaiAkhlak(s, a.k) == null)).length;
       if (akh) L.push({ saya:false, t:"Nilai akhlak (Ibadah, Suluk, Sosial, Kebersihan)", d:`${akh} santri menunggu nilai Kepesantrenan dari Musyrif / Wali Asuh`, tab:"akhlak" }); }
     if (!getTP(kid)) {
-      NA.filter(b => b.oleh === "wali" && wajibNA(b) || b.id === "project").forEach(b => { if (b.kelas5 && !/^5/.test(kid)) return; const k = kurang(ss, b); if (k.length) L.push({ saya:true, t:jd(b), d:`${k.length} santri belum lengkap`, tab:"pesantren", bag:b.id }); });
+      NA.filter(b => b.oleh === "wali" && wajibNA(b) || b.id === "project").forEach(b => { if (b.kelas5 && !kelasOrg(kid)) return; const k = kurang(ss, b); if (k.length) L.push({ saya:true, t:jd(b), d:`${k.length} santri belum lengkap`, tab:"pesantren", bag:b.id }); });
       const g = {};
       NA.filter(b => b.oleh !== "wali" && wajibNA(b)).forEach(b => kurang(ss, b).forEach(s => { const p = pengisiNA(b, s); (g[p] ||= { bag:new Set(), s:new Set() }); g[p].bag.add(jd(b)); g[p].s.add(s.id); }));
       Object.entries(g).forEach(([p, x]) => L.push({ saya:false, t:p, d:`${[...x.bag].join(", ")} — ${x.s.size} santri belum lengkap`, tab:"pesantren", bag:null }));
@@ -1891,7 +1933,7 @@ function ringkasKelas(kid, wali){
   return `<h2>${esc(k.nama)}</h2><p class="lead">Wali kelas: ${esc(namaGuru(k.wali_kode) || "—")} · ${n} santri · ${M} mapel di raport</p>
     ${isDemo() ? `<div class="note">Mode coba: nilai yang tampil adalah nilai contoh.</div>` : ""}${infoKunci(kid)}
     ${langkah}${aksi ? `<div class="next-act">${aksi}</div>` : ""}
-    ${(() => { const pp = progresPesantren(kid), tw = NA.filter(b => b.oleh === "wali" && !b.pasangan && (!b.kelas5 || /^5/.test(kid)));
+    ${(() => { const pp = progresPesantren(kid), tw = NA.filter(b => b.oleh === "wali" && !b.pasangan && (!b.kelas5 || kelasOrg(kid)));
       return `<div class="card" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><div style="flex:1;min-width:220px"><b>Raport kepesantrenan</b><div class="small muted">${pp.persen}% penilaian wajib terisi${getTP(kid) ? " · sudah terbit" : ""}. Wali kelas mengisi: ${tw.map(b => esc(b.chip || b.judul.replace(/ \(.*\)$/, ""))).join(", ")}.</div></div><button class="btn sec sm" onclick="keTab('pesantren')">${ic("pesantren", 16)}Buka</button></div>`; })()}
     <h3 style="font-size:15px;margin:4px 0 8px;color:var(--ink)">Kelengkapan per mapel</h3>
     <div class="wrap-x tcards rk"><table class="grid"><thead><tr><th>Mata pelajaran</th><th>Pengajar</th><th style="min-width:150px">Terisi</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
@@ -2049,14 +2091,14 @@ function namaRingkas(n){
   return w.join(" ");
 }
 const nmHtml = n => `<span class="nm-f">${esc(n)}</span><span class="nm-s">${esc(namaRingkas(n))}</span>`;
-const kolomNA = kid => NA.filter(b => !b.pasangan && (!b.kelas5 || /^5/.test(kid)));
+const kolomNA = kid => NA.filter(b => !b.pasangan && (!b.kelas5 || kelasOrg(kid)));
 function ringkasNA(b, s){   // predikat rata-rata satu bagian
   const bb = b.id === "project" ? naBy(jenisPW(s.id)) : b, isi = getNP(s.id, bb.id)?.isi || {};
   if (bb.tanpaPred) { const n = Array.from({ length:bb.maks }, (x, i) => i).filter(i => isi[`r${i}_jenis`]).length; return n ? n + "×" : null; }
   const keys = bb.jenis === "baris" ? Array.from({ length:bb.maks }, (x, i) => `r${i}_p`) : kunciNA(bb, s);
   return rataPred(keys.map(k => isi[k]));
 }
-const judulKolomNA = b => ({ muhadloroh:"Muhadloroh", kebersihan:"Kebersihan", disiplin:"Disiplin", pembiasaan:"Pembiasaan", organisasi:"Organisasi", project:"Project / Praktik", baca_quran:"Bacaan Qur'an", hafalan:"Hafalan Qur'an", pelanggaran:"Pelanggaran" })[b.id] || b.judul;
+const judulKolomNA = b => ({ muhadloroh:"Muhadloroh", kebersihan:"Kebersihan", disiplin:"Disiplin", pembiasaan:"Pembiasaan", organisasi:"Organisasi", project:"Project / Praktik", baca_quran:"Al-Qur'an", pelanggaran:"Pelanggaran" })[b.id] || b.judul;
 function vLeger(){
   const J = ui.legerJenis || "akademik";
   const pilih = `<label>Tampilkan <select onchange="ui.legerJenis=this.value;render()">${[["akademik","Nilai akademik"],["pesantren","Nilai non-akademik"],["keduanya","Keduanya"]].map(([v, t]) => `<option value="${v}" ${J === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>`;
@@ -2192,7 +2234,7 @@ function vSantri(){
   const kel = (s, f, jenis) => `<select onchange="ubahSantri('${s.id}','${f}',this.value)"><option value="">—</option>${(S.kelompok || []).filter(k => k.jenis === jenis && k.pp === s.pp).sort((a, b) => a.urutan - b.urutan).map(k => `<option value="${k.id}" ${k.id === s[f] ? "selected" : ""}>${esc(k.nama)}</option>`).join("")}</select>`;
   const mi = s => s.mi?.top?.length ? `<span class="small" title="Hasil tes MI ${esc(s.mi.tahun || "")}">${s.mi.top.map(x => esc(x[0]) + " " + x[1]).join(", ")}</span>` : '<span class="small muted">—</span>';
   const rows = list.map(s => `<tr style="${s.aktif === false ? "opacity:.5" : ""}"><td>${inp(s, "urutan", "48px", 'inputmode="numeric"')}</td><td>${inp(s, "nama", "210px")}</td><td>${inp(s, "nama_ar", "210px", 'dir="rtl" class="ar"')}</td>
-    <td>${inp(s, "nis", "150px")}</td><td>${kel(s, "kamar_id", "kamar")}</td><td>${kel(s, "halaqah_id", "halaqah")}</td><td style="min-width:170px">${mi(s)}</td>
+    <td>${inp(s, "nis", "150px")}</td><td>${inp(s, "nisn", "110px", 'inputmode="numeric"')}</td><td>${kel(s, "kamar_id", "kamar")}</td><td>${kel(s, "halaqah_id", "halaqah")}</td><td style="min-width:170px">${mi(s)}</td>
     <td><select onchange="ubahSantri('${s.id}','kelas_id',this.value)">${urutKelas().map(k => `<option value="${k.id}" ${k.id === s.kelas_id ? "selected" : ""}>${esc(k.nama)}</option>`).join("")}</select></td>
     <td class="c"><input type="checkbox" ${s.aktif !== false ? "checked" : ""} onchange="ubahSantri('${s.id}','aktif',this.checked)"></td></tr>`).join("");
   return `<div class="toolbar"><h2 style="margin:0;flex:1">Data Santri</h2><label>Tampilkan <select onchange="ui.santriKelas=this.value;render()"><option value="semua">Semua kelas</option>${urutKelas().map(k => `<option value="${k.id}" ${k.id === f ? "selected" : ""}>${esc(k.nama)}</option>`).join("")}</select></label>
@@ -2201,7 +2243,7 @@ function vSantri(){
     ${f !== "semua" ? `<div class="toolbar"><span class="small muted">Atur sekaligus untuk ${list.length} santri yang tampil:</span>
       <select id="massKamar"><option value="">Kamar…</option>${(S.kelompok || []).filter(k => k.jenis === "kamar" && k.pp === kelasBy(f)?.pp).map(k => `<option value="${k.id}">${esc(k.nama)}</option>`).join("")}</select><button class="btn sec sm" onclick="aturMassal('kamar_id','massKamar')">Terapkan kamar</button>
       <select id="massHalaqah"><option value="">Halaqah…</option>${(S.kelompok || []).filter(k => k.jenis === "halaqah" && k.pp === kelasBy(f)?.pp).map(k => `<option value="${k.id}">${esc(k.nama)}</option>`).join("")}</select><button class="btn sec sm" onclick="aturMassal('halaqah_id','massHalaqah')">Terapkan halaqah</button></div>` : ""}
-    <div class="wrap-x"><table class="grid"><thead><tr><th>Urut</th><th>Nama</th><th>Nama Arab</th><th>NIS</th><th>Kamar (Wali Asuh)</th><th>Halaqah Tahfizh</th><th>Hasil tes MI</th><th>Kelas</th><th class="c">Aktif</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    <div class="wrap-x"><table class="grid"><thead><tr><th>Urut</th><th>Nama</th><th>Nama Arab</th><th>NIS</th><th>NISN</th><th>Kamar (Wali Asuh)</th><th>Halaqah Tahfizh</th><th>Hasil tes MI</th><th>Kelas</th><th class="c">Aktif</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function ubahSantri(id, k, v){
   const s = S.santri.find(x => x.id === id), row = { ...bersih(s) };
