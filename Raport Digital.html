@@ -505,6 +505,11 @@ table.leger th:first-child{min-width:0}table.leger th:nth-child(2){min-width:200
 .abcd{display:inline-flex;border:1px solid var(--line-strong);border-radius:10px;overflow:hidden;flex:0 0 auto}
 .abcd button{width:40px;height:38px;border:0;border-left:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer}
 .abcd button:first-child{border-left:0}.abcd button.on{background:var(--primary,var(--forest));color:var(--on-primary,#fff)}
+.na-pw{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 12px}
+.seg-pw{display:inline-flex;border:1px solid var(--line-strong);border-radius:10px;overflow:hidden}
+.seg-pw button{min-height:38px;padding:0 14px;border:0;border-left:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer}
+.seg-pw button:first-child{border-left:0}.seg-pw button.on{background:var(--primary,var(--forest));color:var(--on-primary,#fff)}
+.seg-pw button:disabled{cursor:default;opacity:.75}
 .abcd button:disabled{cursor:default;opacity:.75}.abcd button:not(.on):disabled{color:var(--muted)}
 input.na-t{max-width:100%}
 @media (max-width:760px){ .na-k>div>span,.na-x>span{width:96px} .abcd button{width:44px;height:42px} }
@@ -1190,19 +1195,24 @@ const NA = [
   { id:"pembiasaan", hal:2, judul:"Aktif Ikut dan/atau Memimpin Pembiasaan Baik", oleh:"kamar", jenis:"matriks",
     kolom:["Disiplin (Istiqomah)","Ikhlas","Tanggung Jawab"],
     butir:["Tandhieful 'Aam (kebersihan umum)","Mengambil makanan (untuk bersama)","Mencuci alat makan dan minum sendiri","Merapikan sandal, sepatu, dan jemuran","Merapikan kasur, lemari, dan buku"] },
-  { id:"project", hal:3, huruf:"B", judul:"Laporan Project Work (Karya Tulis / Unjuk Kerja / Presentasi / Drama, dll.)", oleh:"wali", jenis:"baris", opsional:true, maks:4,
+  { id:"project", hal:3, huruf:"B", judul:"Laporan Project Work (Karya Tulis / Unjuk Kerja / Presentasi / Drama, dll.)", chip:"Project Work / Praktik", oleh:"wali", jenis:"baris", opsional:true, maks:4,
     teks:[{ k:"pel", t:"Pelajaran", w:"24%" },{ k:"waktu", t:"Waktu", w:"14%" },{ k:"bentuk", t:"Bentuk projek", w:"36%" },{ k:"kode", t:"Pembimbing", w:"12%" }] },
-  { id:"praktik", hal:3, huruf:"C", judul:"Laporan Kegiatan Praktik", oleh:"wali", jenis:"baris", opsional:true, maks:4,
+  { id:"praktik", hal:3, huruf:"B", judul:"Laporan Kegiatan Praktik", oleh:"wali", jenis:"baris", opsional:true, maks:4, pasangan:"project",
     teks:[{ k:"keg", t:"Kegiatan", w:"42%" },{ k:"tempat", t:"Tempat / waktu / pembimbing", w:"44%" }] },
-  { id:"baca_quran", hal:3, huruf:"D", judul:"Perkembangan Bacaan Al-Qur'an", oleh:"halaqah", jenis:"daftar",
+  { id:"baca_quran", hal:3, huruf:"C", judul:"Perkembangan Bacaan Al-Qur'an", oleh:"halaqah", jenis:"daftar",
     tingkat:["Iqro'","Iqro'","Al-Qur'an","Al-Qur'an","Al-Qur'an"],
     butir:["Mampu melafalkan huruf secara benar","Mampu menyambung huruf dan kata secara cepat dan benar","Mampu membaca ayat Al-Qur'an secara lancar dan benar","Mampu membaca min. 1 surat Al-Qur'an secara lancar dan benar dalam 1 pertemuan","Mampu membaca min. 1 juz Al-Qur'an secara cepat, lancar, dan benar dalam 1 pertemuan"] },
-  { id:"hafalan", hal:3, huruf:"E", judul:"Perkembangan Hafalan Al-Qur'an", oleh:"halaqah", jenis:"hafalan",
+  { id:"hafalan", hal:3, huruf:"D", judul:"Perkembangan Hafalan Al-Qur'an", oleh:"halaqah", jenis:"hafalan",
     butir:["Ujian Al-Qur'an","Kelancaran hafalan","Kefasihan (makhraj & sifat)","Tajwid"] }
 ];
 const MI_DAFTAR = [["Interpersonal","Interpersonal / Sosial"],["Intrapersonal","Intrapersonal / Soliter"],["Logika","Logis / Matematis"],["Eksistensial","Eksistensial"],
   ["Musikal","Musikal / Aural"],["Naturalis","Naturalis"],["Visual","Visual / Spasial"],["Kinestetik","Kinestetik / Fisik"],["Linguistik","Verbal / Linguistik"]];
 const naBy = id => NA.find(b => b.id === id);
+const adaIsi = (sid, bag) => Object.keys(getNP(sid, bag)?.isi || {}).length > 0;
+/* Project Work ATAU Kegiatan Praktik: wali kelas memilih salah satu per santri */
+const jenisPW = sid => (ui.pw ||= {})[sid] || (adaIsi(sid, "praktik") && !adaIsi(sid, "project") ? "praktik" : "project");
+const pwDari = isi => Object.keys(isi?.praktik || {}).length && !Object.keys(isi?.project || {}).length ? "praktik" : "project";
+const judulPendek = b => b.judul.replace(/^Laporan /, "").replace(/ \(.*\)$/, "");
 const kelompokBy = id => (S.kelompok || []).find(k => k.id === id);
 const getNP = (sid, bag) => S.nilai_pesantren?.[`${SEM()}|${sid}|${bag}`];
 const getTP = kid => S.terbit_pesantren?.[`${SEM()}|${kid}`];
@@ -1260,28 +1270,29 @@ function progresPesantren(kid){
 
 /* ---------- Tampilan input ---------- */
 function vPesantren(){
-  const bag = naBagianAkun();
+  const bag = naBagianAkun().filter(b => !b.pasangan);
   if (!bag.length) return `<h2>Kepesantrenan</h2><div class="card">Tidak ada bagian raport kepesantrenan untuk akun ini.</div>`;
   if (!bag.some(b => b.id === ui.naBag)) ui.naBag = bag[0].id;
   const b = naBy(ui.naBag), ss = santriNA().filter(s => naBerlaku(b, s));
   if (!ss.some(s => s.id === ui.naSantri)) ui.naSantri = ss[0]?.id;
   const s = ss.find(x => x.id === ui.naSantri), lk = lingkupAkun();
+  const stNA = (x, y) => x.id === "project" ? statusNA(naBy(jenisPW(y.id)), y) : statusNA(x, y);
   const kelasSel = pakaiKelompok() ? "" : pilihKelasHtml();
   const kunci = !pakaiKelompok() && getTP(ui.kelas) ? `<div class="note info" style="display:flex;gap:8px;align-items:flex-start">${ic("lock",18)}<div>Raport kepesantrenan ${esc(kelasBy(ui.kelas)?.nama)} sudah <b>diterbitkan</b>. Nilai terkunci; untuk mengoreksi, buka kunci di tab <b>Raport</b>.</div></div>` : "";
-  const chips = bag.map(x => { const c = santriNA().filter(y => naBerlaku(x, y)), ok = c.filter(y => statusNA(x, y) === "ok").length;
-    return `<button class="${x.id === b.id ? "on" : ""}" onclick="ui.naBag='${x.id}';render()"><b>${esc(x.judul.replace(/ \(.*\)$/, ""))}</b><small>${ok}/${c.length}</small></button>`; }).join("");
-  const list = ss.map((x, i) => { const st = statusNA(b, x);
+  const chips = bag.map(x => { const c = santriNA().filter(y => naBerlaku(x, y)), ok = c.filter(y => stNA(x, y) === "ok").length;
+    return `<button class="${x.id === b.id ? "on" : ""}" onclick="ui.naBag='${x.id}';render()"><b>${esc(x.chip || x.judul.replace(/ \(.*\)$/, ""))}</b><small>${ok}/${c.length}</small></button>`; }).join("");
+  const list = ss.map((x, i) => { const st = stNA(b, x);
     return `<button class="${x.id === ui.naSantri ? "on" : ""}" onclick="pilihSantriNA('${x.id}')"><span class="small muted" style="width:20px">${i + 1}</span><span class="nm"><b>${esc(x.nama)}</b><span>${pakaiKelompok() ? (role() === "musyrif" && kelompokAkun("kamar").length > 1 ? esc(kelompokBy(x.kamar_id)?.nama || "") + " · " : "") + esc(kelasBy(x.kelas_id)?.nama || "") + " · " : ""}${st === "ok" ? "Lengkap" : st === "sebagian" ? "Sebagian" : "Belum diisi"}</span></span><span class="na-dot ${st}"></span></button>`; }).join("");
   const kosong = !ss.length ? `<div class="card">${pakaiKelompok() ? `Belum ada santri di ${role() === "musyrif" ? "kamar" : "halaqah"} yang Anda pegang. Bagian Pengajaran mengatur kamar/halaqah di tab <b>Data Santri</b> dan <b>Data Guru</b>.` : b.kelas5 ? "Keorganisasian hanya untuk Kelas 5." : "Belum ada santri di kelas ini."}</div>` : "";
   return `<div class="toolbar"><h2 style="margin:0;flex:1">Kepesantrenan</h2>${kelasSel}</div>
     <p class="lead">${lk ? "<b>" + esc(lk) + "</b> · " : ""}Raport kepesantrenan (non-akademik). Pilih bagian, lalu ketuk predikat <b>A / B / C / D</b> untuk tiap butir. Tersimpan otomatis.</p>${kunci}
     <div class="na-chips">${chips}</div>
-    ${kosong || `${s ? pickSantriNA(ss, s, b) : ""}<div class="cols"><div class="side" id="naSide">${list}</div><div id="naPanel">${s ? panelNA(b, s) : ""}</div></div>`}`;
+    ${kosong || `${s ? pickSantriNA(ss, s, b) : ""}<div class="cols"><div class="side" id="naSide">${list}</div><div id="naPanel">${s ? panelNA(b.id === "project" ? naBy(jenisPW(s.id)) : b, s) : ""}</div></div>`}`;
 }
 function pickSantriNA(ss, s, b){
   const i = ss.indexOf(s), pv = ss[i - 1], nx = ss[i + 1];
   return `<div class="pick"><button class="arr" ${pv ? `onclick="pilihSantriNA('${pv.id}')"` : "disabled"} aria-label="Santri sebelumnya">${ic("kiri")}</button>
-    <button class="main" onclick="bukaPilihSantriNA()" aria-label="Pilih santri"><span class="t"><b>${esc(s.nama)}</b><small>${i + 1} dari ${ss.length} santri · ${esc(b.judul.replace(/ \(.*\)$/, ""))}</small></span>${ic("bawah", 18)}</button>
+    <button class="main" onclick="bukaPilihSantriNA()" aria-label="Pilih santri"><span class="t"><b>${esc(s.nama)}</b><small>${i + 1} dari ${ss.length} santri · ${esc(b.chip || b.judul.replace(/ \(.*\)$/, ""))}</small></span>${ic("bawah", 18)}</button>
     <button class="arr" ${nx ? `onclick="pilihSantriNA('${nx.id}')"` : "disabled"} aria-label="Santri berikutnya">${ic("kanan")}</button></div>`;
 }
 function pilihSantriNA(id){ ui.naSantri = id; if ($("#dlg").open) $("#dlg").close(); render(); if (innerWidth <= 760) scrollTo(0, 0); }
@@ -1309,6 +1320,7 @@ function panelNA(b, s){
     body = Array.from({ length:b.maks }, (x, i) => `<div class="na-row m"><div class="na-l"><span class="na-no">${i + 1}.</span>${b.teks.map(c => `<div class="na-x"><span>${c.t}</span>${teksNA(s.id, b.id, `r${i}_${c.k}`, isi[`r${i}_${c.k}`], "", dis)}</div>`).join("")}</div>
       <div class="na-x"><span>Predikat</span>${abcd(s.id, b.id, `r${i}_p`, isi[`r${i}_p`], dis)}</div></div>`).join("");
   }
+  const pw = b.id === "project" || b.pasangan ? `<div class="na-pw"><span class="small muted">Jenis laporan untuk santri ini:</span><span class="seg-pw" role="group">${["project","praktik"].map(id => `<button type="button" class="${b.id === id ? "on" : ""}" aria-pressed="${b.id === id}" ${dis} onclick="pilihPW('${s.id}','${id}')">${esc(judulPendek(naBy(id)))}</button>`).join("")}</span></div>` : "";
   const cepat = boleh && b.jenis !== "baris" ? `<div class="na-cepat"><span class="small muted">Isi butir yang masih kosong dengan:</span>${PRED4.map(p => `<button class="btn sec sm" onclick="isiKosongNA('${s.id}','${b.id}','${p}')">${p}</button>`).join("")}</div>` : "";
   const info = b.oleh === "halaqah" ? (kelompokBy(s.halaqah_id) ? "Halaqah: " + esc(kelompokBy(s.halaqah_id).nama) : "Halaqah belum diatur")
     : b.oleh === "kamar" ? (kelompokBy(s.kamar_id) ? "Kamar: " + esc(kelompokBy(s.kamar_id).nama) : "Kamar belum diatur") : "";
@@ -1318,7 +1330,16 @@ function panelNA(b, s){
       <span class="pill ${statusNA(b, s) === "ok" ? "ok" : statusNA(b, s) === "sebagian" ? "warn" : ""}" id="naStat">${statusNA(b, s) === "ok" ? "Lengkap" : statusNA(b, s) === "sebagian" ? "Sebagian" : "Belum diisi"}</span></div>
     ${boleh ? "" : `<div class="note small">${getTP(s.kelas_id) ? "Raport kepesantrenan kelas ini sudah terbit (terkunci)." : "Hanya bisa dilihat. Bagian ini diisi oleh " + NA_OLEH[b.oleh] + (b.oleh === "kamar" || b.oleh === "halaqah" ? " santri ini" : "") + "."}</div>`}
     ${b.opsional && b.jenis === "matriks" ? `<div class="note info small">Isi hanya cabang olahraga yang diikuti santri. Baris yang kosong dicetak “—”.</div>` : ""}
-    ${cepat}<div class="na-body">${body}</div></div>`;
+    ${pw}${cepat}<div class="na-body">${body}</div></div>`;
+}
+function pilihPW(sid, j){
+  const s = S.santri.find(x => x.id === sid), lama = jenisPW(sid);
+  if (j === lama || !bolehIsiNA(naBy(j), s)) return;
+  if (adaIsi(sid, lama)) {
+    if (!confirm(`Isian ${judulPendek(naBy(lama))} santri ini akan dihapus karena diganti menjadi ${judulPendek(naBy(j))}. Lanjutkan?`)) return;
+    simpan("nilai_pesantren", { semester:SEM(), santri_id:sid, bagian:lama, isi:{} });
+  }
+  ui.pw[sid] = j; render();
 }
 function setNA(sid, bag, key, val, el){
   const s = S.santri.find(x => x.id === sid), b = naBy(bag); if (!bolehIsiNA(b, s)) return;
@@ -1419,7 +1440,7 @@ function halamanPesantren(d, terbit){
   return `<div class="rp-page id na-page">${kop()}<div class="judul"><div class="j1">LAPORAN PERKEMBANGAN KEGIATAN SANTRI</div><div class="j2">Kepesantrenan & Ekstrakurikuler · Semester ${semId} — Tahun Ajaran ${esc(d.ta)}</div></div>
       ${identitasNA(d)}${p1}<div class="catatan">Predikat: A = Sangat Baik · B = Baik · C = Cukup · D = Kurang. Tanda “—” = tidak diikuti / belum dinilai.</div>${wm}${kakiNA(d, 1, 3, terbit)}</div>
     <div class="rp-page id na-page">${identitasNA(d)}${p2}${wm}${kakiNA(d, 2, 3, terbit)}</div>
-    <div class="rp-page id na-page">${identitasNA(d)}${tabelMI(d)}${tabelNA(naBy("project"), d.isi.project)}${tabelNA(naBy("praktik"), d.isi.praktik)}${tabelNA(naBy("baca_quran"), d.isi.baca_quran, "D")}
+    <div class="rp-page id na-page">${identitasNA(d)}${tabelMI(d)}${tabelNA(naBy(pwDari(d.isi)), d.isi[pwDari(d.isi)])}${tabelNA(naBy("baca_quran"), d.isi.baca_quran, "C")}
       ${tabelHafalan(naBy("hafalan"), d.isi.hafalan, d)}${ttd}${wm}${kakiNA(d, 3, 3, terbit)}</div>`;
 }
 
@@ -1475,6 +1496,7 @@ function contohPesantren(st, ss, profNama, persen, r, rnd, sem){
     const base = DASAR[profNama[i]] ?? 1, put = (bag, isi) => { st.nilai_pesantren[`${sem}|${s.id}|${bag}`] = { semester:sem, santri_id:s.id, bagian:bag, isi }; };
     NA.forEach(b => {
       if (b.kelas5 && !/^5/.test(s.kelas_id)) return;
+      if (b.id === (i % 3 ? "praktik" : "project")) return;   // tiap santri: Project Work ATAU Kegiatan Praktik
       const isi = {};
       if (b.jenis === "daftar" || b.jenis === "hafalan") b.butir.forEach((x, j) => isi["b" + j] = pil(b.id === "baca_quran" && j < 2 ? Math.max(0, base - 1) : base));
       if (b.jenis === "matriks") {
@@ -1694,8 +1716,8 @@ function ringkasKelas(kid, wali){
   return `<h2>${esc(k.nama)}</h2><p class="lead">Wali kelas: ${esc(namaGuru(k.wali_kode) || "—")} · ${n} santri · ${M} mapel di raport</p>
     ${isDemo() ? `<div class="note">Mode coba: nilai yang tampil adalah nilai contoh.</div>` : ""}${infoKunci(kid)}
     ${langkah}${aksi ? `<div class="next-act">${aksi}</div>` : ""}
-    ${(() => { const pp = progresPesantren(kid), tw = NA.filter(b => b.oleh === "wali" && (!b.kelas5 || /^5/.test(kid)));
-      return `<div class="card" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><div style="flex:1;min-width:220px"><b>Raport kepesantrenan</b><div class="small muted">${pp.persen}% penilaian wajib terisi${getTP(kid) ? " · sudah terbit" : ""}. Wali kelas mengisi: ${tw.map(b => esc(b.judul.replace(/ \(.*\)$/, ""))).join(", ")}.</div></div><button class="btn sec sm" onclick="keTab('pesantren')">${ic("pesantren", 16)}Buka</button></div>`; })()}
+    ${(() => { const pp = progresPesantren(kid), tw = NA.filter(b => b.oleh === "wali" && !b.pasangan && (!b.kelas5 || /^5/.test(kid)));
+      return `<div class="card" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><div style="flex:1;min-width:220px"><b>Raport kepesantrenan</b><div class="small muted">${pp.persen}% penilaian wajib terisi${getTP(kid) ? " · sudah terbit" : ""}. Wali kelas mengisi: ${tw.map(b => esc(b.chip || b.judul.replace(/ \(.*\)$/, ""))).join(", ")}.</div></div><button class="btn sec sm" onclick="keTab('pesantren')">${ic("pesantren", 16)}Buka</button></div>`; })()}
     <h3 style="font-size:15px;margin:4px 0 8px;color:var(--ink)">Kelengkapan per mapel</h3>
     <div class="wrap-x tcards rk"><table class="grid"><thead><tr><th>Mata pelajaran</th><th>Pengajar</th><th style="min-width:150px">Terisi</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
@@ -2104,7 +2126,7 @@ function pesanServer(e){ const m = (e.message || "").match(/"message":"([^"]+)"/
 function bukaDialogPin(wajib){
   const d = $("#dlg");
   d.innerHTML = `<div class="dlg-h"><h3>${wajib ? "Buat PIN baru" : "Ganti PIN"}</h3>${wajib ? "" : `<button class="btn sec sm" onclick="$('#dlg').close()">Tutup</button>`}</div>
-    <div class="dlg-b"><div class="note ${wajib ? "" : "info"}">${wajib ? "Akun ini masih memakai <b>PIN awal (PIN-AWAL)</b>. Demi keamanan, buat PIN baru sebelum melanjutkan." : "Buat PIN baru untuk akun ini."} PIN terdiri dari <b>6 angka</b>, tidak boleh PIN-AWAL, dan <b>tidak boleh sama dengan PIN akun lain</b>. Jika sudah dipakai akun lain, sistem akan menolaknya.</div>
+    <div class="dlg-b"><div class="note ${wajib ? "" : "info"}">${wajib ? "Akun ini masih memakai <b>PIN awal (PIN-AWAL)</b>. Demi keamanan, buat PIN baru sebelum melanjutkan." : "Buat PIN baru untuk akun ini."} PIN terdiri dari <b>6 angka</b>, tidak boleh PIN-AWAL, dan <b>tidak boleh sama dengan PIN guru lain</b>. Jika Anda memegang beberapa akun (mis. wali kelas sekaligus muhaffidh), boleh memakai PIN yang sama untuk semuanya.</div>
       <label class="small" style="display:block;font-weight:600;margin:8px 0 4px">PIN baru</label><input id="pinBaru" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" style="width:100%" placeholder="6 angka">
       <label class="small" style="display:block;font-weight:600;margin:8px 0 4px">Ulangi PIN baru</label><input id="pinUlang" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" style="width:100%" placeholder="6 angka" onkeydown="if(event.key==='Enter')simpanPin(${!!wajib})">
       <div class="small" id="pinMsg" style="color:var(--danger);min-height:20px;margin-top:8px"></div></div>
