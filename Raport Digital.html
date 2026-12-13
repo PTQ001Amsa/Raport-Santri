@@ -2534,7 +2534,9 @@ async function beriPinAcak(email, blokir){
 /* ---------- Wewenang Bag. Pengajaran atas PIN (muncul saat membuka Pengaturan) ---------- */
 const K_INFOPIN = "raportDigital.infoPinDibaca";
 function bukaInfoWewenangPin(paksa){
-  if (!isAdmin() || (!paksa && localStorage.getItem(K_INFOPIN) === "1")) return;
+  const kunci = K_INFOPIN + "." + (sesi?.email || "");   // muncul otomatis sekali saja per akun (per perangkat)
+  if (!isAdmin() || (!paksa && localStorage.getItem(kunci) === "1")) return;
+  localStorage.setItem(kunci, "1");
   const d = $("#dlg");
   d.innerHTML = `<div class="dlg-h"><h3>Wewenang Bag. Pengajaran atas PIN</h3></div>
     <div class="dlg-b"><ul style="margin:0;padding-left:20px;line-height:1.55">
@@ -2545,8 +2547,8 @@ function bukaInfoWewenangPin(paksa){
       <li>Bisa <b>menolak</b> permintaan “Lupa PIN?” yang mencurigakan; pastikan dulu langsung ke orangnya.</li>
       <li><b>Tidak bisa</b> mengubah PIN akun lain di luar dua keadaan di atas, dan tidak bisa memakai fitur ini untuk akun sendiri (pakai <b>Ganti PIN saya</b>).</li>
       <li>Semua tindakan <b>tercatat di Log Aktivitas</b> atas nama akun Anda.</li></ul>
-      <label class="small" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="infoPinCek"> Jangan tampilkan lagi di perangkat ini</label></div>
-    <div class="dlg-f"><button class="btn" onclick="if($('#infoPinCek').checked)localStorage.setItem(K_INFOPIN,'1');$('#dlg').close()">Mengerti</button></div>`;
+      <p class="small muted" style="margin:12px 0 0">Penjelasan ini bisa dibuka lagi lewat tautan <b>“Wewenang Anda atas PIN”</b> di kartu Permintaan atur ulang PIN.</p></div>
+    <div class="dlg-f"><button class="btn" onclick="$('#dlg').close()">Mengerti</button></div>`;
   d.showModal();
 }
 async function tetapkanPinAkun(email){
