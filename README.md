@@ -18,6 +18,7 @@ Wali kelas menginput nilai dari para pengajar, sistem menghitung rata-rata, nila
 | Bag. Pengajaran (2 akun) | `pengajaran@ptqamsa.id` (Ust. Raihan), `pengajaran.yuni@ptqamsa.id` (Usth. Yuni) | Semua kelas; data santri, guru, mapel, bank kalimat, pengaturan; memproses permintaan atur ulang PIN |
 | Wali Kelas (8 akun) | `wali.1pa@`, `wali.2pa@`, `wali.3pa@`, `wali.intpa@`, `wali.5pa@`, `wali.1pi@`, `wali.2pi@`, `wali.3pi@` (domain `ptqamsa.id`) | Input nilai, absensi, akhlak, nasihat, dan menerbitkan raport kelasnya |
 | Pengasuh / Kepala Mu'adalah | `pimpinan@ptqamsa.id` | Hanya melihat dan mencetak |
+| Admin (paling bawah di daftar akun) | `admin@ptqamsa.id` (`app_metadata.super = true`) | Akses penuh, ditambah **Lihat sebagai…**: membuka aplikasi persis seperti akun mana pun tanpa memakai akun/PIN akun itu. Perubahan tercatat atas nama Admin |
 | Bagian Bahasa | `bahasa@ptqamsa.id` | Raport kepesantrenan: Muhadloroh (semua kelas) |
 | Bagian Ekstrakurikuler | `ekskul@ptqamsa.id` | Raport kepesantrenan: Pramuka, Olahraga (semua kelas) |
 | Musyrif kamar / Wali Asuh (1 akun per guru) | `musyrif.<kode guru>@` — af (Ibnu Sina), il (Ibnu Rusydi), az (Ibnu Batutah), na (Kamar 1–5 putri), rv (Kamar 6 putri) | Kebersihan, Kejujuran, Disiplin, Ibadah, Pembiasaan Baik untuk santri di semua kamar yang dipegangnya; tanda tangan Wali Asuh |

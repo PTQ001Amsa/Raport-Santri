@@ -639,7 +639,9 @@ const AKUN = [   // urutan di dropdown "Masuk sebagai"
   ...pegangan("halaqah").map(({ g, ks }) => ({ id:"tahfizh-"+g.toLowerCase(), role:"muhaffidh", guru:g,
       label:(ks[0].pp === "Pi" ? "Muhaffidhah - " : "Muhaffidh - ") + panggil(g), email:"tahfizh."+g.toLowerCase()+"@ptqamsa.id", grup:"Tahfizh (Muhaffidh)" })),
   { id:"admin", role:"admin", guru:"RI", label:"Bag. Pengajaran - " + panggil("RI"), email:"pengajaran@ptqamsa.id", grup:"Bagian Pengajaran" },
-  { id:"admin-yp", role:"admin", guru:"YP", label:"Bag. Pengajaran - " + panggil("YP"), email:"pengajaran.yuni@ptqamsa.id", grup:"Bagian Pengajaran" }
+  { id:"admin-yp", role:"admin", guru:"YP", label:"Bag. Pengajaran - " + panggil("YP"), email:"pengajaran.yuni@ptqamsa.id", grup:"Bagian Pengajaran" },
+  /* Admin: akses penuh + bisa melihat aplikasi sebagai akun mana pun tanpa memakai akun/PIN akun itu */
+  { id:"super", role:"admin", super:true, label:"Admin", email:"admin@ptqamsa.id", grup:"Admin" }
 ];
 const K_SESI = "raportDigital.sesi", K_CACHE = "raportDigital.cache", K_OUT = "raportDigital.outbox", K_DEMO = "raportDigital.demo";
 
@@ -922,7 +924,7 @@ function catatOp(op){
   catatLokal((L[op.t] || op.t) + (op.a === "delete" ? " dihapus" : " diubah"), r.nama || r.nama_id || r.id || r.kode || "", op.t === "santri" ? r.kelas_id : op.t === "kelas" ? r.id : null);
 }
 const labelAkun = e => AKUN.find(a => a.email === e)?.label || (e === "sistem" ? "Sistem" : e || "—");
-const lingkupDari = a => a.role === "admin" ? namaPendek(a.guru) : a.role === "bagian" ? (BAGIAN_GURU[a.bagian] || []).map(namaPendek).join(" · ")
+const lingkupDari = a => a.role === "admin" ? (a.guru ? namaPendek(a.guru) : "Akses penuh") : a.role === "bagian" ? (BAGIAN_GURU[a.bagian] || []).map(namaPendek).join(" · ")
   : (a.role === "musyrif" || a.role === "muhaffidh") ? (() => { const ks = (S?.kelompok || SEED.kelompok || []).filter(k => k.jenis === (a.role === "musyrif" ? "kamar" : "halaqah") && k.guru_kode === a.guru);
       return namaPendek(a.guru) + (a.role === "musyrif" && ks.length ? " · Wali Asuh " + rentangKamar(ks) + (ks[0].pp === "Pi" ? " Putri" : "") : ""); })() : "";
 const namaPendek = kode => (namaGuru(kode) || kode).split(",")[0];   // tanpa gelar akademik di belakang
@@ -948,8 +950,8 @@ async function masuk(){
     const j = await sbAuth("token?grant_type=password", { email:a.email, password:pin });
     const meta = jwt(j.access_token).app_metadata || {};
     if (meta.role !== a.role || (a.role === "wali" && meta.kelas !== a.kelas) || (a.role === "bagian" && meta.bagian !== a.bagian)
-        || ((a.role === "musyrif" || a.role === "muhaffidh") && meta.guru !== a.guru)) throw new Error("Akun belum diberi peran yang sesuai. Hubungi Bagian Pengajaran.");
-    sesi = { mode:"server", role:a.role, kelas:a.kelas || null, bagian:a.bagian || null, guru:a.guru || null, label:a.label, email:a.email, wajib:!!meta.wajib_ganti_pin, access_token:j.access_token, refresh_token:j.refresh_token, expires_at:Math.floor(Date.now()/1000) + j.expires_in };
+        || ((a.role === "musyrif" || a.role === "muhaffidh") && meta.guru !== a.guru) || (!!a.super !== !!meta.super)) throw new Error("Akun belum diberi peran yang sesuai. Hubungi Bagian Pengajaran.");
+    sesi = { mode:"server", akunId:a.id, super:!!a.super, role:a.role, kelas:a.kelas || null, bagian:a.bagian || null, guru:a.guru || null, label:a.label, email:a.email, wajib:!!meta.wajib_ganti_pin, access_token:j.access_token, refresh_token:j.refresh_token, expires_at:Math.floor(Date.now()/1000) + j.expires_in };
     localStorage.setItem(K_SESI, JSON.stringify(sesi)); outbox = []; localStorage.setItem(K_OUT, "[]");
     S = stateDariSeed(); S.nilai = {}; ui.tab = "ringkasan"; ui.kelas = a.kelas || null; memuat(true, "Memuat data raport…"); mulai(); await tarik(); memuat(false);
     api("rpc/catat_masuk", { method:"POST", body:"{}" }).catch(() => {});
@@ -958,7 +960,7 @@ async function masuk(){
 }
 function masukDemo(){
   const a = AKUN.find(x => x.id === $("#akun").value);
-  sesi = { mode:"demo", role:a.role, kelas:a.kelas || null, bagian:a.bagian || null, guru:a.guru || null, label:a.label, email:a.email };
+  sesi = { mode:"demo", akunId:a.id, super:!!a.super, role:a.role, kelas:a.kelas || null, bagian:a.bagian || null, guru:a.guru || null, label:a.label, email:a.email };
   localStorage.setItem(K_SESI, JSON.stringify(sesi));
   let d = null; try { d = JSON.parse(localStorage.getItem(K_DEMO)); } catch(e){}
   S = d?.demoVer === DEMO_VER ? d : dataContoh(); catatLokal("Masuk ke sistem", "mode coba", a.kelas || null); simpanLokal(); ui.tab = "ringkasan"; ui.kelas = a.kelas || null; mulai();
@@ -1338,7 +1340,7 @@ function santriNA(){
   if (role() === "muhaffidh") { const ks = kelompokAkun("halaqah"); return aktif.filter(s => ks.includes(s.halaqah_id)).sort((a, b) => kk(a.halaqah_id) - kk(b.halaqah_id) || urut(a, b)); }
   return santriKelas(ui.kelas);
 }
-const lingkupAkun = () => { const a = AKUN.find(x => x.email === sesi.email); return a ? lingkupDari(a) : ""; };
+const lingkupAkun = () => { const a = AKUN.find(x => x.id === sesi.akunId) || AKUN.find(x => x.email === sesi.email); return a ? lingkupDari(a) : ""; };
 function progresPesantren(kid){
   const ss = santriKelas(kid); let ok = 0, n = 0;
   ss.forEach(s => NA.forEach(b => { if (!naBerlaku(b, s) || !wajibNA(b)) return; n++; if (statusB(b, s) === "ok") ok++; }));
@@ -1771,12 +1773,27 @@ function bukaLainnya(){   // dikelompokkan: Akademik · Non-akademik · Raport �
   bukaSheet("Menu lainnya", `<div class="sheet-list">${kel.map(([g, L]) => `<div class="grp">${g}</div>` + L.map(btn).join("")).join("")}
     ${rest.some(t => t.k === "atur") ? `<div class="grp">Pengaturan</div>${rest.filter(t => t.k === "atur").map(btn).join("")}` : ""}</div>`);
 }
+/* ---------- Admin: lihat & kerjakan sebagai akun lain (tetap memakai sesi Admin; akun aslinya tidak disentuh) ---------- */
+function bukaLihatSebagai(){
+  if (!sesi?.super) return;
+  const grup = [...new Set(AKUN.filter(a => !a.super).map(a => a.grup))];
+  bukaSheet("Lihat sebagai", `<p class="small muted" style="margin:0 16px 8px">Admin tetap masuk dengan akunnya sendiri. Tampilan dan hak isi mengikuti akun yang dipilih; akun dan PIN guru itu tidak tersentuh. Perubahan tercatat atas nama Admin.</p>
+    <div class="sheet-list">${sesi.akunId !== "super" ? `<button onclick="lihatSebagai('super')">${ic("user")}<span class="nm"><b>Kembali ke Admin</b><span>Akses penuh</span></span></button>` : ""}
+    ${grup.map(g => `<div class="grp">${esc(g)}</div>` + AKUN.filter(a => a.grup === g && !a.super).map(a => `<button class="${a.id === sesi.akunId ? "on" : ""}" onclick="lihatSebagai('${a.id}')"><span class="nm"><b>${esc(a.label)}</b>${lingkupDari(a) ? `<span>${esc(lingkupDari(a))}</span>` : ""}</span>${ic("kanan", 16)}</button>`).join("")).join("")}</div>`);
+}
+function lihatSebagai(id){
+  if (!sesi?.super) return;
+  const a = AKUN.find(x => x.id === id); if (!a) return;
+  sesi = { ...sesi, akunId:a.id, role:a.role, kelas:a.kelas || null, bagian:a.bagian || null, guru:a.guru || null, label:a.super ? "Admin" : "Admin → " + a.label };
+  localStorage.setItem(K_SESI, JSON.stringify(sesi)); if ($("#dlg").open) $("#dlg").close();
+  ui.tab = "ringkasan"; ui.kelas = a.kelas || null; ui.naBag = null; ui.naSantri = null; mulai(); scrollTo(0, 0);
+}
 function bukaAkun(){
   const s = $("#hsync");
   const kw = role() === "wali" && kelasBy(sesi.kelas), lk = lingkupAkun();
   bukaSheet("Akun", `<div class="akun-info"><b>${esc(sesi.label)}</b>${kw ? `<div class="small" style="color:var(--muted);margin:2px 0 4px">${esc(namaGuru(kw.wali_kode) || "—")}</div>` : ""}${lk ? `<div class="small" style="color:var(--muted);margin:2px 0 4px">${esc(lk)}</div>` : ""}${isDemo() ? '<span class="pill warn" style="margin-top:4px">MODE COBA</span>' : ""}
       <div class="small ${s.className}" style="margin-top:6px">${esc(s.textContent)}</div></div>
-    <div class="sheet-list"><button onclick="$('#dlg').close();muatUlang()">${ic("segar")}<span class="nm"><b>Muat ulang data</b><span>Ambil data terbaru dari server</span></span></button>
+    <div class="sheet-list">${sesi.super ? `<button onclick="bukaLihatSebagai()">${ic("user")}<span class="nm"><b>Lihat sebagai…</b><span>${sesi.akunId === "super" ? "Pilih akun guru mana pun" : "Sedang: " + esc(sesi.label.replace(/^Admin → /, ""))}</span></span></button>` : ""}<button onclick="$('#dlg').close();muatUlang()">${ic("segar")}<span class="nm"><b>Muat ulang data</b><span>Ambil data terbaru dari server</span></span></button>
       ${tombolTema("sheet")}<button onclick="$('#dlg').close();keTab('atur')">${ic("atur")}<span class="nm"><b>Pengaturan</b></span></button>
       <button onclick="$('#dlg').close();keluar()" style="color:var(--danger)">${ic("keluar")}<span class="nm"><b>Keluar</b></span></button></div>`);
 }
@@ -1795,7 +1812,7 @@ function render(){
   if (!sesi || !S) return mulai();
   const P = S.pengaturan;
   $("#hsem").textContent = `Semester ${P.semester == 2 ? "2 (Genap)" : "1 (Ganjil)"} · TA ${P.tahun_ajaran}`;
-  $("#hwho").innerHTML = `<b>${esc(sesi.label)}</b>${isDemo() ? ' <span class="pill warn">MODE COBA</span>' : ""}`;
+  $("#hwho").innerHTML = `<b>${esc(sesi.label)}</b>${isDemo() ? ' <span class="pill warn">MODE COBA</span>' : ""}${sesi.super ? ` <button class="pill" style="cursor:pointer;border:0" onclick="bukaLihatSebagai()">Lihat sebagai…</button>` : ""}`;
   const tabs = TABS.filter(t => t.r.includes(role()));
   if (!tabs.some(t => t.k === ui.tab)) ui.tab = tabs[0].k;
   $("#tabs").innerHTML = tabsHtml(tabs);
