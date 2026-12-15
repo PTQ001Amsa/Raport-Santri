@@ -1945,11 +1945,34 @@ function daftarNotif(){
       const per = {}; k.forEach(s => per[kelasBy(s.kelas_id)?.nama || "?"] = (per[kelasBy(s.kelas_id)?.nama || "?"] || 0) + 1);
       L.push({ saya:true, t:jd(b), d:`${k.length} santri belum lengkap · ` + Object.entries(per).map(([n, c]) => `${n}: ${c}`).join(", "), tab:"pesantren", bag:b.id }); });
   } else {
+    if (r === "admin" && perluInfoMapelBaru()) { const n = new Set(kmTanpaPenguji().map(x => x.kelas_id)).size;
+      L.push({ saya:true, t:"Kolom nilai baru: " + MAPEL_BARU.ids.map(id => mapelBy(id)?.nama_id).filter(Boolean).join(", "), d:`Isi nama penguji ujian lisan di Kelas & Mapel (tidak wajib)${n ? ` · ${n} kelas belum ada pengujinya` : ""}`, aksi:"bukaInfoMapelBaru" }); }
     if (r === "admin" && perluCadangan()) L.push({ saya:true, t:"Raport sudah terbit: unduh & buat cadangan", d:"Unduh seluruh raport (PDF) dan cadangan data ke laptop/flashdisk", aksi:"bukaCadangan" });
     urutKelas().forEach(k => { const a = getT(k.id) ? 0 : cekKelas(k.id).blok.length, p = getTP(k.id) ? 0 : cekPesantren(k.id).blok.length;
       if (a || p) L.push({ saya:false, t:k.nama, d:[a && `${a} hal akademik`, p && `${p} hal kepesantrenan`].filter(Boolean).join(" · ") + " belum lengkap", tab:"raport", kelas:k.id }); });
   }
   return L;
+}
+/* ---------- Pemberitahuan kolom nilai baru (Admin / Bag. Pengajaran) ---------- */
+const MAPEL_BARU = { kunci:"raportDigital.mapelBaru.2026-12-15", ids:["fiqih_praktik","lisan_arab","lisan_inggris"] };
+const ujianLisan = id => /^lisan_/.test(id || "");
+const labelPengajar = id => ujianLisan(id) ? "Penguji" : "Pengajar";
+const kmTanpaPenguji = () => (S.kelas_mapel || []).filter(x => ujianLisan(x.mapel_id) && !x.guru_kode);
+const perluInfoMapelBaru = () => MAPEL_BARU.ids.some(id => mapelBy(id)) && localStorage.getItem(MAPEL_BARU.kunci + "." + (sesi?.email || "")) !== "1";
+function bukaInfoMapelBaru(){
+  const ada = MAPEL_BARU.ids.map(mapelBy).filter(Boolean), kosong = kmTanpaPenguji();
+  const perKelas = urutKelas().map(k => ({ k, m:kosong.filter(x => x.kelas_id === k.id).map(x => mapelBy(x.mapel_id)?.nama_id.replace("Ujian Lisan ", "")) })).filter(x => x.m.length);
+  const d = $("#dlg");
+  d.innerHTML = `<div class="dlg-h"><h3>Kolom nilai baru</h3></div>
+    <div class="dlg-b"><p style="margin:0 0 8px">Mapel berikut sudah ditambahkan di <b>semua kelas</b> dan tampil di raport:</p>
+      <ul style="margin:0 0 10px;padding-left:20px;line-height:1.55">${ada.map(m => `<li><b>${esc(m.nama_id)}</b> <span class="ar">${esc(m.nama_ar)}</span> · ${KELOMPOK[m.kelompok]}</li>`).join("")}</ul>
+      <p style="margin:0 0 8px">Nilainya diisi oleh <b>wali kelas</b> di Input Nilai, seperti mapel lain.</p>
+      <div class="note info small">Mohon isi <b>nama penguji</b> Ujian Lisan Bahasa Arab dan Ujian Lisan Bahasa Inggris di tab <b>Kelas & Mapel</b>, kolom <b>Pengajar / Penguji</b>, untuk setiap kelas. Nama penguji <b>tidak wajib</b>: tidak dicetak di raport dan tidak menghalangi penerbitan raport. Gunanya hanya sebagai catatan di sistem.</div>
+      ${perKelas.length ? `<p class="small muted" style="margin:10px 0 0">Belum ada penguji: ${kosong.length === urutKelas().length * 2 ? "semua kelas (Bahasa Arab & Bahasa Inggris)" : perKelas.map(x => `${esc(x.k.nama)} (${x.m.join(" & ")})`).join(", ")}.</p>` : `<p class="small" style="margin:10px 0 0;color:var(--success)">✓ Semua kelas sudah ada pengujinya.</p>`}
+      <p class="small muted" style="margin:8px 0 0">Bila ada kelas yang tidak memakai mapel ini, hapus dari kelas tersebut di Kelas & Mapel.</p></div>
+    <div class="dlg-f"><button class="btn sec" onclick="localStorage.setItem(MAPEL_BARU.kunci+'.'+sesi.email,'1');$('#dlg').close();render()">Tandai sudah dibaca</button>
+      <button class="btn" onclick="$('#dlg').close();ui.kelas=(kmTanpaPenguji()[0]||{}).kelas_id||ui.kelas;keTab('kelas')">Buka Kelas & Mapel</button></div>`;
+  d.showModal();
 }
 /* ---------- Pengingat & unduhan cadangan (Admin / Bag. Pengajaran) ---------- */
 const tglJam = t => { const w = wib(t); return `${w.d} ${BLN_ID[w.m]} ${w.y} pukul ${w.jam} WIB`; };
@@ -2120,7 +2143,7 @@ function panelNilai(km, ss, lock){
   }).join("");
   return `<div class="card panel"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px">
       <div style="flex:1;min-width:200px"><div style="font-size:17px;font-weight:700">${esc(km.m.nama_id)} <span class="ar" style="font-weight:600">${esc(km.m.nama_ar)}</span></div>
-      <div class="small muted">${q ? "Nilai dari ujian Al-Qur'an (musyrif penguji) · satu nilai · bobot " + (S.pengaturan.bobot_quran) + "% dari Rata-rata Akhir" : "Pengajar: " + esc(namaGuru(km.guru_kode) || "—")} · KKM ${kkm}</div></div>
+      <div class="small muted">${q ? "Nilai dari ujian Al-Qur'an (musyrif penguji) · satu nilai · bobot " + (S.pengaturan.bobot_quran) + "% dari Rata-rata Akhir" : labelPengajar(km.mapel_id) + ": " + esc(namaGuru(km.guru_kode) || (ujianLisan(km.mapel_id) ? "— (tidak wajib)" : "—"))} · KKM ${kkm}</div></div>
       ${q ? "" : isAdmin() ? `<label class="small" style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" ${km.pakai_maharah ? "checked" : ""} ${dis} onchange="setMaharah('${km.kelas_id}','${km.mapel_id}',this.checked)"> Mapel ini punya nilai Maharah</label>`
         : `<span class="pill ${km.pakai_maharah ? "ok" : ""}" title="Diatur oleh Bagian Pengajaran">${km.pakai_maharah ? "Dengan nilai Maharah" : "Tanpa nilai Maharah"}</span>`}</div>
     <div class="note info small">Ketik nilai lalu tekan <b>Enter</b> untuk turun ke santri berikutnya. Bisa juga <b>menempel satu kolom nilai</b> sekaligus dari Excel/WhatsApp (urutan sama seperti daftar ini)${M ? "; tempel dua kolom (Ulum ⇥ Maharah) juga bisa" : ""}. Tersimpan otomatis.</div>
@@ -2442,7 +2465,7 @@ function vKelas(){
   const kid = ui.kelas, k = kelasBy(kid), kms = mapelKelas(kid), lock = terkunci(kid);
   const guruOpt = sel => `<option value="">—</option>` + [...S.guru].filter(g => g.aktif !== false || g.kode === sel).sort((a, b) => a.nama.localeCompare(b.nama)).map(g => `<option value="${g.kode}" ${g.kode === sel ? "selected" : ""}>${esc(gelarGuru(g))} (${g.kode})</option>`).join("");
   const rows = kms.map(x => `<tr><td>${esc(x.m.nama_id)}</td><td class="ar">${esc(x.m.nama_ar)}</td><td class="small muted">${KELOMPOK[x.m.kelompok]}</td>
-    <td>${x.mapel_id === "quran" ? '<span class="small muted">Musyrif penguji</span>' : `<select onchange="ubahKM('${kid}','${x.mapel_id}','guru_kode',this.value||null)">${guruOpt(x.guru_kode)}</select>`}</td>
+    <td>${x.mapel_id === "quran" ? '<span class="small muted">Musyrif penguji</span>' : `${ujianLisan(x.mapel_id) ? '<span class="small muted" style="display:block">Penguji (tidak wajib)</span>' : ""}<select onchange="ubahKM('${kid}','${x.mapel_id}','guru_kode',this.value||null)">${guruOpt(x.guru_kode)}</select>`}</td>
     <td class="c">${x.mapel_id === "quran" ? "" : `<input type="checkbox" ${x.pakai_maharah ? "checked" : ""} onchange="ubahKM('${kid}','${x.mapel_id}','pakai_maharah',this.checked)">`}</td>
     <td><button class="linkbtn" ${lock ? "disabled" : ""} onclick="hapusKM('${kid}','${x.mapel_id}')">hapus</button></td></tr>`).join("");
   const sisa = S.mapel.filter(m => !kms.some(x => x.mapel_id === m.id)).sort((a, b) => a.urutan - b.urutan);
@@ -2454,7 +2477,7 @@ function vKelas(){
     <div class="card"><div class="toolbar" style="margin:0"><label>Wali kelas <select onchange="ubahKelas('${kid}','wali_kode',this.value||null)">${guruOpt(k.wali_kode)}</select></label>
       <label>Nama Arab kelas <input dir="rtl" class="ar" value="${esc(k.nama_ar || "")}" style="width:240px" onchange="ubahKelas('${kid}','nama_ar',this.value)"></label></div></div>
     <p class="lead">Hanya mapel dalam daftar ini yang tampil di raport ${esc(k.nama)}. Centang <b>Maharah</b> bila mapel memiliki nilai keterampilan. Pengaturan ini hanya bisa diubah oleh Bagian Pengajaran.</p>
-    <div class="wrap-x"><table class="grid"><thead><tr><th>Mapel</th><th>Nama di raport Arab</th><th>Kelompok</th><th>Pengajar</th><th class="c">Maharah</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="wrap-x"><table class="grid"><thead><tr><th>Mapel</th><th>Nama di raport Arab</th><th>Kelompok</th><th>Pengajar / Penguji</th><th class="c">Maharah</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="toolbar" style="margin-top:10px"><select id="kmBaru">${sisa.map(m => `<option value="${m.id}">${esc(m.nama_id)} — ${KELOMPOK[m.kelompok]}</option>`).join("")}</select><button class="btn sec" onclick="tambahKM('${kid}')" ${sisa.length ? "" : "disabled"}>+ Tambah mapel ke kelas ini</button></div>
     <details class="card" style="margin-top:14px"><summary><b>Katalog mapel (nama baris raport)</b> — berlaku untuk semua kelas</summary>
       <div class="toolbar" style="margin-top:10px"><button class="btn sec sm" onclick="tambahMapel()">+ Mapel baru di katalog</button></div>
