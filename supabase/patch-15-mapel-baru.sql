@@ -22,3 +22,7 @@ insert into public.kelas_mapel (kelas_id, mapel_id, guru_kode, pakai_maharah)
 select k.id, x.mid, null, false from public.kelas k
 cross join (values ('fiqih_praktik'), ('lisan_arab'), ('lisan_inggris')) x(mid)
 on conflict do nothing;
+
+-- 15b (15 Des 2026): jenis nilai "Maharah saja" untuk ujian praktik
+alter table public.kelas_mapel add column if not exists hanya_maharah boolean not null default false;
+update public.kelas_mapel set hanya_maharah = true, pakai_maharah = true where mapel_id in ('fiqih_praktik','lisan_arab','lisan_inggris');
