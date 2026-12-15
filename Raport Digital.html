@@ -2552,7 +2552,7 @@ function viewWajibPin(){
   return `<div class="login"><div class="login-box">
     <img src="icon-192.png" alt="Logo Raport Digital" id="llogo">
     <h1>Buat PIN baru</h1><p class="sub">${esc(sesi.label)}</p>
-    <div class="note" style="text-align:left;margin:4px 0 10px">Akun ini masih memakai <b>PIN awal / PIN sementara</b>. Aplikasi baru bisa dipakai setelah Anda membuat PIN sendiri.<br>PIN <b>6 angka</b>, bukan PIN awal, bukan angka kembar/berurutan, dan tidak boleh sama dengan PIN guru lain. Jika memegang beberapa akun, boleh memakai PIN yang sama untuk semuanya.</div>
+    <div class="note" style="text-align:left;margin:4px 0 10px">Akun ini masih memakai <b>PIN awal / PIN sementara</b>. Aplikasi baru bisa dipakai setelah Anda membuat PIN sendiri.<br>PIN <b>6 angka</b>, bukan PIN awal, bukan angka kembar/berurutan, dan tidak boleh sama dengan PIN guru lain. Jika Anda memegang beberapa akun (mis. wali kelas sekaligus muhaffidh), cukup buat PIN sekali: PIN baru <b>otomatis berlaku untuk semua akun Anda</b>.</div>
     <label for="pinBaru">PIN baru</label><input id="pinBaru" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="6 angka">
     <label for="pinUlang">Ulangi PIN baru</label><input id="pinUlang" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="6 angka" onkeydown="if(event.key==='Enter')simpanPin(true)">
     <button class="btn" id="pinBtn" onclick="simpanPin(true)">Simpan PIN</button>
@@ -2563,7 +2563,7 @@ function viewWajibPin(){
 function bukaDialogPin(wajib){
   const d = $("#dlg");
   d.innerHTML = `<div class="dlg-h"><h3>${wajib ? "Buat PIN baru" : "Ganti PIN"}</h3>${wajib ? "" : `<button class="btn sec sm" onclick="$('#dlg').close()">Tutup</button>`}</div>
-    <div class="dlg-b"><div class="note ${wajib ? "" : "info"}">${wajib ? "Akun ini masih memakai <b>PIN awal</b>. Demi keamanan, buat PIN baru sebelum melanjutkan." : "Buat PIN baru untuk akun ini."} PIN terdiri dari <b>6 angka</b>, bukan PIN awal, bukan angka kembar/berurutan, dan <b>tidak boleh sama dengan PIN guru lain</b>. Jika Anda memegang beberapa akun (mis. wali kelas sekaligus muhaffidh), boleh memakai PIN yang sama untuk semuanya.</div>
+    <div class="dlg-b"><div class="note ${wajib ? "" : "info"}">${wajib ? "Akun ini masih memakai <b>PIN awal</b>. Demi keamanan, buat PIN baru sebelum melanjutkan." : "Buat PIN baru untuk akun ini."} PIN terdiri dari <b>6 angka</b>, bukan PIN awal, bukan angka kembar/berurutan, dan <b>tidak boleh sama dengan PIN guru lain</b>. Jika Anda memegang beberapa akun (mis. wali kelas sekaligus muhaffidh), PIN baru <b>otomatis berlaku untuk semua akun Anda</b> (kecuali akun Bag. Pengajaran).</div>
       <label class="small" style="display:block;font-weight:600;margin:8px 0 4px">PIN baru</label><input id="pinBaru" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" style="width:100%" placeholder="6 angka">
       <label class="small" style="display:block;font-weight:600;margin:8px 0 4px">Ulangi PIN baru</label><input id="pinUlang" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" style="width:100%" placeholder="6 angka" onkeydown="if(event.key==='Enter')simpanPin(${!!wajib})">
       <div class="small" id="pinMsg" style="color:var(--danger);min-height:20px;margin-top:8px"></div></div>
@@ -2583,11 +2583,21 @@ async function simpanPin(wajib){
     const j = await sbAuth("token?grant_type=refresh_token", { refresh_token:sesi.refresh_token });   // token baru tanpa tanda wajib ganti PIN
     sesi = { ...sesi, wajib:wajibDari(j.access_token), access_token:j.access_token, refresh_token:j.refresh_token, expires_at:Math.floor(Date.now()/1000) + j.expires_in };
     localStorage.setItem(K_SESI, JSON.stringify(sesi));
-    if (wajib) { alert("PIN berhasil dibuat. Gunakan PIN baru ini setiap kali masuk."); S = stateDariSeed(); S.nilai = {}; memuat(true, "Memuat data raport…"); mulai(); await tarik(); memuat(false); return; }
-    $("#dlg").oncancel = null; $("#dlg").close(); alert("PIN berhasil diganti. Gunakan PIN baru saat masuk berikutnya.");
+    if (wajib) { alert("PIN berhasil dibuat. Gunakan PIN baru ini setiap kali masuk." + teksSaudara()); S = stateDariSeed(); S.nilai = {}; memuat(true, "Memuat data raport…"); mulai(); await tarik(); memuat(false); return; }
+    $("#dlg").oncancel = null; $("#dlg").close(); alert("PIN berhasil diganti. Gunakan PIN baru saat masuk berikutnya." + teksSaudara());
   } catch(e){ m.textContent = pesanServer(e); btn.disabled = false; btn.textContent = "Simpan PIN"; }
 }
 const gantiPinSendiri = () => bukaDialogPin(false);
+/* akun lain milik guru yang sama (selain akun Bag. Pengajaran): PIN-nya ikut disamakan server saat PIN diganti */
+const pemilikAkun = a => a ? (a.guru || (a.role === "wali" ? (S?.kelas || SEED.kelas).find(k => k.id === a.kelas)?.wali_kode : null) || null) : null;
+function akunSaudara(){
+  const saya = AKUN.find(x => x.email === sesi?.email), g = pemilikAkun(saya);
+  if (!g || saya.role === "admin") return [];
+  return AKUN.filter(x => x.email !== saya.email && x.role !== "admin" && pemilikAkun(x) === g).map(x => x.label);
+}
+const teksSaudara = () => { const L = akunSaudara(); return L.length ? `
+
+PIN ini otomatis juga berlaku untuk akun Anda yang lain: ${L.join(", ")}.` : ""; };
 /* ---------- Permintaan atur ulang PIN (hanya diproses bila pemilik akun sudah meminta lewat "Lupa PIN?") ---------- */
 function kartuPermintaanPin(){
   const L = (S.permintaan_pin || []).filter(x => x.status === "menunggu" && x.email !== sesi.email);
