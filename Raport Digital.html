@@ -1257,7 +1257,7 @@ function halaman2(d, L, terbit){
       <td class="desk">${ar ? esc(a.dar) + (a.did ? `<span class="idn">${esc(a.did)}</span>` : "") : esc(a.did)}</td></tr>`).join("");
   const akhHead = ar ? `<tr><th style="width:6%">رقم</th><th style="width:17%">الجوانب</th><th style="width:8%">الدرجة</th><th style="width:8%">التقدير</th><th>الوصف</th></tr>`
                      : `<tr><th style="width:5%">No</th><th style="width:16%">Aspek</th><th style="width:7%">Nilai</th><th style="width:9%">Predikat</th><th>Deskripsi</th></tr>`;
-  const ket = ar ? "التقدير: أ = ممتاز (٩٠–١٠٠)، ب = جيد جدا (٨٠–٨٩)، ج = جيد (٧٠–٧٩)، د = مقبول (أقل من ٧٠)" : "Predikat: A = Sangat Baik (90–100), B = Baik (80–89), C = Cukup (70–79), D = Kurang (< 70)";
+  const ket = ar ? "التقدير: أ = ممتاز (٩٠–٩٩)، ب = جيد جدا (٨٠–٨٩)، ج = جيد (٧٠–٧٩)، د = مقبول (أقل من ٧٠)" : "Predikat: A = Sangat Baik (90–99), B = Baik (80–89), C = Cukup (70–79), D = Kurang (< 70)";
   const ttd = (jab, o, guruGelar) => {
     const gelar = guruGelar ? (ar ? (o.pp === "Pi" ? "الأستاذة " : "الأستاذ ") : (o.pp === "Pi" ? "Usth. " : "Ust. ")) : "";
     const nm = ar ? (o.nama_ar ? gelar + esc(o.nama_ar) : `<span class="lat">${(guruGelar ? (o.pp === "Pi" ? "Usth. " : "Ust. ") : "") + esc(o.nama || "..................")}</span>`) : gelar + esc(o.nama || "..................");
