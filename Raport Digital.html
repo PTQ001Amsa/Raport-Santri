@@ -627,8 +627,7 @@ function rentangKamar(ks){
 const pegangan = (jenis, daftar = SEED.kelompok || []) => { const ks = daftar.filter(k => k.jenis === jenis && k.guru_kode).sort((a, b) => a.urutan - b.urutan);
   return [...new Set(ks.map(k => k.guru_kode))].map(g => ({ g, ks:ks.filter(k => k.guru_kode === g) })); };
 const AKUN = [   // urutan di dropdown "Masuk sebagai"
-  { id:"pembaca", role:"pembaca", label:"Pengasuh / Kepala Mu'adalah", email:"pimpinan@ptqamsa.id", grup:"Pimpinan" },
-  { id:"direktur", role:"pembaca", guru:"AT", label:"Direktur Pesantren", email:"direktur@ptqamsa.id", grup:"Pimpinan" },
+  { id:"pembaca", role:"pembaca", label:"Majelis Kyai", email:"pimpinan@ptqamsa.id", grup:"Pimpinan" },
   ...SEED.kelas.map(k => ({ id:"wali-"+k.id, role:"wali", kelas:k.id, label:"Wali " + k.nama, email:"wali."+k.id.toLowerCase()+"@ptqamsa.id", grup:"Wali Kelas" })),
   { id:"bahasa", role:"bagian", bagian:"bahasa", label:"Bag. Bahasa", email:"bahasa@ptqamsa.id", grup:"Bagian Kepesantrenan" },
   { id:"ekskul", role:"bagian", bagian:"ekskul", label:"Bag. Ekstrakurikuler", email:"ekskul@ptqamsa.id", grup:"Bagian Kepesantrenan" },
@@ -2690,6 +2689,7 @@ function resetDemo(){ if (!confirm("Kembalikan semua data mode coba ke data cont
 /* ===================== MULAI ===================== */
 (function init(){
   if (sesi && (sesi.role === "musyrif" || sesi.role === "muhaffidh") && !sesi.guru) { sesi = null; localStorage.removeItem(K_SESI); }   // sesi lama (akun per kamar)
+  if (sesi?.email === "direktur@ptqamsa.id") { sesi = null; localStorage.removeItem(K_SESI); }   // akun Direktur digabung ke Majelis Kyai
   if (sesi?.mode === "demo" && !LOKAL) { sesi = null; localStorage.removeItem(K_SESI); localStorage.removeItem(K_DEMO); }   // mode coba sudah ditutup di situs publik
   if (sesi?.mode === "demo") { try { S = JSON.parse(localStorage.getItem(K_DEMO)); } catch(e){} if (S?.demoVer !== DEMO_VER) S = dataContoh(); }
   else if (sesi?.mode === "server") { sesi.wajib = wajibDari(sesi.access_token || ""); try { S = JSON.parse(localStorage.getItem(K_CACHE)); } catch(e){} if (!S) S = stateDariSeed(); lengkapiState(S); }
