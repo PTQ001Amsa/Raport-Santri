@@ -1328,7 +1328,7 @@ const NA = [
     teks:[{ k:"pel", t:"Pelajaran", w:"21%", tipe:"mapel" },{ k:"kode", t:"Pengajar", w:"10%", tipe:"guru" },{ k:"waktu", t:"Waktu", w:"21%", tipe:"tgl" },{ k:"bentuk", t:"Bentuk proyek", w:"30%" }] },
   { id:"praktik", hal:3, huruf:"B", judul:"Laporan Kegiatan Praktik", oleh:"wali", jenis:"baris", maks:4, pasangan:"project",
     teks:[{ k:"keg", t:"Kegiatan", w:"28%" },{ k:"tempat", t:"Tempat", w:"20%" },{ k:"waktu", t:"Waktu", w:"21%", tipe:"tgl" },{ k:"kode", t:"Pembimbing", w:"13%", tipe:"guru" }] },
-  { id:"baca_quran", hal:3, huruf:"C", judul:"Perkembangan Bacaan dan Hafalan Al-Qur'an", chip:"Bacaan & Hafalan Al-Qur'an", oleh:"halaqah", jenis:"daftar", capaian:true,
+  { id:"baca_quran", hal:3, huruf:"C", judul:"Perkembangan Bacaan dan Hafalan Al-Qur'an", chip:"Bacaan & Hafalan Al-Qur'an", oleh:"halaqah", jenis:"daftar", capaian:true, ujianQuran:true,
     butir:["Tajwid","Kefasihan (makhraj & sifat)","Kelancaran bacaan dan adab"] },
   { id:"pelanggaran", hal:3, huruf:"D", judul:"Catatan Pelanggaran Santri", chip:"Pelanggaran", oleh:"wali", jenis:"baris", opsional:true, tanpaPred:true, maks:5,
     info:"Catatan pelanggaran dari Bag. Bahasa, Bag. Keamanan, dan Bag. Peribadatan, diinput oleh wali kelas. Kosongkan bila santri tidak punya catatan pelanggaran (tabelnya tetap dicetak, kosong).",
@@ -1383,7 +1383,7 @@ function statusNA(b, s){   // "ok" | "sebagian" | "kosong"
   if (b.jenis === "baris") return Array.from({ length:b.maks }, (x, i) => i).some(i => b.teks.every(c => isi[`r${i}_${c.k}`]) && PRED4.includes(isi[`r${i}_p`])) ? "ok" : "sebagian";
   if (b.opsional) return "ok";
   const n = k.filter(x => PRED4.includes(isi[x])).length;
-  return n === k.length && (b.id !== "baca_quran" || (isi.khatam != null && isi.khatam !== "")) ? "ok" : "sebagian";
+  return n === k.length && (b.id !== "baca_quran" || (isi.khatam != null && isi.khatam !== "" && PRED4.includes(isi.uq))) ? "ok" : "sebagian";
 }
 /* bagian yang boleh dilihat / diisi akun ini */
 function naBagianAkun(){
@@ -1458,11 +1458,17 @@ function rataPred(vals){ const v = vals.filter(x => NILAI4[x]); if (!v.length) r
 function panelNA(b, s){
   const isi = getNP(s.id, b.id)?.isi || {}, boleh = bolehIsiNA(b, s), dis = boleh ? "" : "disabled", k = kelasBy(s.kelas_id);
   let body = "";
-  if (b.jenis === "daftar") body = b.butir.map((t, i) => `<div class="na-row"><div class="na-l"><span class="na-no">${i + 1}.</span>${esc(t)}${b.tingkat ? ` <span class="pill">${b.tingkat[i]}</span>` : ""}</div>${abcd(s.id, b.id, "b" + i, isi["b" + i], dis)}</div>`).join("");
+  const g = b.ujianQuran ? 1 : 0;   // baris tambahan di depan: Ujian Al-Qur'an
+  if (b.ujianQuran) { const pg = s.penguji_quran, ng = pg ? namaPendek(pg) : "";
+    body += `<div class="na-row"><div class="na-l"><span class="na-no">1.</span><b>Ujian Al-Qur'an</b> <span class="pill">semester ini</span>
+      <div class="na-x" style="margin-top:6px"><span>Tanggal ujian</span><span class="na-tetap">${esc(tglUjianQuran() || "—")}</span></div>
+      <div class="na-x" style="margin-top:4px"><span>Penguji</span><span class="na-tetap">${pg ? esc(pg) + " · " + esc(ng) : "belum diatur (Bag. Pengajaran: Data Santri)"}</span></div>
+      <div class="small muted" style="margin-top:4px">Nilai ujian yang diberikan penguji. Kode penguji tercetak di kolom Muhaffidh baris ini.</div></div>${abcd(s.id, b.id, "uq", isi.uq, dis)}</div>`; }
+  if (b.jenis === "daftar") body += b.butir.map((t, i) => `<div class="na-row"><div class="na-l"><span class="na-no">${i + 1 + g}.</span>${esc(t)}${b.tingkat ? ` <span class="pill">${b.tingkat[i]}</span>` : ""}</div>${abcd(s.id, b.id, "b" + i, isi["b" + i], dis)}</div>`).join("");
   if (b.capaian) { const lama = getNP(s.id, "hafalan")?.isi || {}, c = capaianDari({ baca_quran:isi, hafalan:lama }, s.hafalan), lu = teksLulus(lulusHafalan(s.kelas_id, s.id, S.pengaturan.semester, c));
-    body += `<div class="na-row"><div class="na-l"><span class="na-no">${b.butir.length + 1}.</span>Capaian hafalan sampai akhir semester ini${lu ? ` <span class="pill ${/^Lulus/.test(lu) ? "ok" : "warn"}">${lu}</span>` : ""}${s.hafalan ? `<div class="small muted" style="margin-top:4px">Terisi dari data Bagian Ketahfidhan (pencatatan terakhir 24 Nov 2026). Ubah bila ada setoran baru. Juz 30 diisi QS &amp; ayat; juz lain diisi kaca.</div>` : ""}</div>
+    body += `<div class="na-row"><div class="na-l"><span class="na-no">${b.butir.length + 1 + g}.</span>Capaian hafalan sampai akhir semester ini${lu ? ` <span class="pill ${/^Lulus/.test(lu) ? "ok" : "warn"}">${lu}</span>` : ""}${s.hafalan ? `<div class="small muted" style="margin-top:4px">Terisi dari data Bagian Ketahfidhan (pencatatan terakhir 24 Nov 2026). Ubah bila ada setoran baru. Juz 30 diisi QS &amp; ayat; juz lain diisi kaca.</div>` : ""}</div>
       <div class="na-k">${CAPAIAN.map(([kk, t, ph]) => `<div><span>${t}</span>${teksNA(s.id, b.id, kk, isi[kk] ?? lama[kk] ?? s.hafalan?.[kk], ph, dis, "120px")}</div>`).join("")}</div></div>
-      <div class="na-row"><div class="na-l"><span class="na-no">${b.butir.length + 2}.</span>Khatam bin Nazhar<div class="small muted" style="margin-top:4px">Berapa kali santri khatam membaca Al-Qur'an (bin nazhar) selama semester ini. Isi 0 bila belum khatam.</div>${isi.khatam == null || isi.khatam === "" ? `<div class="small" style="color:var(--danger);margin-top:4px;font-weight:600">⚠ Wajib diisi. Tekan + untuk mulai dari 0.</div>` : ""}</div>
+      <div class="na-row"><div class="na-l"><span class="na-no">${b.butir.length + 2 + g}.</span>Khatam bin Nazhar<div class="small muted" style="margin-top:4px">Berapa kali santri khatam membaca Al-Qur'an (bin nazhar) selama semester ini. Isi 0 bila belum khatam.</div>${isi.khatam == null || isi.khatam === "" ? `<div class="small" style="color:var(--danger);margin-top:4px;font-weight:600">⚠ Wajib diisi. Tekan + untuk mulai dari 0.</div>` : ""}</div>
       <div class="na-k"><div><span>Kali <b style="color:var(--danger)">*wajib</b></span><div class="stepper${isi.khatam == null || isi.khatam === "" ? " kosong" : ""}"><input id="khatam-${s.id}" type="text" inputmode="numeric" maxlength="2" value="${esc(isi.khatam ?? "")}" placeholder="" aria-label="Khatam bin Nazhar (kali)" ${dis} onchange="setKhatam('${s.id}','${b.id}',this.value.replace(/\D/g,'').slice(0,2))"><button type="button" aria-label="Kurangi" ${dis} onclick="setKhatam('${s.id}','${b.id}',null,-1)">−</button><button type="button" aria-label="Tambah" ${dis} onclick="setKhatam('${s.id}','${b.id}',null,1)">+</button></div></div></div></div>`; }
   if (b.jenis === "matriks") {
     body = barisNA(b, ppSantri(s)).map(([t, i], n) => `<div class="na-row m"><div class="na-l"><span class="na-no">${n + 1}.</span>${esc(t)}${b.rataBaris ? ` <span class="pill" id="na-rb-${i}">${rataPred(b.kolom.map((x, j) => isi[`b${i}k${j}`])) || "—"}</span>` : ""}</div>
@@ -1593,7 +1599,7 @@ function dataPesantren(s){
   return { jenis:"pesantren", santri:{ id:s.id, nama:s.nama, nis:s.nis || "", nisn:s.nisn || "" }, kelas:{ id:k.id, nama:k.nama, pp:k.pp }, kelas5:kelasOrg(k.id),
     penilai:{ bahasa:kb("bahasa"), ekskul:kb("ekskul"), keamanan:kb("keamanan"), peribadatan:kb("peribadatan"), kamar:km?.guru_kode || "", wali:k.wali_kode || "" },
     ta, semester:P.semester, tempat:P.tempat || "Bogor", tanggal:P.tanggal_raport || "",
-    kamar:km ? km.nama : "", waliAsuh:orang(km?.guru_kode), muhaffidh:hq ? { ...orang(hq.guru_kode), kode:hq.guru_kode } : null, pengasuh:orang(P.pengasuh_kode),
+    kamar:km ? km.nama : "", waliAsuh:orang(km?.guru_kode), muhaffidh:hq ? { ...orang(hq.guru_kode), kode:hq.guru_kode } : null, penguji:s.penguji_quran || "", pengasuh:orang(P.pengasuh_kode),
     waliKelas:orang(k.wali_kode), kepala:orang(P.kepala_kode), tglUjian:TGL_UJIAN_QURAN[SEM()] || "",
     isi, mi:s.mi || null, hafalan:s.hafalan || null, capaian:cp, lulus:lulusHafalan(k.id, s.id, P.semester, cp),
     kode:`RKP-${ta.replace(/^20(\d\d)\/20(\d\d)$/, "$1$2")}-S${P.semester}-${k.id.toUpperCase()}-${String(s.urutan || 0).padStart(2, "0")}` };
@@ -1654,12 +1660,13 @@ function teksCapaian(c){
   return [juz && "Juz " + b(juz), kaca && "Kaca " + b(kaca), su && "QS " + b(su) + (ay ? " ayat " + b(ay) : "")].filter(Boolean).join(" &nbsp;·&nbsp; ");
 }
 function tabelQuran(b, I = {}, d){
-  const kode = d.muhaffidh?.kode || "", n = b.butir.length, lu = teksLulus(d.lulus);
-  const rows = b.butir.map((t, i) => `<tr><td class="c">${i + 1}</td><td>${esc(t)}</td>${i === 0 ? `<td class="c" rowspan="${n}">${esc(kode)}</td>` : ""}<td class="c p">${predV(I["b" + i])}</td></tr>`).join("");
+  const kode = d.muhaffidh?.kode || "", n = b.butir.length, lu = teksLulus(d.lulus), pi = d.kelas?.pp === "Pi";
+  const rows = b.butir.map((t, i) => `<tr><td class="c">${i + 2}</td><td>${esc(t)}</td>${i === 0 ? `<td class="c" rowspan="${n}">${esc(kode)}</td>` : ""}<td class="c p">${predV(I["b" + i])}</td></tr>`).join("");
+  const uq = `<tr><td class="c">1</td><td>Ujian Al-Qur'an${d.tglUjian ? ` <span class="muted-p">(${esc(d.tglUjian)})</span>` : ""}</td><td class="c">${esc(d.penguji || "")}</td><td class="c p">${predV(I.uq)}</td></tr>`;
   return `<div class="sec">${b.huruf}. ${esc(b.judul)}</div><table class="na"><colgroup><col style="width:6%"><col><col style="width:15%"><col style="width:13%"></colgroup>
-    <tr><th>No</th><th>Komponen Penilaian</th><th>${d.kelas?.pp === "Pi" ? "Muhaffidhah" : "Muhaffidh"}</th><th>Predikat</th></tr>${rows}
-    <tr><td class="c">${n + 1}</td><td colspan="3">Capaian hafalan sampai akhir semester ini: &nbsp; ${teksCapaian(d.capaian || capaianDari(d.isi, d.hafalan))}${lu ? `<span class="ket-hf">${lu}</span>` : ""}</td></tr>
-    <tr><td class="c">${n + 2}</td><td colspan="3">Khatam bin Nazhar selama semester ini: &nbsp; <b>${I.khatam != null && I.khatam !== "" ? esc(I.khatam) : "...."}</b> kali</td></tr></table>`;
+    <tr><th>No</th><th>Komponen Penilaian</th><th>${pi ? "Muhaffidhah" : "Muhaffidh"}</th><th>Predikat</th></tr>${uq}${rows}
+    <tr><td class="c">${n + 2}</td><td colspan="3">Capaian hafalan sampai akhir semester ini: &nbsp; ${teksCapaian(d.capaian || capaianDari(d.isi, d.hafalan))}${lu ? `<span class="ket-hf">${lu}</span>` : ""}</td></tr>
+    <tr><td class="c">${n + 3}</td><td colspan="3">Khatam bin Nazhar selama semester ini: &nbsp; <b>${I.khatam != null && I.khatam !== "" ? esc(I.khatam) : "...."}</b> kali</td></tr></table>`;
 }
 function tabelMI(d){
   const top = d.mi?.top || [], urut = Object.fromEntries(top.map((x, i) => [x[0], i + 1])), skor = Object.fromEntries(top.map(x => [x[0], x[1]]));
@@ -1700,6 +1707,7 @@ function cekPesantren(kid){
     if (kurang.length) blok.push(`${b.chip || b.judul.replace(/ \(.*\)$/, "")} (${NA_OLEH[b.oleh]}): ${kurang.length} santri belum lengkap`); });
   const tk = ss.filter(s => !kelompokBy(s.kamar_id)); if (tk.length) warn.push(`Kamar / Wali Asuh belum diatur: ${tk.length} santri`);
   const th = ss.filter(s => !kelompokBy(s.halaqah_id)); if (th.length) warn.push(`Halaqah tahfizh belum diatur: ${th.length} santri`);
+  const tq = ss.filter(s => !s.penguji_quran); if (tq.length) warn.push(`Penguji Ujian Al-Qur'an belum diatur: ${tq.length} santri`);
   const tm = ss.filter(s => !s.mi?.top?.length); if (tm.length) warn.push(`Hasil tes MI belum ada: ${tm.length} santri`);
   const tn = ss.filter(s => !s.nis); if (tn.length) warn.push(`NIS belum diisi: ${tn.length} santri`);
   if (!S.pengaturan.tanggal_raport) warn.push("Tanggal raport belum diisi (Pengaturan)");
@@ -1747,7 +1755,7 @@ function contohPesantren(st, ss, profNama, persen, r, rnd, sem){
       if (b.id === (i % 3 ? "praktik" : "project")) return;   // tiap santri: Project Work ATAU Kegiatan Praktik
       const isi = {};
       if (b.jenis === "daftar" || b.jenis === "hafalan") b.butir.forEach((x, j) => isi["b" + j] = pil(b.id === "baca_quran" && j < 2 ? Math.max(0, base - 1) : base));
-      if (b.id === "baca_quran") isi.khatam = String(Math.floor(rnd() * 3));
+      if (b.id === "baca_quran") { isi.khatam = String(Math.floor(rnd() * 3)); isi.uq = pil(base); }
       if (b.jenis === "matriks") {
         const ada = barisNA(b, s.kelas_id.endsWith("Pi") ? "Pi" : "Pa").map(([x, j]) => j);
         const pilih = b.opsional ? new Set(ada.filter(() => rnd() < .35)) : null;
@@ -2402,9 +2410,10 @@ function vSantri(){
   const f = ui.santriKelas, list = S.santri.filter(s => f === "semua" || s.kelas_id === f).sort((a, b) => (kelasBy(a.kelas_id)?.urutan || 0) - (kelasBy(b.kelas_id)?.urutan || 0) || (a.urutan || 0) - (b.urutan || 0));
   const inp = (s, k, w, extra = "") => `<input style="width:${w}" value="${esc(s[k] ?? "")}" ${extra} onchange="ubahSantri('${s.id}','${k}',this.value)">`;
   const kel = (s, f, jenis) => `<select onchange="ubahSantri('${s.id}','${f}',this.value)"><option value="">—</option>${(S.kelompok || []).filter(k => k.jenis === jenis && k.pp === s.pp).sort((a, b) => a.urutan - b.urutan).map(k => `<option value="${k.id}" ${k.id === s[f] ? "selected" : ""}>${esc(k.nama)}</option>`).join("")}</select>`;
+  const pgj = s => `<select title="Penguji Ujian Al-Qur'an (kode guru)" onchange="ubahSantri('${s.id}','penguji_quran',this.value)"><option value="">—</option>${S.guru.filter(g => g.pp === s.pp).sort((a, b) => a.kode.localeCompare(b.kode)).map(g => `<option value="${g.kode}" ${g.kode === s.penguji_quran ? "selected" : ""}>${g.kode} · ${esc(namaPendek(g.kode))}</option>`).join("")}</select>`;
   const mi = s => s.mi?.top?.length ? `<span class="small" title="Hasil tes MI ${esc(s.mi.tahun || "")}">${s.mi.top.map(x => esc(x[0]) + " " + x[1]).join(", ")}</span>` : '<span class="small muted">—</span>';
   const rows = list.map(s => `<tr style="${s.aktif === false ? "opacity:.5" : ""}"><td>${inp(s, "urutan", "48px", 'inputmode="numeric"')}</td><td>${inp(s, "nama", "210px")}</td><td>${inp(s, "nama_ar", "210px", 'dir="rtl" class="ar"')}</td>
-    <td>${inp(s, "nis", "150px")}</td><td>${inp(s, "nisn", "110px", 'inputmode="numeric"')}</td><td>${kel(s, "kamar_id", "kamar")}</td><td>${kel(s, "halaqah_id", "halaqah")}</td><td style="min-width:170px">${mi(s)}</td>
+    <td>${inp(s, "nis", "150px")}</td><td>${inp(s, "nisn", "110px", 'inputmode="numeric"')}</td><td>${kel(s, "kamar_id", "kamar")}</td><td>${kel(s, "halaqah_id", "halaqah")}</td><td>${pgj(s)}</td><td style="min-width:170px">${mi(s)}</td>
     <td><select onchange="ubahSantri('${s.id}','kelas_id',this.value)">${urutKelas().map(k => `<option value="${k.id}" ${k.id === s.kelas_id ? "selected" : ""}>${esc(k.nama)}</option>`).join("")}</select></td>
     <td class="c"><input type="checkbox" ${s.aktif !== false ? "checked" : ""} onchange="ubahSantri('${s.id}','aktif',this.checked)"></td></tr>`).join("");
   return `<div class="toolbar"><h2 style="margin:0;flex:1">Data Santri</h2><label>Tampilkan <select onchange="ui.santriKelas=this.value;render()"><option value="semua">Semua kelas</option>${urutKelas().map(k => `<option value="${k.id}" ${k.id === f ? "selected" : ""}>${esc(k.nama)}</option>`).join("")}</select></label>
@@ -2413,7 +2422,7 @@ function vSantri(){
     ${f !== "semua" ? `<div class="toolbar"><span class="small muted">Atur sekaligus untuk ${list.length} santri yang tampil:</span>
       <select id="massKamar"><option value="">Kamar…</option>${(S.kelompok || []).filter(k => k.jenis === "kamar" && k.pp === kelasBy(f)?.pp).map(k => `<option value="${k.id}">${esc(k.nama)}</option>`).join("")}</select><button class="btn sec sm" onclick="aturMassal('kamar_id','massKamar')">Terapkan kamar</button>
       <select id="massHalaqah"><option value="">Halaqah…</option>${(S.kelompok || []).filter(k => k.jenis === "halaqah" && k.pp === kelasBy(f)?.pp).map(k => `<option value="${k.id}">${esc(k.nama)}</option>`).join("")}</select><button class="btn sec sm" onclick="aturMassal('halaqah_id','massHalaqah')">Terapkan halaqah</button></div>` : ""}
-    <div class="wrap-x"><table class="grid"><thead><tr><th>Urut</th><th>Nama</th><th>Nama Arab</th><th>NIS</th><th>NISN</th><th>Kamar (Wali Asuh)</th><th>Halaqah Tahfizh</th><th>Hasil tes MI</th><th>Kelas</th><th class="c">Aktif</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    <div class="wrap-x"><table class="grid"><thead><tr><th>Urut</th><th>Nama</th><th>Nama Arab</th><th>NIS</th><th>NISN</th><th>Kamar (Wali Asuh)</th><th>Halaqah Tahfizh</th><th>Penguji Ujian Qur'an</th><th>Hasil tes MI</th><th>Kelas</th><th class="c">Aktif</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function ubahSantri(id, k, v){
   const s = S.santri.find(x => x.id === id), row = { ...bersih(s) };
