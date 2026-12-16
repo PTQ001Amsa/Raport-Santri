@@ -1383,7 +1383,7 @@ function statusNA(b, s){   // "ok" | "sebagian" | "kosong"
   if (b.jenis === "baris") return Array.from({ length:b.maks }, (x, i) => i).some(i => b.teks.every(c => isi[`r${i}_${c.k}`]) && PRED4.includes(isi[`r${i}_p`])) ? "ok" : "sebagian";
   if (b.opsional) return "ok";
   const n = k.filter(x => PRED4.includes(isi[x])).length;
-  return n === k.length && (b.id !== "baca_quran" || (isi.khatam != null && isi.khatam !== "" && PRED4.includes(isi.uq))) ? "ok" : "sebagian";
+  return n === k.length && (b.id !== "baca_quran" || (isi.khatam != null && isi.khatam !== "" && nilaiUQ(isi.uq) != null)) ? "ok" : "sebagian";
 }
 /* bagian yang boleh dilihat / diisi akun ini */
 function naBagianAkun(){
@@ -1463,7 +1463,7 @@ function panelNA(b, s){
     body += `<div class="na-row"><div class="na-l"><span class="na-no">1.</span><b>Ujian Al-Qur'an</b> <span class="pill">semester ini</span>
       <div class="na-x" style="margin-top:6px"><span>Tanggal ujian</span><span class="na-tetap">${esc(tglUjianQuran() || "—")}</span></div>
       <div class="na-x" style="margin-top:4px"><span>Penguji</span><span class="na-tetap">${pg ? esc(pg) + " · " + esc(ng) : "belum diatur (Bag. Pengajaran: Data Santri)"}</span></div>
-      <div class="small muted" style="margin-top:4px">Nilai ujian yang diberikan penguji. Kode penguji tercetak di kolom Muhaffidh baris ini.</div></div>${abcd(s.id, b.id, "uq", isi.uq, dis)}</div>`; }
+      <div class="small muted" style="margin-top:4px">Nilai ujian yang diberikan penguji. Kode penguji tercetak di kolom Muhaffidh baris ini.</div></div><div class="na-k"><div><span>Nilai (0–100) <b style="color:var(--danger)">*wajib</b></span><input id="uq-${s.id}" class="na-t" style="width:90px;text-align:center${nilaiUQ(isi.uq) == null ? ";border-color:var(--danger)" : ""}" type="text" inputmode="numeric" maxlength="3" value="${esc(isi.uq ?? "")}" aria-label="Nilai Ujian Al-Qur'an (0–100)" ${dis} onchange="setUQ('${s.id}','${b.id}',this)"></div></div></div>`; }
   if (b.jenis === "daftar") body += b.butir.map((t, i) => `<div class="na-row"><div class="na-l"><span class="na-no">${i + 1 + g}.</span>${esc(t)}${b.tingkat ? ` <span class="pill">${b.tingkat[i]}</span>` : ""}</div>${abcd(s.id, b.id, "b" + i, isi["b" + i], dis)}</div>`).join("");
   if (b.capaian) { const lama = getNP(s.id, "hafalan")?.isi || {}, c = capaianDari({ baca_quran:isi, hafalan:lama }, s.hafalan), lu = teksLulus(lulusHafalan(s.kelas_id, s.id, S.pengaturan.semester, c));
     body += `<div class="na-row"><div class="na-l"><span class="na-no">${b.butir.length + 1 + g}.</span>Capaian hafalan sampai akhir semester ini${lu ? ` <span class="pill ${/^Lulus/.test(lu) ? "ok" : "warn"}">${lu}</span>` : ""}${s.hafalan ? `<div class="small muted" style="margin-top:4px">Terisi dari data Bagian Ketahfidhan (pencatatan terakhir 24 Nov 2026). Ubah bila ada setoran baru. Juz 30 diisi QS &amp; ayat; juz lain diisi kaca.</div>` : ""}</div>
@@ -1569,6 +1569,11 @@ function setKhatam(sid, bag, val, d){   // stepper Khatam bin Nazhar (0–99)
   inp.value = v ?? ""; inp.parentElement.classList.toggle("kosong", v == null);
   setNA(sid, bag, "khatam", v, inp); render();
 }
+const nilaiUQ = v => v != null && /^\d{1,3}$/.test(String(v)) && +v <= 100 ? +v : null;   // nilai ujian Al-Qur'an: angka 0–100
+function setUQ(sid, bag, inp){
+  let v = inp.value.replace(/\D/g, "").slice(0, 3); if (v !== "") v = String(Math.min(100, +v));
+  inp.value = v; inp.classList.toggle("kosong", v === ""); setNA(sid, bag, "uq", v === "" ? null : v, inp); render();
+}
 function setNA(sid, bag, key, val, el){
   const s = S.santri.find(x => x.id === sid), b = naBy(bag); if (!bolehIsiNA(b, s)) return;
   const cur = getNP(sid, bag), isi = { ...(cur?.isi || {}) };
@@ -1662,9 +1667,9 @@ function teksCapaian(c){
 function tabelQuran(b, I = {}, d){
   const kode = d.muhaffidh?.kode || "", n = b.butir.length, lu = teksLulus(d.lulus), pi = d.kelas?.pp === "Pi";
   const rows = b.butir.map((t, i) => `<tr><td class="c">${i + 2}</td><td>${esc(t)}</td>${i === 0 ? `<td class="c" rowspan="${n}">${esc(kode)}</td>` : ""}<td class="c p">${predV(I["b" + i])}</td></tr>`).join("");
-  const uq = `<tr><td class="c">1</td><td>Ujian Al-Qur'an${d.tglUjian ? ` <span class="muted-p">(${esc(d.tglUjian)})</span>` : ""}</td><td class="c">${esc(d.penguji || "")}</td><td class="c p">${predV(I.uq)}</td></tr>`;
+  const uq = `<tr><td class="c">1</td><td>Ujian Al-Qur'an${d.tglUjian ? ` <span class="muted-p">(${esc(d.tglUjian)})</span>` : ""}</td><td class="c">${esc(d.penguji || "")}</td><td class="c p">${nilaiUQ(I.uq) ?? "—"}</td></tr>`;
   return `<div class="sec">${b.huruf}. ${esc(b.judul)}</div><table class="na"><colgroup><col style="width:6%"><col><col style="width:15%"><col style="width:13%"></colgroup>
-    <tr><th>No</th><th>Komponen Penilaian</th><th>${pi ? "Muhaffidhah" : "Muhaffidh"}</th><th>Predikat</th></tr>${uq}${rows}
+    <tr><th>No</th><th>Komponen Penilaian</th><th>${pi ? "Muhaffidhah" : "Muhaffidh"}</th><th>Nilai/Predikat</th></tr>${uq}${rows}
     <tr><td class="c">${n + 2}</td><td colspan="3">Capaian hafalan sampai akhir semester ini: &nbsp; ${teksCapaian(d.capaian || capaianDari(d.isi, d.hafalan))}${lu ? `<span class="ket-hf">${lu}</span>` : ""}</td></tr>
     <tr><td class="c">${n + 3}</td><td colspan="3">Khatam bin Nazhar selama semester ini: &nbsp; <b>${I.khatam != null && I.khatam !== "" ? esc(I.khatam) : "...."}</b> kali</td></tr></table>`;
 }
@@ -1755,7 +1760,7 @@ function contohPesantren(st, ss, profNama, persen, r, rnd, sem){
       if (b.id === (i % 3 ? "praktik" : "project")) return;   // tiap santri: Project Work ATAU Kegiatan Praktik
       const isi = {};
       if (b.jenis === "daftar" || b.jenis === "hafalan") b.butir.forEach((x, j) => isi["b" + j] = pil(b.id === "baca_quran" && j < 2 ? Math.max(0, base - 1) : base));
-      if (b.id === "baca_quran") { isi.khatam = String(Math.floor(rnd() * 3)); isi.uq = pil(base); }
+      if (b.id === "baca_quran") { isi.khatam = String(Math.floor(rnd() * 3)); isi.uq = String(Math.min(100, 66 + Math.round(rnd() * 28) + base * 2)); }
       if (b.jenis === "matriks") {
         const ada = barisNA(b, s.kelas_id.endsWith("Pi") ? "Pi" : "Pa").map(([x, j]) => j);
         const pilih = b.opsional ? new Set(ada.filter(() => rnd() < .35)) : null;
