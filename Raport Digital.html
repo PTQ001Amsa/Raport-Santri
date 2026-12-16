@@ -432,7 +432,7 @@ input.na-t{max-width:100%}
 .rp-page .muted-p{font-weight:400;color:var(--p-mute2)}
 .rp-page .ttd .kecil{font-size:7.5pt;font-weight:400}
 .rp-page.na-page .ttd{margin-top:3mm;row-gap:1mm}
-.rp-page.na-page .ttd .ruang{height:10mm}
+.rp-page.na-page .ttd .ruang{height:14mm}
 .rp-page.na-page .ttd .bawah{margin-top:1mm}
 #print-area{display:none}
 @page{size:215mm 330mm;margin:0}
@@ -1060,7 +1060,7 @@ function dataContoh(){
   const st = stateDariSeed(); let seed = 7;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const r = (a, b) => Math.round(a + rnd() * (b - a));
-  const cap = (x, lo = 0) => Math.max(lo, Math.min(100, x));
+  const cap = (x, lo = 0) => Math.max(lo, Math.min(99, x));
   const MAH = new Set(["tajwid","khat","insya","imla","muhadatsah","mutholaah","mahfuzhat","b_inggris","conversation","b_indo","tik"]);
   st.kelas_mapel.forEach(k => { k.hanya_maharah = MAPEL_PRAKTIK.has(k.mapel_id); k.pakai_maharah = MAH.has(k.mapel_id) || k.hanya_maharah; });
   const sem = `${st.pengaturan.tahun_ajaran}-${st.pengaturan.semester}`;
@@ -1463,7 +1463,7 @@ function panelNA(b, s){
     body += `<div class="na-row"><div class="na-l"><span class="na-no">1.</span><b>Ujian Al-Qur'an</b> <span class="pill">semester ini</span>
       <div class="na-x" style="margin-top:6px"><span>Tanggal ujian</span><span class="na-tetap">${esc(tglUjianQuran() || "—")}</span></div>
       <div class="na-x" style="margin-top:4px"><span>Penguji</span><span class="na-tetap">${pg ? esc(pg) + " · " + esc(ng) : "belum diatur (Bag. Pengajaran: Data Santri)"}</span></div>
-      <div class="small muted" style="margin-top:4px">Nilai ujian yang diberikan penguji. Kode penguji tercetak di kolom Muhaffidh baris ini.</div></div><div class="na-k"><div><span>Nilai (0–100) <b style="color:var(--danger)">*wajib</b></span><input id="uq-${s.id}" class="na-t" style="width:90px;text-align:center${nilaiUQ(isi.uq) == null ? ";border-color:var(--danger)" : ""}" type="text" inputmode="numeric" maxlength="3" value="${esc(isi.uq ?? "")}" aria-label="Nilai Ujian Al-Qur'an (0–100)" ${dis} onchange="setUQ('${s.id}','${b.id}',this)"></div></div></div>`; }
+      <div class="small muted" style="margin-top:4px">Nilai ujian yang diberikan penguji. Kode penguji tercetak di kolom Muhaffidh baris ini.</div></div><div class="na-k"><div><input id="uq-${s.id}" class="na-t" style="width:90px;text-align:center${nilaiUQ(isi.uq) == null ? ";border-color:var(--danger)" : ""}" type="text" inputmode="numeric" maxlength="3" value="${esc(isi.uq ?? "")}" aria-label="Nilai Ujian Al-Qur'an (0–100)" ${dis} onchange="setUQ('${s.id}','${b.id}',this)"></div></div></div>`; }
   if (b.jenis === "daftar") body += b.butir.map((t, i) => `<div class="na-row"><div class="na-l"><span class="na-no">${i + 1 + g}.</span>${esc(t)}${b.tingkat ? ` <span class="pill">${b.tingkat[i]}</span>` : ""}</div>${abcd(s.id, b.id, "b" + i, isi["b" + i], dis)}</div>`).join("");
   if (b.capaian) { const lama = getNP(s.id, "hafalan")?.isi || {}, c = capaianDari({ baca_quran:isi, hafalan:lama }, s.hafalan), lu = teksLulus(lulusHafalan(s.kelas_id, s.id, S.pengaturan.semester, c));
     body += `<div class="na-row"><div class="na-l"><span class="na-no">${b.butir.length + 1 + g}.</span>Capaian hafalan sampai akhir semester ini${lu ? ` <span class="pill ${/^Lulus/.test(lu) ? "ok" : "warn"}">${lu}</span>` : ""}${s.hafalan ? `<div class="small muted" style="margin-top:4px">Terisi dari data Bagian Ketahfidhan (pencatatan terakhir 24 Nov 2026). Ubah bila ada setoran baru. Juz 30 diisi QS &amp; ayat; juz lain diisi kaca.</div>` : ""}</div>
@@ -1569,9 +1569,10 @@ function setKhatam(sid, bag, val, d){   // stepper Khatam bin Nazhar (0–99)
   inp.value = v ?? ""; inp.parentElement.classList.toggle("kosong", v == null);
   setNA(sid, bag, "khatam", v, inp); render();
 }
-const nilaiUQ = v => v != null && /^\d{1,3}$/.test(String(v)) && +v <= 100 ? +v : null;   // nilai ujian Al-Qur'an: angka 0–100
+const nilaiUQ = v => v != null && /^\d{1,2}$/.test(String(v)) ? +v : null;   // nilai ujian Al-Qur'an: angka bulat
 function setUQ(sid, bag, inp){
-  let v = inp.value.replace(/\D/g, "").slice(0, 3); if (v !== "") v = String(Math.min(100, +v));
+  let v = inp.value.replace(/\D/g, "").slice(0, 3);
+  if (v !== "" && +v > 99) { alert("Nilai maksimal adalah 99."); v = getNP(sid, bag)?.isi?.uq ?? ""; }
   inp.value = v; inp.classList.toggle("kosong", v === ""); setNA(sid, bag, "uq", v === "" ? null : v, inp); render();
 }
 function setNA(sid, bag, key, val, el){
@@ -1760,7 +1761,7 @@ function contohPesantren(st, ss, profNama, persen, r, rnd, sem){
       if (b.id === (i % 3 ? "praktik" : "project")) return;   // tiap santri: Project Work ATAU Kegiatan Praktik
       const isi = {};
       if (b.jenis === "daftar" || b.jenis === "hafalan") b.butir.forEach((x, j) => isi["b" + j] = pil(b.id === "baca_quran" && j < 2 ? Math.max(0, base - 1) : base));
-      if (b.id === "baca_quran") { isi.khatam = String(Math.floor(rnd() * 3)); isi.uq = String(Math.min(100, 66 + Math.round(rnd() * 28) + base * 2)); }
+      if (b.id === "baca_quran") { isi.khatam = String(Math.floor(rnd() * 3)); isi.uq = String(Math.min(99, 66 + Math.round(rnd() * 28) + base * 2)); }
       if (b.jenis === "matriks") {
         const ada = barisNA(b, s.kelas_id.endsWith("Pi") ? "Pi" : "Pa").map(([x, j]) => j);
         const pilih = b.opsional ? new Set(ada.filter(() => rnd() < .35)) : null;
@@ -2166,9 +2167,10 @@ function panelNilai(km, ss, lock){
     <div class="note info small">Ketik nilai lalu tekan <b>Enter</b> untuk turun ke santri berikutnya. Bisa juga <b>menempel satu kolom nilai</b> sekaligus dari Excel/WhatsApp (urutan sama seperti daftar ini)${U && M ? "; tempel dua kolom (Ulum ⇥ Maharah) juga bisa" : ""}. Tersimpan otomatis.</div>
     <div class="wrap-x tcards"><table class="grid"><thead><tr><th class="c">No</th><th>Nama santri</th>${U ? `<th class="c">${q ? "Nilai Ujian" : "Ulum"}</th>` : ""}${M ? `<th class="c">Maharah${U ? "" : " (praktik)"}</th>` : ""}<th class="c">Nilai Akhir</th></tr></thead><tbody>${rows}</tbody></table></div>${dis ? "" : barSimpan({ t:"nilai", kid:km.kelas_id, mid:km.mapel_id })}</div>`;
 }
-function bacaAngka(v){ v = String(v).trim().replace(",", "."); if (v === "") return { ok:true, v:null }; const x = Number(v); return (isNaN(x) || x < 0 || x > 100) ? { ok:false } : { ok:true, v:Math.round(x * 100) / 100 }; }
+function bacaAngka(v){ v = String(v).trim().replace(",", "."); if (v === "") return { ok:true, v:null }; const x = Number(v); return (isNaN(x) || x < 0) ? { ok:false } : x > 99 ? { ok:false, maks:true } : { ok:true, v:Math.round(x * 100) / 100 }; }
 function ubahNilai(el){
-  const r = bacaAngka(el.value); el.classList.toggle("bad", !r.ok); if (!r.ok) return tanda(el, false, "Nilai harus 0–100");
+  const r = bacaAngka(el.value); if (r.maks) { alert("Nilai maksimal adalah 99."); const sebelum = getN(el.dataset.sid, ui.mapel)?.[el.dataset.f]; el.value = sebelum ?? ""; el.classList.remove("bad"); return; }
+  el.classList.toggle("bad", !r.ok); if (!r.ok) return tanda(el, false, "Isi dengan angka");
   const sid = el.dataset.sid, mid = ui.mapel, sem = SEM(), cur = getN(sid, mid) || { semester:sem, santri_id:sid, mapel_id:mid, ulum:null, maharah:null };
   const row = { semester:sem, santri_id:sid, mapel_id:mid, ulum:cur.ulum ?? null, maharah:cur.maharah ?? null, [el.dataset.f]:r.v };
   if (row.ulum == null && row.maharah == null) { if (getN(sid, mid)) hapus("nilai", row); } else simpan("nilai", row);
@@ -2223,9 +2225,11 @@ function vAkhlak(){
 }
 function rowRapor(sid){ const sem = SEM(); return { semester:sem, santri_id:sid, sakit:0, izin:0, alpa:0, ibadah:null, suluk:null, sosial:null, nazhafah:null, deskripsi:{}, tanbih_ar:null, tanbih_id:null, ...bersih(getR(sid) || {}) }; }
 function ubahRapor(el){
-  const f = el.dataset.f, v = String(el.value).trim(), batas = ["sakit","izin","alpa"].includes(f) ? 366 : 100;
-  const x = v === "" ? null : Number(v), ok = x === null || (Number.isInteger(x) && x >= 0 && x <= batas);
-  el.classList.toggle("bad", !ok); if (!ok) return tanda(el, false, batas === 100 ? "Nilai harus 0–100" : "Isi jumlah hari (angka bulat)");
+  const f = el.dataset.f, v = String(el.value).trim(), batas = ["sakit","izin","alpa"].includes(f) ? 366 : 99;
+  const x = v === "" ? null : Number(v);
+  if (batas === 99 && x != null && x > 99) { alert("Nilai maksimal adalah 99."); el.value = getR(el.dataset.sid)?.[f] ?? ""; el.classList.remove("bad"); return; }
+  const ok = x === null || (Number.isInteger(x) && x >= 0 && x <= batas);
+  el.classList.toggle("bad", !ok); if (!ok) return tanda(el, false, batas === 99 ? "Isi dengan angka bulat" : "Isi jumlah hari (angka bulat)");
   const row = rowRapor(el.dataset.sid); row[f] = x === null && ["sakit","izin","alpa"].includes(f) ? 0 : x; simpan("rapor", row);
   const p = $(`#pr-${el.dataset.sid}-${f}`); if (p) p.textContent = predikat(x) || "";
   kilat(el);
