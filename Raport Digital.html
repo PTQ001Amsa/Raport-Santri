@@ -613,6 +613,8 @@ const PANGGILAN = { BN:"Hasbi", AA:"Alfarisi", AH:"Hilda", NA:"Nur Ainabillah", 
 const panggil = kode => { const g = (SEED.guru || []).find(x => x.kode === kode); if (!g) return kode;
   return (g.pp === "Pi" ? "Usth. " : "Ust. ") + (PANGGILAN[kode] || g.nama.replace(/^(Muhammad|Moh\.?|M\.)\s+/, "").split(/[\s,]/)[0]); };
 /* guru tiap bagian (Struktur Pesantren 2026–2027) */
+const KYAI = ["AM","AT","ZB"];   // akun Majelis Kyai (pimpinan@) dipakai bersama oleh tiga kyai
+const NAMA_KYAI = { AM:"KH. Drs. M. Aminullah Tsamud", AT:"KH. Drs. Ahmadie Thaha, M.Si.", ZB:"KH. Drs. Zubaidi, MM" };   // nama lengkap + gelar (sama dengan tabel guru)
 const BAGIAN_GURU = { bahasa:["NH","NS","RV"], ekskul:["IM","AF","AH"], keamanan:["AA","RH"], peribadatan:["IL","AZ","NA"] };
 /* kode guru bagian sesuai putra/putri kelas: kelas putra -> ustadz, kelas putri -> ustadzah */
 const guruBagian = (bag, pp) => (BAGIAN_GURU[bag] || []).filter(k => (((typeof S !== "undefined" && S?.guru) || SEED.guru || []).find(g => g.kode === k)?.pp || "Pa") === pp);
@@ -954,25 +956,48 @@ function viewLogin(){
 /* ---------- Lupa PIN: pemilik akun meminta, Bagian Pengajaran memproses (Pengaturan) ---------- */
 const K_PINDEMO = "raportDigital.demoPin";
 const pinDemo = () => { try { return JSON.parse(localStorage.getItem(K_PINDEMO)) || []; } catch(e){ return []; } };
+/* ringkasan perangkat pemohon (OS, model HP bila browser memberikannya, browser, layar) — membantu mengenali siapa yang meminta */
+async function infoPerangkat(){
+  const p = [], ua = navigator.userAgent;
+  try {
+    const u = navigator.userAgentData;
+    if (u?.getHighEntropyValues) {
+      const h = await u.getHighEntropyValues(["model", "platformVersion", "fullVersionList"]);
+      p.push(/windows/i.test(u.platform) ? u.platform : [u.platform, h.platformVersion && h.platformVersion.split(".")[0]].filter(Boolean).join(" "));   // versi Windows dari browser tidak akurat
+      if (h.model) p.push("model " + h.model);
+      const b = (h.fullVersionList || []).find(x => !/not.?a.?brand|chromium/i.test(x.brand)); if (b) p.push(b.brand.replace(/^Google /, "") + " " + b.version.split(".")[0]);
+    } else {
+      const i = ua.match(/(iPhone|iPad); CPU[^)]*? OS ([\d_]+)/); p.push(i ? `${i[1]} iOS ${i[2].replace(/_/g, ".")}` : navigator.platform);
+      const s = ua.match(/(Safari|Firefox|CriOS|FxiOS|EdgiOS)\/([\d.]+)/); if (s) p.push(s[1] + " " + s[2].split(".")[0]);
+    }
+  } catch(e){}
+  p.push(`layar ${screen.width}×${screen.height} @${devicePixelRatio}x`);
+  return p.filter(Boolean).join(" · ").slice(0, 200);
+}
 function bukaLupaPin(){
   const a = AKUN.find(x => x.id === $("#akun").value), d = $("#dlg");
   d.innerHTML = `<div class="dlg-h"><h3>Lupa PIN?</h3><button class="btn sec sm" onclick="$('#dlg').close()">Tutup</button></div>
     <div class="dlg-b"><p style="margin:0 0 8px">Kirim permintaan atur ulang PIN untuk akun <b>${esc(a.label)}</b> ke Bagian Pengajaran.</p>
       <div class="note info small">Setelah permintaan diterima, Bagian Pengajaran akan memberi Anda <b>PIN sementara</b> secara langsung (bukan lewat aplikasi). Saat masuk dengan PIN sementara, Anda wajib membuat PIN baru.</div>
-      <label class="small" style="display:block;font-weight:600;margin:10px 0 4px" for="lupaCat">Pesan untuk Bagian Pengajaran (boleh dikosongkan)</label>
-      <input id="lupaCat" maxlength="200" style="width:100%" placeholder="mis. nama dan nomor WA yang bisa dihubungi">
+      ${a.role === "pembaca" ? `<label class="small" style="display:block;font-weight:600;margin:10px 0 4px" for="lupaNama">Siapa yang meminta? <span style="color:var(--danger)">*wajib</span></label>
+      <select id="lupaNama" style="width:100%"><option value="">— pilih nama Anda —</option>${KYAI.map(k => `<option>${esc(NAMA_KYAI[k])}</option>`).join("")}</select>
+      <label class="small" style="display:block;font-weight:600;margin:10px 0 4px" for="lupaCat">Pesan tambahan (boleh dikosongkan)</label>`
+      : `<label class="small" style="display:block;font-weight:600;margin:10px 0 4px" for="lupaCat">Pesan untuk Bagian Pengajaran (boleh dikosongkan)</label>`}
+      <input id="lupaCat" maxlength="150" style="width:100%" placeholder="mis. nama dan nomor WA yang bisa dihubungi">
       <div class="small" id="lupaMsg" style="min-height:20px;margin-top:8px"></div></div>
     <div class="dlg-f"><button class="btn" id="lupaBtn" onclick="kirimLupaPin('${a.id}')">Kirim permintaan</button></div>`;
   d.showModal();
 }
 async function kirimLupaPin(id){
-  const a = AKUN.find(x => x.id === id), cat = $("#lupaCat").value.trim(), m = $("#lupaMsg"), b = $("#lupaBtn");
+  const a = AKUN.find(x => x.id === id), m = $("#lupaMsg"), b = $("#lupaBtn"), nm = $("#lupaNama")?.value || "";
+  if (a.role === "pembaca" && !nm) { m.style.color = "var(--danger)"; m.textContent = "Pilih nama Anda dulu."; return; }
+  const cat = ((nm ? "Pemohon: " + nm + (($("#lupaCat").value.trim()) ? " — " : "") : "") + $("#lupaCat").value.trim()).slice(0, 200);
   b.disabled = true; b.textContent = "Mengirim…";
   try {
-    let hasil;
+    let hasil; const perangkat = await infoPerangkat();
     if (!SERVER_SIAP) { const L = pinDemo(); hasil = L.some(x => x.email === a.email && x.status === "menunggu") ? "sudah" : "ok";
-      if (hasil === "ok") { L.push({ id:Date.now(), email:a.email, catatan:cat || null, dibuat_at:new Date().toISOString(), status:"menunggu" }); localStorage.setItem(K_PINDEMO, JSON.stringify(L)); } }
-    else { const r = await fetch(SB_URL + "/rest/v1/rpc/minta_pin", { method:"POST", headers:{ apikey:SB_KEY, Authorization:"Bearer " + SB_KEY, "Content-Type":"application/json" }, body:JSON.stringify({ p_email:a.email, p_catatan:cat || null }) });
+      if (hasil === "ok") { L.push({ id:Date.now(), email:a.email, catatan:cat || null, perangkat, dibuat_at:new Date().toISOString(), status:"menunggu" }); localStorage.setItem(K_PINDEMO, JSON.stringify(L)); } }
+    else { const r = await fetch(SB_URL + "/rest/v1/rpc/minta_pin", { method:"POST", headers:{ apikey:SB_KEY, Authorization:"Bearer " + SB_KEY, "Content-Type":"application/json" }, body:JSON.stringify({ p_email:a.email, p_catatan:cat || null, p_perangkat:perangkat }) });
       if (!r.ok) throw new Error(pesanServer(new Error(await r.text()))); hasil = await r.json(); }
     m.style.color = "var(--success)";
     m.innerHTML = hasil === "sudah" ? "Permintaan untuk akun ini sudah ada dan sedang menunggu. Silakan hubungi Bagian Pengajaran." : "✓ Permintaan terkirim. Silakan hubungi Bagian Pengajaran untuk menerima PIN sementara.";
@@ -2640,7 +2665,8 @@ function kartuPermintaanPin(){
   const L = (S.permintaan_pin || []).filter(x => x.status === "menunggu" && x.email !== sesi.email);
   const baris = L.map(x => { const w = wib(x.dibuat_at), a = AKUN.find(y => y.email === x.email);
     return `<div class="pin-req"><div style="flex:1;min-width:200px"><b>${esc(a?.label || x.email)}</b>${a ? `<div class="small muted">${esc(lingkupDari(a) || "")}</div>` : ""}
-        <div class="small muted">Diminta ${HARI_ID[w.hari]}, ${w.d} ${BLN_ID[w.m]} ${w.y} · ${w.jam} WIB${x.catatan ? ` · “${esc(x.catatan)}”` : ""}</div></div>
+        <div class="small muted">Diminta ${HARI_ID[w.hari]}, ${w.d} ${BLN_ID[w.m]} ${w.y} · ${w.jam} WIB${x.catatan ? ` · “${esc(x.catatan)}”` : ""}</div>
+        ${x.perangkat || x.agen ? `<div class="small muted">Perangkat: ${esc(x.perangkat || "—")}${x.agen ? `<br><span style="word-break:break-all">${esc(x.agen)}</span>` : ""}</div>` : ""}</div>
       <div class="toolbar" style="margin:0"><button class="btn sm" onclick="beriPinAcak('${x.email}')">Beri PIN acak</button>
         <button class="btn sec sm" onclick="tolakPin('${x.email}')">Tolak</button></div></div>`; }).join("");
   const blok = (S.akun_diblokir || []).map(x => { const a = AKUN.find(y => y.email === x.email);
@@ -2662,10 +2688,11 @@ const pinAcak = () => { let p; do { p = String(Math.floor(100000 + Math.random()
 /* penerima PIN: guru pemilik akun; akun bagian (Bahasa/Ekskul) punya beberapa guru, admin memilih */
 function penerimaPin(email){
   const a = AKUN.find(x => x.email === email), p = pemilikAkun(a);
-  return p ? [p] : a?.role === "bagian" ? (BAGIAN_GURU[a.bagian] || []) : [];
+  return p ? [p] : a?.role === "bagian" ? (BAGIAN_GURU[a.bagian] || []) : a?.role === "pembaca" ? KYAI : [];
 }
+const namaLengkapGuru = k => guruBy(k)?.nama || SEED.guru.find(g => g.kode === k)?.nama || NAMA_KYAI[k] || k;
 function pesanPinWA(kode, nama, pin){
-  return `Assalamu'alaikum warahmatullah, ${panggil(kode)}.
+  return `Assalamu'alaikum warahmatullah, ${(KYAI.includes(kode) ? namaLengkapGuru(kode) : panggil(kode)).replace(/\.?$/, ".")}
 
 PIN sementara akun *Raport Digital PTQ Amsa001* (${nama}):
 *${pin}*
@@ -2682,15 +2709,20 @@ function linkWA(kode, nama, pin){
   const n = kode ? waGuru(kode) : "";
   return `https://wa.me/${n}?text=${encodeURIComponent(pesanPinWA(kode || "", nama, pin))}`;
 }
-function dlgPinWA(email, nama, pin, demo){
-  const cand = penerimaPin(email), d = $("#dlg"); let kode = cand[0] || "";
+function dlgPinWA(email, nama, pin, demo, catatan){
+  const cand = penerimaPin(email), d = $("#dlg");
+  let kode = cand.length === 1 ? cand[0] : cand.find(k => catatan && catatan.includes(namaLengkapGuru(k))) || "";   // beberapa kandidat: admin wajib memilih (terisi otomatis bila pemohon menyebut namanya)
   d.dataset.pin = pin;
   const isi = () => {
     const n = kode ? waGuru(kode) : "";
-    const pilih = cand.length > 1 ? `<label class="small" style="display:block;margin:10px 0 0">Kirim ke <select onchange="gantiPenerimaPin(this.value)">${cand.map(k => `<option value="${k}" ${k === kode ? "selected" : ""}>${esc(namaPendek(k))} (${k})${waGuru(k) ? "" : " — nomor belum diisi"}</option>`).join("")}</select></label>` : "";
-    return `${pilih}${kode && n ? `<p class="small muted" style="margin:10px 0 0">Tujuan: <b>${esc(namaPendek(kode))}</b> · ${esc(tampilWA(n))}. Pesan sudah terisi; Anda tinggal menekan tombol kirim di WhatsApp.</p>`
-      : `<div class="note" style="margin:10px 0 0">${kode ? `Nomor WhatsApp <b>${esc(namaPendek(kode))}</b> belum diisi (menu <b>Data Guru</b>).` : "Akun ini tidak terhubung ke satu guru."} Anda masih bisa membuka WhatsApp lalu memilih kontaknya sendiri.</div>`}
-      <div class="toolbar" style="margin:12px 0 0;flex-wrap:wrap"><a class="btn" style="text-decoration:none" href="${linkWA(kode, nama, pin)}" target="_blank" rel="noopener">Kirim lewat WhatsApp</a>
+    const pilih = cand.length > 1 ? `<label class="small" style="display:block;margin:10px 0 0;font-weight:600">Akun ini dipakai bersama. PIN dikirim ke siapa? <select style="width:100%;margin-top:4px" onchange="gantiPenerimaPin(this.value)"><option value="">— pilih penerima —</option>${cand.map(k => `<option value="${k}" ${k === kode ? "selected" : ""}>${esc(namaLengkapGuru(k))}${waGuru(k) ? "" : " — nomor belum diisi"}</option>`).join("")}</select></label>` : "";
+    const tombol = cand.length > 1 && !kode ? `<button class="btn" type="button" disabled title="Pilih penerima dulu">Kirim lewat WhatsApp</button>`
+      : `<a class="btn" style="text-decoration:none" href="${linkWA(kode, nama, pin)}" target="_blank" rel="noopener">Kirim lewat WhatsApp</a>`;
+    return `${pilih}${kode && n ? `<p class="small muted" style="margin:10px 0 0">Tujuan: <b>${esc(namaLengkapGuru(kode))}</b> · ${esc(tampilWA(n))}. Pesan sudah terisi; Anda tinggal menekan tombol kirim di WhatsApp.</p>`
+      : kode ? `<div class="note" style="margin:10px 0 0">Nomor WhatsApp <b>${esc(namaLengkapGuru(kode))}</b> belum diisi (menu <b>Data Guru</b>). Anda masih bisa membuka WhatsApp lalu memilih kontaknya sendiri.</div>`
+      : cand.length > 1 ? `<div class="note" style="margin:10px 0 0">Pilih penerima dulu. Pastikan Anda sudah memastikan langsung siapa yang meminta PIN.</div>`
+      : `<div class="note" style="margin:10px 0 0">Akun ini tidak terhubung ke satu guru. Anda bisa membuka WhatsApp lalu memilih kontaknya sendiri.</div>`}
+      <div class="toolbar" style="margin:12px 0 0;flex-wrap:wrap">${tombol}
         <button class="btn sec" type="button" onclick="salinPinDlg(this)">Salin PIN</button></div>`;
   };
   window.gantiPenerimaPin = k => { kode = k; $("#pinWaBox").innerHTML = isi(); };
@@ -2708,10 +2740,10 @@ async function beriPinAcak(email, blokir){
   const nama = labelAkun(email);
   if (!confirm(`${blokir ? "Buka blokir akun" : "Beri PIN acak untuk"} "${nama}"?\n\nSistem membuat PIN acak 6 angka, lalu Anda bisa mengirimnya lewat WhatsApp ke pemilik akun. Ia wajib membuat PIN baru saat masuk.`)) return;
   try {
-    let pin;
+    let pin; const cat = (S.permintaan_pin || []).find(x => x.email === email && x.status === "menunggu")?.catatan || "";
     if (isDemo()) { selesaiPinDemo(email, "selesai"); catatLokal("PIN acak diberikan", email, null); simpanLokal(); pin = pinAcak(); }
     else pin = await api("rpc/beri_pin_acak", { method:"POST", body:JSON.stringify({ target_email:email }) });
-    dlgPinWA(email, nama, pin, isDemo()); muatPermintaanPin();
+    dlgPinWA(email, nama, pin, isDemo(), cat); muatPermintaanPin();
   } catch(e){ alert("Gagal: " + pesanServer(e)); }
 }
 /* ---------- Wewenang Bag. Pengajaran atas PIN (muncul saat membuka Pengaturan) ---------- */
