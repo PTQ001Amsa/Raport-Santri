@@ -717,7 +717,7 @@ let outbox = []; try { outbox = JSON.parse(localStorage.getItem(K_OUT)) || []; }
 let ui = { tab:"ringkasan", kelas:null, mapel:"quran", santri:null, bahasa:"semua", katKelas:null, santriKelas:"semua", naBag:null, naSantri:null, jenisRaport:"akademik" };
 let syncState = "idle", lastSync = 0, flushing = false, flushTimer = null;
 
-const PK = { pengaturan:["id"], guru:["kode"], kelas:["id"], mapel:["id"], kelas_mapel:["kelas_id","mapel_id"], santri:["id"],
+const PK = { pengaturan:["id"], guru:["kode"], kontak_guru:["kode"], kelas:["id"], mapel:["id"], kelas_mapel:["kelas_id","mapel_id"], santri:["id"],
              bank_kalimat:["id"], nilai:["semester","santri_id","mapel_id"], rapor:["semester","santri_id"], terbit:["semester","kelas_id"],
              kelompok:["id"], nilai_pesantren:["semester","santri_id","bagian"], terbit_pesantren:["semester","kelas_id"] };
 const PETA = new Set(["nilai","rapor","terbit","nilai_pesantren","terbit_pesantren"]);   // disimpan sebagai objek berkunci
@@ -729,8 +729,8 @@ const role = () => sesi?.role;
 const isAdmin = () => role() === "admin";
 const bolehTulis = () => role() === "admin" || role() === "wali";
 
-function stateKosong(){ return { pengaturan:{}, guru:[], kelas:[], mapel:[], kelas_mapel:[], santri:[], bank_kalimat:[], nilai:{}, rapor:{}, terbit:{}, kelompok:[], nilai_pesantren:{}, terbit_pesantren:{} }; }
-function lengkapiState(st){ if (st) { st.kelompok = st.kelompok || []; st.nilai_pesantren = st.nilai_pesantren || {}; st.terbit_pesantren = st.terbit_pesantren || {}; } return st; }
+function stateKosong(){ return { pengaturan:{}, guru:[], kontak_guru:[], kelas:[], mapel:[], kelas_mapel:[], santri:[], bank_kalimat:[], nilai:{}, rapor:{}, terbit:{}, kelompok:[], nilai_pesantren:{}, terbit_pesantren:{} }; }
+function lengkapiState(st){ if (st) { st.kontak_guru = st.kontak_guru || []; st.kelompok = st.kelompok || []; st.nilai_pesantren = st.nilai_pesantren || {}; st.terbit_pesantren = st.terbit_pesantren || {}; } return st; }
 function stateDariSeed(){   // data santri asli hanya dari server; mode coba lokal memakai seed-lokal.js
   const st = stateKosong(); const x = JSON.parse(JSON.stringify(SEED));
   st.pengaturan = x.pengaturan; st.guru = x.guru.map(g=>({aktif:true,...g})); st.kelas = x.kelas; st.mapel = x.katalog;
@@ -840,12 +840,13 @@ async function tarik(){
     const st = stateKosong();
     const p = await api("pengaturan?select=*&id=eq.1"); st.pengaturan = p?.[0] || { id:1, tahun_ajaran:"2026/2027", semester:1, bobot_quran:20, kkm:75, tempat:"Bogor" };
     const sem = encodeURIComponent(`${st.pengaturan.tahun_ajaran}-${st.pengaturan.semester}`);
-    const [guru, kelas, mapel, km, santri, bank, nilai, rapor, terbit, kelompok, np, tp] = await Promise.all([
+    const [guru, kelas, mapel, km, santri, bank, nilai, rapor, terbit, kelompok, np, tp, kontak] = await Promise.all([
       api("guru?select=*&order=kode"), api("kelas?select=*&order=urutan"), api("mapel?select=*&order=urutan"),
       api("kelas_mapel?select=*"), api("santri?select=*&order=urutan"), api("bank_kalimat?select=*&order=id"),
       api(`nilai?select=*&semester=eq.${sem}`), api(`rapor?select=*&semester=eq.${sem}`), api(`terbit?select=*&semester=eq.${sem}`),
-      api("kelompok?select=*&order=urutan"), api(`nilai_pesantren?select=*&semester=eq.${sem}`), api(`terbit_pesantren?select=*&semester=eq.${sem}`)]);
-    Object.assign(st, { guru, kelas, mapel, kelas_mapel:km, santri, bank_kalimat:bank, kelompok });
+      api("kelompok?select=*&order=urutan"), api(`nilai_pesantren?select=*&semester=eq.${sem}`), api(`terbit_pesantren?select=*&semester=eq.${sem}`),
+      api("kontak_guru?select=*").catch(() => [])]);   // nomor WhatsApp: hanya admin yang menerima isinya (RLS)
+    Object.assign(st, { kontak_guru:kontak || [], guru, kelas, mapel, kelas_mapel:km, santri, bank_kalimat:bank, kelompok });
     nilai.forEach(r => st.nilai[kunci("nilai", r)] = r); rapor.forEach(r => st.rapor[kunci("rapor", r)] = r); terbit.forEach(r => st.terbit[kunci("terbit", r)] = r);
     np.forEach(r => st.nilai_pesantren[kunci("nilai_pesantren", r)] = r); tp.forEach(r => st.terbit_pesantren[kunci("terbit_pesantren", r)] = r);
     S = st; outbox.forEach(o => terapkan(o.t, o.a, o.row)); simpanLokal();
@@ -995,7 +996,7 @@ function catatOp(op){
     return catatLokal(op.a === "delete" ? "Mapel dihapus dari kelas" : "Mapel kelas diubah", `${m?.nama_id || r.mapel_id} · ${k?.nama || ""}${op.a === "delete" ? "" : r.hanya_maharah ? " (Maharah saja)" : r.pakai_maharah ? " (dengan Maharah)" : " (tanpa Maharah)"}`, r.kelas_id); }
   if (op.t === "pengaturan") return catatLokal("Pengaturan diubah", "", null);
   if (op.t === "nilai_pesantren") { const x = sn(r.santri_id); return catatLokal("Nilai kepesantrenan diubah", `${naBy(r.bagian)?.judul || r.bagian} · ${x?.nama || ""}`, x?.kelas_id); }
-  const L = { santri:"Data santri", guru:"Data guru", kelas:"Data kelas", mapel:"Katalog mapel", bank_kalimat:"Bank kalimat", kelompok:"Data kamar/halaqah" };
+  const L = { santri:"Data santri", guru:"Data guru", kelas:"Data kelas", mapel:"Katalog mapel", bank_kalimat:"Bank kalimat", kelompok:"Data kamar/halaqah", kontak_guru:"Nomor WhatsApp guru" };
   catatLokal((L[op.t] || op.t) + (op.a === "delete" ? " dihapus" : " diubah"), r.nama || r.nama_id || r.id || r.kode || "", op.t === "santri" ? r.kelas_id : op.t === "kelas" ? r.id : null);
 }
 const labelAkun = e => AKUN.find(a => a.email === e)?.label || (e === "sistem" ? "Sistem" : e || "—");
@@ -2458,10 +2459,10 @@ function vGuru(){
   const inp = (g, k, w, extra = "") => `<input style="width:${w}" value="${esc(g[k] ?? "")}" ${extra} onchange="ubahGuru('${g.kode}','${k}',this.value)">`;
   const rows = [...S.guru].sort((a, b) => a.kode.localeCompare(b.kode)).map((g, i) => `<tr><td class="c muted no-t">${i + 1}</td><td><b>${esc(g.kode)}</b></td><td>${inp(g, "nama", "230px")}</td><td>${inp(g, "nama_ar", "230px", 'dir="rtl" class="ar"')}</td>
     <td><select onchange="ubahGuru('${g.kode}','pp',this.value)"><option value="Pa" ${g.pp === "Pa" ? "selected" : ""}>Putra (Ust.)</option><option value="Pi" ${g.pp === "Pi" ? "selected" : ""}>Putri (Usth.)</option></select></td>
-    <td>${inp(g, "nik", "170px")}</td><td class="c"><input type="checkbox" ${g.aktif !== false ? "checked" : ""} onchange="ubahGuru('${g.kode}','aktif',this.checked)"></td></tr>`).join("");
+    <td>${inp(g, "nik", "170px")}</td><td><input style="width:150px" inputmode="tel" placeholder="0812-…" value="${esc(tampilWA(waGuru(g.kode)))}" onchange="ubahWA('${g.kode}',this.value)"></td><td class="c"><input type="checkbox" ${g.aktif !== false ? "checked" : ""} onchange="ubahGuru('${g.kode}','aktif',this.checked)"></td></tr>`).join("");
   return `<div class="toolbar"><h2 style="margin:0;flex:1">Data Guru</h2><button class="btn" onclick="tambahGuru()">+ Tambah guru</button></div>
-    <p class="lead">Kode guru mengikuti jadwal pelajaran. Nama Arab dan NIK wali kelas, Kepala Mu'adalah, dan Pengasuh dicetak di bagian tanda tangan raport.</p>
-    <div class="wrap-x"><table class="grid"><thead><tr><th class="c">No</th><th>Kode</th><th>Nama (dengan gelar)</th><th>Nama Arab</th><th>Sebutan</th><th>NIK</th><th class="c">Aktif</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="lead">Kode guru mengikuti jadwal pelajaran. Nama Arab dan NIK wali kelas, Kepala Mu'adalah, dan Pengasuh dicetak di bagian tanda tangan raport. <b>No. WhatsApp</b> hanya terlihat oleh Bagian Pengajaran dan dipakai untuk mengirim PIN acak.</p>
+    <div class="wrap-x"><table class="grid"><thead><tr><th class="c">No</th><th>Kode</th><th>Nama (dengan gelar)</th><th>Nama Arab</th><th>Sebutan</th><th>NIK</th><th>No. WhatsApp</th><th class="c">Aktif</th></tr></thead><tbody>${rows}</tbody></table></div>
     ${vKelompok()}`;
 }
 function vKelompok(){
@@ -2476,6 +2477,17 @@ function tambahKelompok(jenis, pp){
   const nama = prompt(`Nama ${jenis === "halaqah" ? "halaqah" : "kamar"} baru (mis. "Halaqah Usth. Nana"):`); if (!nama?.trim()) return;
   const ur = Math.max(0, ...(S.kelompok || []).map(k => k.urutan || 0)) + 1;
   simpan("kelompok", { id:(jenis === "halaqah" ? "tasmi-" : "kamar-") + rid().slice(0, 4), jenis, nama:nama.trim(), pp, guru_kode:null, urutan:ur }); render();
+}
+/* ---------- Nomor WhatsApp guru (hanya admin) ---------- */
+const nomorWA = v => { let d = String(v ?? "").replace(/\D/g, ""); if (!d) return ""; if (d.startsWith("0")) d = "62" + d.slice(1); else if (d.startsWith("8")) d = "62" + d;
+  return /^62\d{8,13}$/.test(d) ? d : null; };   // "" = kosong, null = tidak valid
+const waGuru = kode => (S.kontak_guru || []).find(x => x.kode === kode)?.no_wa || "";
+const tampilWA = n => n ? "0" + n.slice(2) : "";   // 6281… -> 081…
+function ubahWA(kode, v){
+  const n = nomorWA(v); if (n === null) { alert("Nomor WhatsApp tidak valid. Contoh: 0812-3456-7890."); return render(); }
+  S.kontak_guru = S.kontak_guru || [];
+  if (!n) { if (waGuru(kode)) hapus("kontak_guru", { kode }); } else simpan("kontak_guru", { kode, no_wa:n });
+  render();
 }
 function ubahGuru(kode, k, v){ const g = S.guru.find(x => x.kode === kode); if (k !== "aktif") v = String(v).trim() || null; if (k === "nama" && !v) return render(); simpan("guru", { ...bersih(g), [k]:v }); }
 function tambahGuru(){
@@ -2636,7 +2648,7 @@ function kartuPermintaanPin(){
         <div class="small muted">Diblokir karena belum mengganti PIN sampai Kamis, 17 Des 2026</div></div>
       <div class="toolbar" style="margin:0"><button class="btn sm" onclick="beriPinAcak('${x.email}', true)">Buka blokir &amp; beri PIN acak</button></div></div>`; }).join("");
   return `<div class="card"><div class="toolbar" style="margin:0 0 6px"><b style="flex:1">Permintaan atur ulang PIN</b><button class="btn sec sm" onclick="muatPermintaanPin()">${ic("segar", 15)}Muat ulang</button></div>
-    <p class="small muted" style="margin:0 0 8px">Akun yang lupa PIN menekan <b>“Lupa PIN?”</b> di halaman masuk. Permintaannya muncul di sini. PIN acak dibuat sistem dan <b>hanya bisa diberikan bila pemilik akun sudah meminta atau akunnya terblokir</b>. Sampaikan PIN langsung (japri) kepada pemilik akun; ia wajib membuat PIN baru saat masuk. <button class="linkbtn" onclick="bukaInfoWewenangPin(true)">Wewenang Anda atas PIN</button></p>
+    <p class="small muted" style="margin:0 0 8px">Akun yang lupa PIN menekan <b>“Lupa PIN?”</b> di halaman masuk. Permintaannya muncul di sini. PIN acak dibuat sistem dan <b>hanya bisa diberikan bila pemilik akun sudah meminta atau akunnya terblokir</b>. Setelah PIN dibuat, kirim lewat tombol WhatsApp (japri); pemilik akun wajib membuat PIN baru saat masuk. <button class="linkbtn" onclick="bukaInfoWewenangPin(true)">Wewenang Anda atas PIN</button></p>
     ${baris || `<div class="small muted">Tidak ada permintaan yang menunggu.</div>`}
     ${blok ? `<div class="grp" style="margin:12px 0 6px;font-weight:700">Akun terblokir (${(S.akun_diblokir || []).length})</div>${blok}` : ""}</div>`;
 }
@@ -2647,14 +2659,59 @@ async function muatPermintaanPin(diam){
 }
 function selesaiPinDemo(email, status){ localStorage.setItem(K_PINDEMO, JSON.stringify(pinDemo().map(x => x.email === email && x.status === "menunggu" ? { ...x, status, diproses_oleh:sesi.email, diproses_at:new Date().toISOString() } : x))); }
 const pinAcak = () => { let p; do { p = String(Math.floor(100000 + Math.random() * 900000)); } while (pinMudah(p)); return p; };
+/* penerima PIN: guru pemilik akun; akun bagian (Bahasa/Ekskul) punya beberapa guru, admin memilih */
+function penerimaPin(email){
+  const a = AKUN.find(x => x.email === email), p = pemilikAkun(a);
+  return p ? [p] : a?.role === "bagian" ? (BAGIAN_GURU[a.bagian] || []) : [];
+}
+function pesanPinWA(kode, nama, pin){
+  return `Assalamu'alaikum warahmatullah, ${panggil(kode)}.
+
+PIN sementara akun *Raport Digital PTQ Amsa001* (${nama}):
+*${pin}*
+
+*Caranya:*
+1. Buka https://ptq001amsa.github.io/Raport-Santri/
+2. Pilih akun Antum di "Masuk sebagai", lalu masukkan PIN di atas.
+3. Buat *PIN baru 6 angka*. PIN sementara ini langsung tidak berlaku setelah Antum menggantinya.
+
+Mohon PIN ini tidak dibagikan kepada siapa pun. Jazakumullahu khairan.
+_Bag. Pengajaran PTQ Amsa001_`;
+}
+function linkWA(kode, nama, pin){
+  const n = kode ? waGuru(kode) : "";
+  return `https://wa.me/${n}?text=${encodeURIComponent(pesanPinWA(kode || "", nama, pin))}`;
+}
+function dlgPinWA(email, nama, pin, demo){
+  const cand = penerimaPin(email), d = $("#dlg"); let kode = cand[0] || "";
+  d.dataset.pin = pin;
+  const isi = () => {
+    const n = kode ? waGuru(kode) : "";
+    const pilih = cand.length > 1 ? `<label class="small" style="display:block;margin:10px 0 0">Kirim ke <select onchange="gantiPenerimaPin(this.value)">${cand.map(k => `<option value="${k}" ${k === kode ? "selected" : ""}>${esc(namaPendek(k))} (${k})${waGuru(k) ? "" : " — nomor belum diisi"}</option>`).join("")}</select></label>` : "";
+    return `${pilih}${kode && n ? `<p class="small muted" style="margin:10px 0 0">Tujuan: <b>${esc(namaPendek(kode))}</b> · ${esc(tampilWA(n))}. Pesan sudah terisi; Anda tinggal menekan tombol kirim di WhatsApp.</p>`
+      : `<div class="note" style="margin:10px 0 0">${kode ? `Nomor WhatsApp <b>${esc(namaPendek(kode))}</b> belum diisi (menu <b>Data Guru</b>).` : "Akun ini tidak terhubung ke satu guru."} Anda masih bisa membuka WhatsApp lalu memilih kontaknya sendiri.</div>`}
+      <div class="toolbar" style="margin:12px 0 0;flex-wrap:wrap"><a class="btn" style="text-decoration:none" href="${linkWA(kode, nama, pin)}" target="_blank" rel="noopener">Kirim lewat WhatsApp</a>
+        <button class="btn sec" type="button" onclick="salinPinDlg(this)">Salin PIN</button></div>`;
+  };
+  window.gantiPenerimaPin = k => { kode = k; $("#pinWaBox").innerHTML = isi(); };
+  d.innerHTML = `<div class="dlg-h"><h3>PIN acak untuk ${esc(nama)}</h3></div>
+    <div class="dlg-b"><div style="font:700 34px/1.2 ui-monospace,Consolas,monospace;letter-spacing:6px;text-align:center;padding:10px 0;background:var(--bg-soft,#f3f6f4);border-radius:10px">${esc(pin)}</div>
+      <p class="small muted" style="margin:8px 0 0">PIN ini <b>hanya tampil sekali</b>. Pemilik akun wajib membuat PIN baru saat masuk. Jangan dikirim ke grup.${demo ? " (Mode coba: PIN tidak benar-benar diubah.)" : ""}</p>
+      <div id="pinWaBox">${isi()}</div></div>
+    <div class="dlg-f"><button class="btn sec" onclick="tutupPinDlg()">Selesai</button></div>`;
+  d.addEventListener("close", () => { d.innerHTML = ""; delete d.dataset.pin; }, { once:true });
+  d.showModal();
+}
+function salinPinDlg(b){ const p = $("#dlg").dataset.pin; navigator.clipboard?.writeText(p).then(() => { b.textContent = "PIN tersalin ✓"; }, () => alert("Tidak bisa menyalin. Catat PIN secara manual.")); }
+function tutupPinDlg(){ $("#dlg").close(); }
 async function beriPinAcak(email, blokir){
   const nama = labelAkun(email);
-  if (!confirm(`${blokir ? "Buka blokir akun" : "Beri PIN acak untuk"} "${nama}"?\n\nSistem membuat PIN acak 6 angka. Sampaikan langsung (japri) kepada pemilik akun; ia wajib membuat PIN baru saat masuk.`)) return;
+  if (!confirm(`${blokir ? "Buka blokir akun" : "Beri PIN acak untuk"} "${nama}"?\n\nSistem membuat PIN acak 6 angka, lalu Anda bisa mengirimnya lewat WhatsApp ke pemilik akun. Ia wajib membuat PIN baru saat masuk.`)) return;
   try {
     let pin;
     if (isDemo()) { selesaiPinDemo(email, "selesai"); catatLokal("PIN acak diberikan", email, null); simpanLokal(); pin = pinAcak(); }
     else pin = await api("rpc/beri_pin_acak", { method:"POST", body:JSON.stringify({ target_email:email }) });
-    alert(`PIN acak untuk ${nama}:\n\n${pin}\n\nCatat sekarang — PIN ini tidak bisa dilihat lagi. Sampaikan langsung (japri) kepada pemilik akun, jangan di grup.${isDemo() ? "\n\n(Mode coba: PIN tidak benar-benar diubah.)" : ""}`); muatPermintaanPin();
+    dlgPinWA(email, nama, pin, isDemo()); muatPermintaanPin();
   } catch(e){ alert("Gagal: " + pesanServer(e)); }
 }
 /* ---------- Wewenang Bag. Pengajaran atas PIN (muncul saat membuka Pengaturan) ---------- */
@@ -2668,7 +2725,7 @@ function bukaInfoWewenangPin(paksa){
     <div class="dlg-b"><ul style="margin:0;padding-left:20px;line-height:1.55">
       <li><b>Tidak bisa melihat PIN siapa pun.</b> PIN tersimpan terenkripsi di server.</li>
       <li><b>Bisa memberi PIN acak</b> hanya untuk: (1) akun yang <b>terblokir</b> karena belum mengganti PIN sampai Kamis, 17 Desember 2026, atau (2) akun yang pemiliknya sudah menekan <b>“Lupa PIN?”</b>.</li>
-      <li>PIN acak dibuat otomatis oleh sistem dan <b>hanya tampil sekali</b> di layar Anda. Sampaikan langsung (japri) kepada pemilik akun, <b>jangan di grup</b>.</li>
+      <li>PIN acak dibuat otomatis oleh sistem dan <b>hanya tampil sekali</b> di layar Anda. Kirim lewat tombol <b>Kirim lewat WhatsApp</b> (japri ke nomor guru), <b>jangan di grup</b>.</li>
       <li>Pemilik akun <b>wajib membuat PIN baru</b> saat masuk dengan PIN acak.</li>
       <li>Bisa <b>menolak</b> permintaan “Lupa PIN?” yang mencurigakan; pastikan dulu langsung ke orangnya.</li>
       <li><b>Tidak bisa</b> mengubah PIN akun lain di luar dua keadaan di atas, dan tidak bisa memakai fitur ini untuk akun sendiri (pakai <b>Ganti PIN saya</b>).</li>
