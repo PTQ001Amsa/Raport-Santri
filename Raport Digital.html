@@ -818,6 +818,18 @@ async function api(path, opt = {}){
   if (!r.ok) { const x = await r.text(); throw Object.assign(new Error(x.slice(0, 400)), { status:r.status }); }
   const txt = await r.text(); return txt ? JSON.parse(txt) : null;
 }
+/* Ambil SEMUA baris: server membatasi satu permintaan (umumnya 1000 baris), jadi data diambil bertahap dengan urutan kunci yang tetap.
+   Tanpa ini, tabel besar (mis. nilai, kini > 1800 baris) terpotong untuk Admin dan tidak cocok dengan tampilan wali kelas. */
+const URUT_BACA = { terbit_log:"id", log_aktivitas:"id", permintaan_pin:"id" };
+async function apiSemua(path, urut){
+  const kolom = urut || URUT_BACA[path.split("?")[0]] || (PK[path.split("?")[0]] || ["id"]).join(","), hasil = [];
+  for (let off = 0; ; ) {
+    const h = await api(`${path}${path.includes("?") ? "&" : "?"}order=${kolom}&offset=${off}&limit=1000`);
+    if (!h || !h.length) break;
+    hasil.push(...h); off += h.length; if (h.length < 50) break;
+  }
+  return hasil;
+}
 const filterPK = (t, row) => PK[t].map(c => `${c}=eq.${encodeURIComponent(row[c])}`).join("&");
 function kirim(op){
   if (op.a === "delete") return api(`${op.t}?${filterPK(op.t, op.row)}`, { method:"DELETE" });
@@ -850,8 +862,8 @@ async function tarik(){
     const [guru, kelas, mapel, km, santri, bank, nilai, rapor, terbit, kelompok, np, tp, kontak] = await Promise.all([
       api("guru?select=*&order=kode"), api("kelas?select=*&order=urutan"), api("mapel?select=*&order=urutan"),
       api("kelas_mapel?select=*"), api("santri?select=*&order=urutan"), api("bank_kalimat?select=*&order=id"),
-      api(`nilai?select=*&semester=eq.${sem}`), api(`rapor?select=*&semester=eq.${sem}`), api(`terbit?select=*&semester=eq.${sem}`),
-      api("kelompok?select=*&order=urutan"), api(`nilai_pesantren?select=*&semester=eq.${sem}`), api(`terbit_pesantren?select=*&semester=eq.${sem}`),
+      apiSemua(`nilai?select=*&semester=eq.${sem}`), apiSemua(`rapor?select=*&semester=eq.${sem}`), api(`terbit?select=*&semester=eq.${sem}`),
+      api("kelompok?select=*&order=urutan"), apiSemua(`nilai_pesantren?select=*&semester=eq.${sem}`), api(`terbit_pesantren?select=*&semester=eq.${sem}`),
       api("kontak_guru?select=*").catch(() => [])]);   // nomor WhatsApp: hanya admin yang menerima isinya (RLS)
     Object.assign(st, { kontak_guru:kontak || [], guru, kelas, mapel, kelas_mapel:km, santri, bank_kalimat:bank, kelompok });
     nilai.forEach(r => st.nilai[kunci("nilai", r)] = r); rapor.forEach(r => st.rapor[kunci("rapor", r)] = r); terbit.forEach(r => st.terbit[kunci("terbit", r)] = r);
@@ -1923,6 +1935,7 @@ function lihatSebagai(id){
   sesi = { ...sesi, akunId:a.id, role:a.role, kelas:a.kelas || null, bagian:a.bagian || null, guru:a.guru || null, label:a.super ? "Admin" : "Admin → " + a.label };
   localStorage.setItem(K_SESI, JSON.stringify(sesi)); if ($("#dlg").open) $("#dlg").close();
   ui.tab = "ringkasan"; ui.kelas = a.kelas || null; ui.naBag = null; ui.naSantri = null; mulai(); scrollTo(0, 0);
+  if (!isDemo()) tarik();   // ambil data terbaru dari server agar sama dengan yang dilihat akun tersebut
 }
 function bukaAkun(){
   const s = $("#hsync");
@@ -2051,7 +2064,7 @@ async function unduhCadangan(){
   try {
     memuat(true, "Menyiapkan cadangan data…");
     const T = ["pengaturan","guru","kelas","mapel","kelas_mapel","kelompok","santri","bank_kalimat","nilai","rapor","terbit","terbit_log","nilai_pesantren","terbit_pesantren","permintaan_pin","log_aktivitas"];
-    const isi = {}; for (const t of T) isi[t] = await api(`${t}?select=*`);
+    const isi = {}; for (const t of T) isi[t] = await apiSemua(`${t}?select=*`);
     const now = new Date().toISOString(), w = wib(now);
     const blob = new Blob([JSON.stringify({ dibuat:now, oleh:sesi.email, sistem:"Raport Digital PTQ Amsa001", data:isi }, null, 1)], { type:"application/json" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `cadangan-raport-${w.y}-${String(w.m + 1).padStart(2, "0")}-${String(w.d).padStart(2, "0")}.json`; a.click(); URL.revokeObjectURL(a.href);
