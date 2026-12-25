@@ -1341,7 +1341,8 @@ const NA = [
     butir:["Pengetahuan Dasadharma dan Tri Satya","Keterampilan LKBB","Keterampilan tali-temali dan pioneering","Keterampilan sandi, Morse, dan semaphore","Keaktifan & kreativitas dalam kegiatan kepramukaan"] },
   { id:"olahraga", hal:1, judul:"Olahraga", oleh:"ekskul", jenis:"matriks", opsional:true, hadirBaris:{ t:"Kehadiran", ph:"4 dari 5" },
     kolom:["Disiplin & Sportivitas","Kecepatan & Ketangkasan","Daya Tahan & Kekuatan"],
-    butir:["Futsal","Voli","Badminton","Bela Diri","Basket","Panahan"], hanyaPa:[0, 3, 4] },   // putri: tanpa futsal, bela diri, basket
+    butir:["Futsal","Voli","Badminton","Bela Diri","Basket","Panahan","Merajut","Menjahit","Hasta Karya","Menggambar","Tata Boga"],
+    butirPp:{ Pa:[0, 1, 2, 3, 4, 5], Pi:[2, 6, 7, 8, 9, 10] } },   // putra: olahraga; putri: Badminton + keterampilan. Indeks lama tidak diubah (data tersimpan memakai indeks ini)
   { id:"kebersihan", hal:1, judul:"Kebersihan & Kerapihan", oleh:"kamar", jenis:"daftar",
     butir:["Menjaga kebersihan diri (anggota tubuh)","Menjaga kebersihan & kerapihan pakaian dan barang sendiri","Menjaga kebersihan & kerapihan lingkungan sekitar"] },
   { id:"kejujuran", hal:2, judul:"Kejujuran", oleh:"kamar", jenis:"daftar",
@@ -1406,7 +1407,7 @@ const getTP = kid => S.terbit_pesantren?.[`${SEM()}|${kid}`];
 const isPengisi = () => ["bagian","musyrif","muhaffidh"].includes(role());
 const naBerlaku = (b, s) => !b.kelas5 || kelasOrg(s.kelas_id);
 const ppSantri = s => kelasBy(s.kelas_id)?.pp || s.pp || "Pa";
-const barisNA = (b, pp) => b.butir.map((t, i) => [t, i]).filter(([t, i]) => !(pp === "Pi" && b.hanyaPa?.includes(i)));
+const barisNA = (b, pp) => b.butir.map((t, i) => [t, i]).filter(([t, i]) => !b.butirPp || (b.butirPp[pp === "Pi" ? "Pi" : "Pa"] || []).includes(i));
 const kunciNA = (b, s) => b.jenis === "daftar" ? b.butir.map((x, i) => "b" + i)
   : b.jenis === "matriks" ? barisNA(b, s ? ppSantri(s) : "Pa").flatMap(([x, i]) => b.kolom.map((y, j) => `b${i}k${j}`))
   : b.jenis === "hafalan" ? b.butir.map((x, i) => "b" + i) : [];
@@ -1537,7 +1538,7 @@ function panelNA(b, s){
       <div class="small muted">${esc(k?.nama || "")}${info ? " · " + info : ""} · ${esc(b.judul)} · diisi ${NA_OLEH[b.oleh]}</div></div>
       <span class="pill ${statusNA(b, s) === "ok" ? "ok" : statusNA(b, s) === "sebagian" ? "warn" : ""}" id="naStat">${statusNA(b, s) === "ok" ? "Lengkap" : statusNA(b, s) === "sebagian" ? "Sebagian" : "Belum diisi"}</span></div>
     ${boleh ? "" : `<div class="note small">${getTP(s.kelas_id) ? "Raport kepesantrenan kelas ini sudah terbit (terkunci)." : "Hanya bisa dilihat. Bagian ini diisi oleh " + NA_OLEH[b.oleh] + (b.oleh === "kamar" || b.oleh === "halaqah" ? " santri ini" : "") + "."}</div>`}
-    ${b.opsional && b.jenis === "matriks" ? `<div class="note info small">Isi hanya cabang olahraga yang diikuti santri. Baris yang kosong dicetak “—”.</div>` : ""}
+    ${b.opsional && b.jenis === "matriks" ? `<div class="note info small">Isi hanya cabang olahraga${ppSantri(s) === "Pi" ? " / keterampilan" : ""} yang diikuti santri. Baris yang kosong dicetak “—”.</div>` : ""}
     ${pw}${sama}${cepat}<div class="na-body">${body}</div>${boleh ? barSimpan({ t:"nilai_pesantren", sid:s.id, bag:b.id }) : ""}</div>`;
 }
 const selNA = (sid, bag, key, val, opts, dis, cb) => `<select class="na-t" ${dis} onchange="${cb || `setNA('${sid}','${bag}','${key}',this.value,this)`}"><option value="">— pilih —</option>${opts.map(([v, t]) => `<option value="${esc(v)}" ${v === val ? "selected" : ""}>${esc(t)}</option>`).join("")}${val && !opts.some(o => o[0] === val) ? `<option value="${esc(val)}" selected>${esc(val)}</option>` : ""}</select>`;
@@ -1669,7 +1670,7 @@ function tabelNA(b, isi, no, pp = "Pa", d){
     ${b.butir.map((t, i) => `<tr><td class="c">${i + 1}</td><td>${esc(t)}</td>${b.tingkat ? `<td class="c">${b.tingkat[i]}</td>` : ""}<td class="c p">${predV(I["b" + i])}</td></tr>`).join("")}</table>`;
   if (b.jenis === "matriks") {
     const jb = !!b.jenisBaris, hb = !!b.hadirBaris, rb = !!b.rataBaris;
-    const head = `<tr><th style="width:6%">No</th><th>${b.id === "olahraga" ? "Cabang Olahraga" : "Komponen Penilaian"}</th>${jb ? '<th style="width:13%">Bentuk</th>' : ""}${b.kolom.map(x => `<th style="width:${jb ? 14 : rb ? 14 : 15}%">${esc(x)}</th>`).join("")}${rb ? '<th style="width:9%">Nilai</th>' : ""}${hb ? '<th style="width:11%">Kehadiran</th>' : ""}</tr>`;
+    const head = `<tr><th style="width:6%">No</th><th>${b.id === "olahraga" ? (pp === "Pi" ? "Cabang Olahraga / Keterampilan" : "Cabang Olahraga") : "Komponen Penilaian"}</th>${jb ? '<th style="width:13%">Bentuk</th>' : ""}${b.kolom.map(x => `<th style="width:${jb ? 14 : rb ? 14 : 15}%">${esc(x)}</th>`).join("")}${rb ? '<th style="width:9%">Nilai</th>' : ""}${hb ? '<th style="width:11%">Kehadiran</th>' : ""}</tr>`;
     const rows = barisNA(b, pp).map(([t, i], n) => `<tr><td class="c">${n + 1}</td><td>${esc(t)}</td>${jb ? `<td class="c">${esc(I["j" + i] || "")}</td>` : ""}${b.kolom.map((x, j) => `<td class="c p">${predV(I[`b${i}k${j}`])}</td>`).join("")}
       ${rb ? `<td class="c p">${rataPred(b.kolom.map((x, j) => I[`b${i}k${j}`])) || "—"}</td>` : ""}${hb ? `<td class="c">${esc(I["h" + i] || "")}</td>` : ""}</tr>`).join("");
     const span = 2 + (jb ? 1 : 0);
