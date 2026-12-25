@@ -1937,11 +1937,19 @@ function lihatSebagai(id){
   ui.tab = "ringkasan"; ui.kelas = a.kelas || null; ui.naBag = null; ui.naSantri = null; mulai(); scrollTo(0, 0);
   if (!isDemo()) tarik();   // ambil data terbaru dari server agar sama dengan yang dilihat akun tersebut
 }
+const VERSI_APP = "raport-v56";   // samakan dengan VERSI di sw.js
+function bannerVersiBaru(){
+  if ($("#banVersi")) return;
+  const d = document.createElement("div"); d.id = "banVersi"; d.setAttribute("role", "status");
+  d.style.cssText = "position:fixed;left:0;right:0;bottom:70px;z-index:99;margin:0 auto;max-width:420px;background:var(--primary,#4a5d2e);color:#fff;padding:10px 14px;border-radius:12px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 18px rgba(0,0,0,.25);font-size:14px";
+  d.innerHTML = `<span style="flex:1">Versi baru aplikasi sudah tersedia.</span><button class="btn sm" style="background:#fff;color:#333" onclick="location.reload()">Muat ulang</button>`;
+  document.body.appendChild(d);
+}
 function bukaAkun(){
   const s = $("#hsync");
   const kw = role() === "wali" && kelasBy(sesi.kelas), lk = lingkupAkun();
   bukaSheet("Akun", `<div class="akun-info"><b>${esc(sesi.label)}</b>${kw ? `<div class="small" style="color:var(--text-secondary);margin:2px 0 4px">${esc(namaGuru(kw.wali_kode) || "—")}</div>` : ""}${lk ? `<div class="small" style="color:var(--text-secondary);margin:2px 0 4px">${esc(lk)}</div>` : ""}${isDemo() ? '<span class="pill warn" style="margin-top:4px">MODE COBA</span>' : ""}
-      <div class="small ${s.className}" style="margin-top:6px">${esc(s.textContent)}</div></div>
+      <div class="small ${s.className}" style="margin-top:6px">${esc(s.textContent)}</div><div class="small muted" style="margin-top:4px">Versi aplikasi: ${VERSI_APP}</div></div>
     <div class="sheet-list">${sesi.super ? `<button onclick="bukaLihatSebagai()">${ic("user")}<span class="nm"><b>Lihat sebagai…</b><span>${sesi.akunId === "super" ? "Pilih akun guru mana pun" : "Sedang: " + esc(sesi.label.replace(/^Admin → /, ""))}</span></span></button>` : ""}<button onclick="$('#dlg').close();muatUlang()">${ic("segar")}<span class="nm"><b>Muat ulang data</b><span>Ambil data terbaru dari server</span></span></button>
       ${tombolTema("sheet")}<button onclick="$('#dlg').close();keTab('atur')">${ic("atur")}<span class="nm"><b>Pengaturan</b></span></button>
       <button onclick="$('#dlg').close();keluar()" style="color:var(--danger)">${ic("keluar")}<span class="nm"><b>Keluar</b></span></button></div>`);
@@ -2834,7 +2842,13 @@ function resetDemo(){ if (!confirm("Kembalikan semua data mode coba ke data cont
   mulai();
   if (sesi?.mode === "server") { const kosong = !localStorage.getItem(K_CACHE); if (kosong) memuat(true, "Memuat data raport…"); tarik().finally(() => memuat(false)); if (!kosong) memuat(false); }
   else memuat(false);
-  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    const adaLama = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+    /* halaman yang terbuka lama masih menjalankan kode lama: beri tahu bila versi baru sudah terpasang */
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (adaLama) bannerVersiBaru(); });
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); });
+  }
 })();
 </script>
 </body>
