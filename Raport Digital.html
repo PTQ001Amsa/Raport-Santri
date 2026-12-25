@@ -1357,8 +1357,10 @@ const NA = [
     kolom:["Disiplin (Istiqomah)","Ikhlas","Tanggung Jawab"],
     butir:["Tanzhiful 'Aam (kebersihan umum)","Berbagi makanan dengan teman","Mencuci alat makan dan minum sendiri","Merapikan sandal, sepatu, dan jemuran","Merapikan kasur, lemari, dan buku"] },
   { id:"project", hal:3, huruf:"B", judul:"Laporan Project Work (Karya Tulis / Unjuk Kerja / Presentasi / Drama, dll.)", chip:"Project Work / Praktik", oleh:"wali", jenis:"baris", maks:4,
+    info:"Tidak wajib diisi. Isi hanya bila santri punya project work atau kegiatan praktik semester ini. Bila dikosongkan, tabelnya tetap dicetak di raport (kosong) dan tidak menghalangi penerbitan.",
     teks:[{ k:"pel", t:"Pelajaran", w:"21%", tipe:"mapel" },{ k:"kode", t:"Pengajar", w:"10%", tipe:"guru" },{ k:"waktu", t:"Waktu", w:"21%", tipe:"tgl" },{ k:"bentuk", t:"Bentuk proyek", w:"30%" }] },
   { id:"praktik", hal:3, huruf:"B", judul:"Laporan Kegiatan Praktik", oleh:"wali", jenis:"baris", maks:4, pasangan:"project",
+    info:"Tidak wajib diisi. Isi hanya bila santri punya project work atau kegiatan praktik semester ini. Bila dikosongkan, tabelnya tetap dicetak di raport (kosong) dan tidak menghalangi penerbitan.",
     teks:[{ k:"keg", t:"Kegiatan", w:"28%" },{ k:"tempat", t:"Tempat", w:"20%" },{ k:"waktu", t:"Waktu", w:"21%", tipe:"tgl" },{ k:"kode", t:"Pembimbing", w:"13%", tipe:"guru" }] },
   { id:"baca_quran", hal:3, huruf:"C", judul:"Perkembangan Bacaan dan Hafalan Al-Qur'an", chip:"Bacaan & Hafalan Al-Qur'an", oleh:"halaqah", jenis:"daftar", capaian:true, ujianQuran:true,
     butir:["Tajwid","Kefasihan (makhraj & sifat)","Kelancaran bacaan dan adab"] },
@@ -1396,7 +1398,7 @@ const adaIsi = (sid, bag) => Object.keys(getNP(sid, bag)?.isi || {}).length > 0;
 const jenisPW = sid => (ui.pw ||= {})[sid] || (adaIsi(sid, "praktik") && !adaIsi(sid, "project") ? "praktik" : "project");
 const pwDari = isi => Object.keys(isi?.praktik || {}).length && !Object.keys(isi?.project || {}).length ? "praktik" : "project";
 const statusB = (b, s) => b.id === "project" ? statusNA(naBy(jenisPW(s.id)), s) : statusNA(b, s);
-const wajibNA = b => !b.opsional && !b.pasangan;
+const wajibNA = b => !b.opsional && !b.pasangan && b.id !== "project";   // Project Work / Praktik dan Pelanggaran: tidak wajib, tidak menghalangi terbit
 const judulPendek = b => b.judul.replace(/^Laporan /, "").replace(/ \(.*\)$/, "");
 const kelompokBy = id => (S.kelompok || []).find(k => k.id === id);
 const getNP = (sid, bag) => S.nilai_pesantren?.[`${SEM()}|${sid}|${bag}`];
@@ -1984,7 +1986,7 @@ function daftarNotif(){
       const akh = ss.filter(s => ASPEK.some(a => nilaiAkhlak(s, a.k) == null)).length;
       if (akh) L.push({ saya:false, t:"Nilai akhlak (Ibadah, Suluk, Sosial, Kebersihan)", d:`${akh} santri menunggu nilai Kepesantrenan dari Musyrif / Wali Asuh`, tab:"akhlak" }); }
     if (!getTP(kid)) {
-      NA.filter(b => b.oleh === "wali" && wajibNA(b) || b.id === "project").forEach(b => { if (b.kelas5 && !kelasOrg(kid)) return; const k = kurang(ss, b); if (k.length) L.push({ saya:true, t:jd(b), d:`${k.length} santri belum lengkap`, tab:"pesantren", bag:b.id }); });
+      NA.filter(b => b.oleh === "wali" && wajibNA(b)).forEach(b => { if (b.kelas5 && !kelasOrg(kid)) return; const k = kurang(ss, b); if (k.length) L.push({ saya:true, t:jd(b), d:`${k.length} santri belum lengkap`, tab:"pesantren", bag:b.id }); });
       const g = {};
       NA.filter(b => b.oleh !== "wali" && wajibNA(b)).forEach(b => kurang(ss, b).forEach(s => { const p = pengisiNA(b, s); (g[p] ||= { bag:new Set(), s:new Set() }); g[p].bag.add(jd(b)); g[p].s.add(s.id); }));
       Object.entries(g).forEach(([p, x]) => L.push({ saya:false, t:p, d:`${[...x.bag].join(", ")} — ${x.s.size} santri belum lengkap`, tab:"pesantren", bag:null }));
