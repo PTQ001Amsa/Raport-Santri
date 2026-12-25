@@ -760,7 +760,12 @@ function mapelKelas(kid){
   return S.kelas_mapel.filter(x => x.kelas_id === kid).map(x => ({ ...x, m: mapelBy(x.mapel_id) })).filter(x => x.m).sort((a,b) => a.m.urutan - b.m.urutan);
 }
 function santriKelas(kid){ return S.santri.filter(s => s.kelas_id === kid && s.aktif !== false).sort((a,b) => (a.urutan||0)-(b.urutan||0) || a.nama.localeCompare(b.nama)); }
-const getN = (sid, mid) => S.nilai[`${SEM()}|${sid}|${mid}`];
+/* Nilai Ujian Al-Qur'an HANYA diisi muhaffidh (Kepesantrenan → Al-Qur'an, kolom "uq"); leger & raport membacanya dari sana.
+   Baris lama mapel "quran" di tabel nilai (isian wali kelas sebelum 25 Des 2026) tidak dipakai lagi. */
+const getN = (sid, mid) => {
+  if (mid === "quran") { const v = nilaiUQ(getNP(sid, "baca_quran")?.isi?.uq); return v == null ? undefined : { semester:SEM(), santri_id:sid, mapel_id:"quran", ulum:v, maharah:null }; }
+  return S.nilai[`${SEM()}|${sid}|${mid}`];
+};
 const getR = sid => S.rapor[`${SEM()}|${sid}`];
 const getT = kid => S.terbit[`${SEM()}|${kid}`];
 const terkunci = kid => !!getT(kid);
@@ -1973,8 +1978,9 @@ function daftarNotif(){
   const kurang = (ss, b) => ss.filter(s => naBerlaku(b, s) && statusB(b, s) !== "ok");
   if (r === "wali") {
     const kid = sesi.kelas, ss = santriKelas(kid);
-    if (!getT(kid)) { const km = progresKelas(kid).perMapel.filter(x => x.c < x.n);
+    if (!getT(kid)) { const pm = progresKelas(kid).perMapel, km = pm.filter(x => x.c < x.n && x.km.mapel_id !== "quran"), uq = pm.find(x => x.km.mapel_id === "quran");
       if (km.length) L.push({ saya:true, t:`Input Nilai: ${km.length} mapel belum lengkap`, d:km.map(x => x.km.m.nama_id.replace(/ \(.*\)$/, "")).join(", "), tab:"nilai", mapel:km[0].km.mapel_id });
+      if (uq && uq.c < uq.n) L.push({ saya:false, t:"Nilai Ujian Al-Qur'an", d:`${uq.n - uq.c} santri menunggu nilai dari Muhaffidh`, tab:"nilai", mapel:"quran" });
       const akh = ss.filter(s => ASPEK.some(a => nilaiAkhlak(s, a.k) == null)).length;
       if (akh) L.push({ saya:false, t:"Nilai akhlak (Ibadah, Suluk, Sosial, Kebersihan)", d:`${akh} santri menunggu nilai Kepesantrenan dari Musyrif / Wali Asuh`, tab:"akhlak" }); }
     if (!getTP(kid)) {
@@ -2118,7 +2124,7 @@ function ringkasDataKurang(){
 }
 function ringkasKelas(kid, wali){
   const k = kelasBy(kid), p = progresKelas(kid), t = getT(kid), n = p.ss.length, tulis = bolehTulis() && !t;
-  const M = p.perMapel.length, mOk = p.perMapel.filter(x => x.c === x.n).length, mBelum = p.perMapel.find(x => x.c < x.n);
+  const M = p.perMapel.length, mOk = p.perMapel.filter(x => x.c === x.n).length, mBelum = p.perMapel.find(x => x.c < x.n && x.km.mapel_id !== "quran");   // Al-Qur'an diisi muhaffidh, bukan wali
   const st = [
     { nm:"Nilai", sub:`${mOk}/${M} mapel`, done: M > 0 && mOk === M },
     { nm:"Akhlak", sub:`${p.akhlak}/${n} santri`, done: n > 0 && p.akhlak === n },
@@ -2129,11 +2135,12 @@ function ringkasKelas(kid, wali){
   let aksi = "";
   if (t) aksi = `<button class="btn sec" onclick="keTab('raport')">${ic("raport", 18)}Lihat raport</button><span>Raport kelas ini sudah diterbitkan.</span>`;
   else if (tulis && now === 0 && mBelum) aksi = `<button class="btn" onclick="pilihMapel('${mBelum.km.mapel_id}')">${ic("nilai", 18)}Isi nilai ${esc(mBelum.km.m.nama_id)}</button><span>${mBelum.n - mBelum.c} santri belum dinilai di mapel ini · ${M - mOk} mapel belum lengkap</span>`;
+  else if (now === 0 && !mBelum) { const uq = p.perMapel.find(x => x.km.mapel_id === "quran"); aksi = `<span>Menunggu nilai ujian Al-Qur'an dari Muhaffidh${uq ? ` (${uq.n - uq.c} santri belum diisi)` : ""}. Mapel lain sudah lengkap.</span>`; }
   else if (tulis && now === 1) aksi = `<button class="btn" onclick="ui.seg='akhlak';keTab('akhlak')">${ic("akhlak", 18)}Isi nilai akhlak</button><span>${n - p.akhlak} santri belum lengkap</span>`;
   else if (tulis && now === 2) aksi = `<button class="btn" onclick="ui.seg='nasihat';keTab('akhlak')">${ic("bank", 18)}Isi nasihat wali kelas</button><span>${n - p.tanbih} santri belum ada nasihat</span>`;
   else if (tulis && now === 3) aksi = `<button class="btn" onclick="keTab('raport')">${ic("raport", 18)}Periksa &amp; terbitkan raport</button><span>Semua data sudah terisi. Periksa pratinjau sebelum terbit.</span>`;
   const urut = [...p.perMapel.filter(x => x.c < x.n), ...p.perMapel.filter(x => x.c === x.n)];   // yang belum lengkap di atas
-  const rows = urut.map((x, i) => { const g = esc(namaGuru(x.km.guru_kode) || (x.km.mapel_id === "quran" ? "Musyrif penguji" : "—"));
+  const rows = urut.map((x, i) => { const g = esc(namaGuru(x.km.guru_kode) || (x.km.mapel_id === "quran" ? "Muhaffidh" : "—"));
     return `<tr><td class="nama"><span class="urut">${i + 1}.</span>${esc(x.km.m.nama_id)} <span class="ar small muted">${esc(x.km.m.nama_ar)}</span><span class="m-sub">${g}</span></td><td class="only-d">${g}</td>
     <td class="full"><div style="display:flex;align-items:center;gap:8px"><div class="prog" style="flex:1"><i style="width:${x.n ? x.c / x.n * 100 : 0}%"></i></div><span class="small">${x.c}/${x.n}</span></div></td>
     <td class="only-d">${x.c === x.n ? '<span class="pill ok">Lengkap</span>' : x.c ? '<span class="pill warn">Sebagian</span>' : '<span class="pill">Belum</span>'}</td>
@@ -2160,7 +2167,7 @@ function daftarMapel(kid){
   const p = progresKelas(kid); let last = "", h = "";
   p.perMapel.forEach(x => {
     const g = x.km.m.kelompok; if (g !== last) { h += `<div class="grp">${KELOMPOK[g]}</div>`; last = g; }
-    h += `<button class="${x.km.mapel_id === ui.mapel ? "on" : ""}" onclick="gantiMapel('${x.km.mapel_id}')"><span class="nm"><b>${esc(x.km.m.nama_id)}</b><span>${esc(namaGuru(x.km.guru_kode) || (x.km.mapel_id === "quran" ? "Musyrif penguji" : ""))}</span></span>
+    h += `<button class="${x.km.mapel_id === ui.mapel ? "on" : ""}" onclick="gantiMapel('${x.km.mapel_id}')"><span class="nm"><b>${esc(x.km.m.nama_id)}</b><span>${esc(namaGuru(x.km.guru_kode) || (x.km.mapel_id === "quran" ? "Muhaffidh" : ""))}</span></span>
       <span class="small ${x.c === x.n ? "" : "muted"}">${x.c === x.n ? "✓" : x.c + "/" + x.n}</span></button>`;
   });
   return h;
@@ -2175,7 +2182,7 @@ function pickMapelHtml(kid){
     <button class="arr" ${nx ? `onclick="gantiMapel('${nx.km.mapel_id}')"` : "disabled"} aria-label="Mapel berikutnya">${ic("kanan")}</button></div>`;
 }
 function panelNilai(km, ss, lock){
-  const q = km.mapel_id === "quran", M = pakaiM(km), U = pakaiU(km), md = modeKM(km), kkm = S.pengaturan.kkm ?? 75, dis = lock || !bolehTulis() ? "disabled" : "";
+  const q = km.mapel_id === "quran", M = pakaiM(km), U = pakaiU(km), md = modeKM(km), kkm = S.pengaturan.kkm ?? 75, dis = q || lock || !bolehTulis() ? "disabled" : "";
   const rows = ss.map((s, i) => {
     const n = getN(s.id, km.mapel_id) || {}, u = num(n.ulum), m = num(n.maharah);
     const na = nilaiAkhirKM(km, U ? u : null, M ? m : null);
@@ -2187,15 +2194,16 @@ function panelNilai(km, ss, lock){
   }).join("");
   return `<div class="card panel"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px">
       <div style="flex:1;min-width:200px"><div style="font-size:17px;font-weight:700">${esc(km.m.nama_id)} <span class="ar" style="font-weight:600">${esc(km.m.nama_ar)}</span></div>
-      <div class="small muted">${q ? "Nilai dari ujian Al-Qur'an (musyrif penguji) · satu nilai · bobot " + (S.pengaturan.bobot_quran) + "% dari Rata-rata Akhir" : labelPengajar(km.mapel_id) + ": " + esc(namaGuru(km.guru_kode) || (ujianLisan(km.mapel_id) ? "— (tidak wajib)" : "—"))} · KKM ${kkm}</div></div>
+      <div class="small muted">${q ? "Nilai ujian Al-Qur'an · hanya diisi Muhaffidh · satu nilai · bobot " + (S.pengaturan.bobot_quran) + "% dari Rata-rata Akhir" : labelPengajar(km.mapel_id) + ": " + esc(namaGuru(km.guru_kode) || (ujianLisan(km.mapel_id) ? "— (tidak wajib)" : "—"))} · KKM ${kkm}</div></div>
       ${q ? "" : isAdmin() ? `<label class="small" style="display:flex;gap:6px;align-items:center;font-weight:600">Jenis nilai <select ${dis} onchange="setMaharah('${km.kelas_id}','${km.mapel_id}',this.value)">${MODE_NILAI.map(([v, t]) => `<option value="${v}" ${v === md ? "selected" : ""}>${t}</option>`).join("")}</select></label>`
         : `<span class="pill ${M ? "ok" : ""}" title="Diatur oleh Bagian Pengajaran">${md === "m" ? "Ujian praktik: nilai Maharah saja" : M ? "Dengan nilai Maharah" : "Tanpa nilai Maharah"}</span>`}</div>
     ${md === "m" ? `<div class="note info small" style="margin-bottom:8px">Mapel ini <b>ujian praktik</b>: cukup isi kolom <b>Maharah</b>. Nilai Akhir = nilai Maharah; kolom Ulum di raport dikosongkan (—).</div>` : ""}
-    <div class="note info small">Ketik nilai lalu tekan <b>Enter</b> untuk turun ke santri berikutnya. Bisa juga <b>menempel satu kolom nilai</b> sekaligus dari Excel/WhatsApp (urutan sama seperti daftar ini)${U && M ? "; tempel dua kolom (Ulum ⇥ Maharah) juga bisa" : ""}. Tersimpan otomatis.</div>
+    ${q ? `<div class="note info small"><b>Nilai ujian Al-Qur'an hanya diisi oleh Muhaffidh</b> (menu Kepesantrenan → Al-Qur'an, baris "Ujian Al-Qur'an"). Di sini hanya ditampilkan, tidak bisa diubah. Santri yang masih kosong berarti muhaffidhnya belum mengisi.</div>` : `<div class="note info small">Ketik nilai lalu tekan <b>Enter</b> untuk turun ke santri berikutnya. Bisa juga <b>menempel satu kolom nilai</b> sekaligus dari Excel/WhatsApp (urutan sama seperti daftar ini)${U && M ? "; tempel dua kolom (Ulum ⇥ Maharah) juga bisa" : ""}. Tersimpan otomatis.</div>`}
     <div class="wrap-x tcards"><table class="grid"><thead><tr><th class="c">No</th><th>Nama santri</th>${U ? `<th class="c">${q ? "Nilai Ujian" : "Ulum"}</th>` : ""}${M ? `<th class="c">Maharah${U ? "" : " (praktik)"}</th>` : ""}<th class="c">Nilai Akhir</th></tr></thead><tbody>${rows}</tbody></table></div>${dis ? "" : barSimpan({ t:"nilai", kid:km.kelas_id, mid:km.mapel_id })}</div>`;
 }
 function bacaAngka(v){ v = String(v).trim().replace(",", "."); if (v === "") return { ok:true, v:null }; const x = Number(v); return (isNaN(x) || x < 0) ? { ok:false } : x > 99 ? { ok:false, maks:true } : { ok:true, v:Math.round(x * 100) / 100 }; }
 function ubahNilai(el){
+  if (ui.mapel === "quran") return render();   // nilai ujian Al-Qur'an hanya dari muhaffidh
   const r = bacaAngka(el.value); if (r.maks) { alert("Nilai maksimal adalah 99."); const sebelum = getN(el.dataset.sid, ui.mapel)?.[el.dataset.f]; el.value = sebelum ?? ""; el.classList.remove("bad"); return; }
   el.classList.toggle("bad", !r.ok); if (!r.ok) return tanda(el, false, "Isi dengan angka");
   const sid = el.dataset.sid, mid = ui.mapel, sem = SEM(), cur = getN(sid, mid) || { semester:sem, santri_id:sid, mapel_id:mid, ulum:null, maharah:null };
@@ -2527,7 +2535,7 @@ function vKelas(){
   const kid = ui.kelas, k = kelasBy(kid), kms = mapelKelas(kid), lock = terkunci(kid);
   const guruOpt = sel => `<option value="">—</option>` + [...S.guru].filter(g => g.aktif !== false || g.kode === sel).sort((a, b) => a.nama.localeCompare(b.nama)).map(g => `<option value="${g.kode}" ${g.kode === sel ? "selected" : ""}>${esc(gelarGuru(g))} (${g.kode})</option>`).join("");
   const rows = kms.map((x, i) => `<tr><td class="c muted no-t">${i + 1}</td><td>${esc(x.m.nama_id)}</td><td class="ar">${esc(x.m.nama_ar)}</td><td class="small muted">${KELOMPOK[x.m.kelompok]}</td>
-    <td>${x.mapel_id === "quran" ? '<span class="small muted">Musyrif penguji</span>' : `${ujianLisan(x.mapel_id) ? '<span class="small muted" style="display:block">Penguji (tidak wajib)</span>' : ""}<select onchange="ubahKM('${kid}','${x.mapel_id}','guru_kode',this.value||null)">${guruOpt(x.guru_kode)}</select>`}</td>
+    <td>${x.mapel_id === "quran" ? '<span class="small muted">Muhaffidh</span>' : `${ujianLisan(x.mapel_id) ? '<span class="small muted" style="display:block">Penguji (tidak wajib)</span>' : ""}<select onchange="ubahKM('${kid}','${x.mapel_id}','guru_kode',this.value||null)">${guruOpt(x.guru_kode)}</select>`}</td>
     <td class="c">${x.mapel_id === "quran" ? '<span class="small muted">Nilai ujian</span>' : `<select onchange="setMaharah('${kid}','${x.mapel_id}',this.value)">${MODE_NILAI.map(([v, t]) => `<option value="${v}" ${v === modeKM(x) ? "selected" : ""}>${t}</option>`).join("")}</select>`}</td>
     <td><button class="linkbtn" ${lock ? "disabled" : ""} onclick="hapusKM('${kid}','${x.mapel_id}')">hapus</button></td></tr>`).join("");
   const sisa = S.mapel.filter(m => !kms.some(x => x.mapel_id === m.id)).sort((a, b) => a.urutan - b.urutan);
