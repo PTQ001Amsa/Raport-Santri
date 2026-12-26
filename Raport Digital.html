@@ -1652,7 +1652,6 @@ const nilaiUQ = v => v != null && /^\d{1,2}$/.test(String(v)) ? +v : null;   // 
 function setUQ(sid, bag, inp){
   let v = inp.value.replace(/\D/g, "").slice(0, 3);
   if (v !== "" && +v > 99) { alert("Nilai maksimal adalah 99."); v = getNP(sid, bag)?.isi?.uq ?? ""; }
-  else if (v !== "" && +v < NILAI_MIN) { alert(`Nilai yang diisi minimal ${NILAI_MIN}. Nilai ${+v} tidak disimpan.`); v = getNP(sid, bag)?.isi?.uq ?? ""; }
   inp.value = v; inp.classList.toggle("kosong", v === ""); setNA(sid, bag, "uq", v === "" ? null : v, inp); render();
 }
 function setNA(sid, bag, key, val, el){
@@ -1970,7 +1969,7 @@ function lihatSebagai(id){
   ui.tab = "ringkasan"; ui.kelas = a.kelas || null; ui.naBag = null; ui.naSantri = null; mulai(); scrollTo(0, 0);
   if (!isDemo()) tarik();   // ambil data terbaru dari server agar sama dengan yang dilihat akun tersebut
 }
-const VERSI_APP = "raport-v58";   // samakan dengan VERSI di sw.js
+const VERSI_APP = "raport-v57";   // samakan dengan VERSI di sw.js
 function bannerVersiBaru(){
   if ($("#banVersi")) return;
   const d = document.createElement("div"); d.id = "banVersi"; d.setAttribute("role", "status");
@@ -2258,14 +2257,10 @@ function panelNilai(km, ss, lock){
     ${q ? `<div class="note info small"><b>Nilai ujian Al-Qur'an hanya diisi oleh Muhaffidh</b> (menu Kepesantrenan → Al-Qur'an, baris "Ujian Al-Qur'an"). Di sini hanya ditampilkan, tidak bisa diubah. Santri yang masih kosong berarti muhaffidhnya belum mengisi.</div>` : `<div class="note info small">Ketik nilai lalu tekan <b>Enter</b> untuk turun ke santri berikutnya. Bisa juga <b>menempel satu kolom nilai</b> sekaligus dari Excel/WhatsApp (urutan sama seperti daftar ini)${U && M ? "; tempel dua kolom (Ulum ⇥ Maharah) juga bisa" : ""}. Tersimpan otomatis.</div>`}
     <div class="wrap-x tcards"><table class="grid"><thead><tr><th class="c">No</th><th>Nama santri</th>${U ? `<th class="c">${q ? "Nilai Ujian" : "Ulum"}</th>` : ""}${M ? `<th class="c">Maharah${U ? "" : " (praktik)"}</th>` : ""}<th class="c">Nilai Akhir</th></tr></thead><tbody>${rows}</tbody></table></div>${dis ? "" : barSimpan({ t:"nilai", kid:km.kelas_id, mid:km.mapel_id })}</div>`;
 }
-const NILAI_MIN = 10;   // nilai terkecil yang boleh diisi (kosong = belum diisi)
-function bacaAngka(v){ v = String(v).trim().replace(",", "."); if (v === "") return { ok:true, v:null }; const x = Number(v); return (isNaN(x) || x < 0) ? { ok:false } : x > 99 ? { ok:false, maks:true } : x < NILAI_MIN ? { ok:false, min:true } : { ok:true, v:Math.round(x * 100) / 100 }; }
-let tempelan = null;
+function bacaAngka(v){ v = String(v).trim().replace(",", "."); if (v === "") return { ok:true, v:null }; const x = Number(v); return (isNaN(x) || x < 0) ? { ok:false } : x > 99 ? { ok:false, maks:true } : { ok:true, v:Math.round(x * 100) / 100 }; }
 function ubahNilai(el){
   if (ui.mapel === "quran") return render();   // nilai ujian Al-Qur'an hanya dari muhaffidh
-  const r = bacaAngka(el.value);
-  if (r.maks || r.min) { if (tempelan) tempelan.msg.add(r.min ? `Nilai minimal adalah ${NILAI_MIN}.` : "Nilai maksimal adalah 99."); else alert(r.min ? `Nilai yang diisi minimal ${NILAI_MIN}. Nilai ${el.value.trim()} tidak disimpan.` : "Nilai maksimal adalah 99.");
-    const sebelum = getN(el.dataset.sid, ui.mapel)?.[el.dataset.f]; el.value = sebelum ?? ""; el.classList.remove("bad"); return; }
+  const r = bacaAngka(el.value); if (r.maks) { alert("Nilai maksimal adalah 99."); const sebelum = getN(el.dataset.sid, ui.mapel)?.[el.dataset.f]; el.value = sebelum ?? ""; el.classList.remove("bad"); return; }
   el.classList.toggle("bad", !r.ok); if (!r.ok) return tanda(el, false, "Isi dengan angka");
   const sid = el.dataset.sid, mid = ui.mapel, sem = SEM(), cur = getN(sid, mid) || { semester:sem, santri_id:sid, mapel_id:mid, ulum:null, maharah:null };
   const row = { semester:sem, santri_id:sid, mapel_id:mid, ulum:cur.ulum ?? null, maharah:cur.maharah ?? null, [el.dataset.f]:r.v };
@@ -2288,9 +2283,7 @@ function navNilai(e, el){
 function tempelNilai(e, el){
   const txt = (e.clipboardData || window.clipboardData).getData("text"); if (!/[\n\t]/.test(txt.trim())) return;
   e.preventDefault(); const baris = txt.replace(/\r/g, "").replace(/\n+$/, "").split("\n"), r0 = +el.dataset.r, c0 = +el.dataset.c; let n = 0;
-  tempelan = { msg:new Set() };   // peringatan nilai di luar batas ditampilkan sekali saja
   baris.forEach((b, i) => b.split("\t").forEach((v, j) => { const t = document.querySelector(`input[data-r="${r0 + i}"][data-c="${c0 + j}"]`); if (t) { t.value = v.trim(); ubahNilai(t); n++; } }));
-  const pesan = [...tempelan.msg]; tempelan = null; if (pesan.length) alert(pesan.join("\n") + "\nNilai yang di luar batas tidak disimpan.");
   if (n) { el.blur(); }
 }
 function setMaharah(kid, mid, mode){   // mode: "u" | "um" | "m"
