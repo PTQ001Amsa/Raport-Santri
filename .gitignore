@@ -2,3 +2,7 @@ seed-lokal.js
 
 # data pribadi santri (lokal saja)
 supabase/patch-18-nisn.sql
+
+# berkas rahasia lokal
+.env
+.env.*
