@@ -994,19 +994,51 @@ async function infoPerangkat(){
 function bukaLupaPin(){
   const a = AKUN.find(x => x.id === $("#akun").value), d = $("#dlg");
   d.innerHTML = `<div class="dlg-h"><h3>Lupa PIN?</h3><button class="btn sec sm" onclick="$('#dlg').close()">Tutup</button></div>
-    <div class="dlg-b"><p style="margin:0 0 8px">Kirim permintaan atur ulang PIN untuk akun <b>${esc(a.label)}</b> ke Bagian Pengajaran.</p>
-      <div class="note info small">Setelah permintaan diterima, Bagian Pengajaran akan memberi Anda <b>PIN sementara</b> secara langsung (bukan lewat aplikasi). Saat masuk dengan PIN sementara, Anda wajib membuat PIN baru.</div>
+    <div class="dlg-b"><p style="margin:0 0 8px">Minta atur ulang PIN untuk akun <b>${esc(a.label)}</b> kepada <b>${esc(NAMA_BANTUAN_PIN)}</b>.</p>
+      <div class="note info small">${esc(NAMA_BANTUAN_PIN)} akan memberi Anda <b>PIN sementara</b> lewat WhatsApp (bukan lewat aplikasi). Saat masuk dengan PIN sementara, Anda wajib membuat PIN baru.</div>
       ${a.role === "pembaca" ? `<label class="small" style="display:block;font-weight:600;margin:10px 0 4px" for="lupaNama">Siapa yang meminta? <span style="color:var(--danger)">*wajib</span></label>
-      <select id="lupaNama" style="width:100%"><option value="">— pilih nama Anda —</option>${KYAI.map(k => `<option>${esc(NAMA_KYAI[k])}</option>`).join("")}</select>
+      <select id="lupaNama" style="width:100%" onchange="segarWaLupa('${a.id}')"><option value="">— pilih nama Anda —</option>${KYAI.map(k => `<option>${esc(NAMA_KYAI[k])}</option>`).join("")}</select>
       <label class="small" style="display:block;font-weight:600;margin:10px 0 4px" for="lupaCat">Pesan tambahan (boleh dikosongkan)</label>`
-      : `<label class="small" style="display:block;font-weight:600;margin:10px 0 4px" for="lupaCat">Pesan untuk Bagian Pengajaran (boleh dikosongkan)</label>`}
-      <input id="lupaCat" maxlength="150" style="width:100%" placeholder="mis. nama dan nomor WA yang bisa dihubungi">
+      : `<label class="small" style="display:block;font-weight:600;margin:10px 0 4px" for="lupaOrang">Nama Anda <span style="color:var(--danger)">*wajib</span></label>
+      <input id="lupaOrang" maxlength="60" style="width:100%" placeholder="mis. Ust. Ahmad" oninput="segarWaLupa('${a.id}')" autocomplete="off">
+      <label class="small" style="display:block;font-weight:600;margin:10px 0 4px" for="lupaCat">Pesan tambahan (boleh dikosongkan)</label>`}
+      <input id="lupaCat" maxlength="150" style="width:100%" placeholder="mis. nomor WA yang bisa dihubungi" oninput="segarWaLupa('${a.id}')" autocomplete="off">
+      <div id="lupaWaBox" style="margin-top:12px"></div>
       <div class="small" id="lupaMsg" style="min-height:20px;margin-top:8px"></div></div>
-    <div class="dlg-f"><button class="btn" id="lupaBtn" onclick="kirimLupaPin('${a.id}')">Kirim permintaan</button></div>`;
-  d.showModal();
+    <div class="dlg-f"><button class="btn sec" id="lupaBtn" onclick="kirimLupaPin('${a.id}')">Hanya catat permintaan di aplikasi</button></div>`;
+  d.showModal(); segarWaLupa(a.id); muatWaBantuan(a.id);
 }
-async function kirimLupaPin(id){
-  const a = AKUN.find(x => x.id === id), m = $("#lupaMsg"), b = $("#lupaBtn"), nm = $("#lupaNama")?.value || "";
+/* Kontak bantuan PIN: nomor WhatsApp Ust. Raihan diambil dari server (tabel kontak_guru, kode RI) lewat fungsi kontak_bantuan_pin,
+   sehingga nomornya tidak tertulis di kode aplikasi. */
+const NAMA_BANTUAN_PIN = "Ust. Raihan";
+let waBantuan = null;
+async function muatWaBantuan(id){
+  if (waBantuan || !SERVER_SIAP) return;
+  try { const r = await fetch(SB_URL + "/rest/v1/rpc/kontak_bantuan_pin", { method:"POST", headers:{ apikey:SB_KEY, Authorization:"Bearer " + SB_KEY, "Content-Type":"application/json" }, body:"{}" });
+    if (r.ok) waBantuan = nomorWA(await r.json()) || null; } catch(e){}
+  segarWaLupa(id);
+}
+const orangLupa = () => ($("#lupaNama")?.value || $("#lupaOrang")?.value || "").trim();
+function pesanLupaPin(a){
+  const nm = orangLupa(), cat = ($("#lupaCat")?.value || "").trim();
+  return `Assalamu'alaikum ${NAMA_BANTUAN_PIN}, saya ${nm || "…"} lupa PIN akun "${a.label}" di Raport Digital PTQ. Mohon dibantu PIN sementara. ${cat ? cat + ". " : ""}Terima kasih.`;
+}
+function segarWaLupa(id){
+  const box = $("#lupaWaBox"); if (!box) return;
+  const a = AKUN.find(x => x.id === id); if (!a) return;
+  const teks = pesanLupaPin(a);
+  const kotak = `<div class="small" style="font-weight:600;margin-bottom:4px">Pesan yang akan dikirim</div><div class="note small" style="white-space:pre-wrap;user-select:all">${esc(teks)}</div>`;
+  if (!SERVER_SIAP) { box.innerHTML = kotak + `<div class="small muted">Mode coba: tombol WhatsApp tidak tersedia.</div>`; return; }
+  if (!waBantuan) { box.innerHTML = kotak + `<div class="small muted">Nomor ${esc(NAMA_BANTUAN_PIN)} belum bisa dimuat. Periksa sinyal lalu buka lagi, atau hubungi beliau langsung.</div>`; return; }
+  box.innerHTML = kotak + `<a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/${waBantuan}?text=${encodeURIComponent(teks)}" onclick="return klikWaLupa('${id}')">Kirim lewat WhatsApp ke ${esc(NAMA_BANTUAN_PIN)}</a>`;
+}
+function klikWaLupa(id){
+  if (!orangLupa()) { const m = $("#lupaMsg"); m.style.color = "var(--danger)"; m.textContent = "Isi nama Anda dulu."; return false; }
+  kirimLupaPin(id, true);   // permintaan ikut tercatat di aplikasi agar bisa diproses; tidak menunda pembukaan WhatsApp
+  return true;
+}
+async function kirimLupaPin(id, lewatWA){
+  const a = AKUN.find(x => x.id === id), m = $("#lupaMsg"), b = $("#lupaBtn"), nm = orangLupa();
   if (a.role === "pembaca" && !nm) { m.style.color = "var(--danger)"; m.textContent = "Pilih nama Anda dulu."; return; }
   const cat = ((nm ? "Pemohon: " + nm + (($("#lupaCat").value.trim()) ? " — " : "") : "") + $("#lupaCat").value.trim()).slice(0, 200);
   b.disabled = true; b.textContent = "Mengirim…";
@@ -1017,9 +1049,9 @@ async function kirimLupaPin(id){
     else { const r = await fetch(SB_URL + "/rest/v1/rpc/minta_pin", { method:"POST", headers:{ apikey:SB_KEY, Authorization:"Bearer " + SB_KEY, "Content-Type":"application/json" }, body:JSON.stringify({ p_email:a.email, p_catatan:cat || null, p_perangkat:perangkat }) });
       if (!r.ok) throw new Error(pesanServer(new Error(await r.text()))); hasil = await r.json(); }
     m.style.color = "var(--success)";
-    m.innerHTML = hasil === "sudah" ? "Permintaan untuk akun ini sudah ada dan sedang menunggu. Silakan hubungi Bagian Pengajaran." : "✓ Permintaan terkirim. Silakan hubungi Bagian Pengajaran untuk menerima PIN sementara.";
-    b.textContent = "Terkirim";
-  } catch(e){ m.style.color = "var(--danger)"; m.textContent = "Gagal: " + (e instanceof TypeError ? "tidak ada koneksi internet." : e.message); b.disabled = false; b.textContent = "Kirim permintaan"; }
+    m.innerHTML = hasil === "sudah" ? `Permintaan untuk akun ini sudah ada dan sedang menunggu. ${lewatWA ? "Lanjutkan di WhatsApp." : "Silakan hubungi " + NAMA_BANTUAN_PIN + "."}` : `✓ Permintaan tercatat. ${lewatWA ? "Lanjutkan di WhatsApp." : "Silakan hubungi " + NAMA_BANTUAN_PIN + " untuk menerima PIN sementara."}`;
+    b.textContent = "Tercatat";
+  } catch(e){ m.style.color = "var(--danger)"; m.textContent = "Gagal: " + (e instanceof TypeError ? "tidak ada koneksi internet." : e.message); b.disabled = false; b.textContent = "Hanya catat permintaan di aplikasi"; }
 }
 /* ---------- Layar memuat ---------- */
 function memuat(on, teks){ const el = $("#loader"); if (!el) return; el.classList.toggle("on", !!on); if (teks) $("#loaderT").textContent = teks; }
@@ -1074,7 +1106,7 @@ async function masuk(){
     S = stateDariSeed(); S.nilai = {}; ui.tab = "ringkasan"; ui.kelas = a.kelas || null;
     if (sesi.wajib) mulai(); else { memuat(true, "Memuat data raport…"); mulai(); await tarik(); memuat(false); }
     api("rpc/catat_masuk", { method:"POST", body:"{}" }).catch(() => {});
-  } catch(e){ memuat(false); m.textContent = /banned/i.test(e.message) ? "Akun ini diblokir karena PIN belum diganti sampai Kamis, 17 Desember 2026. Tekan “Lupa PIN?” lalu hubungi Bag. Pengajaran untuk mendapat PIN acak." : e.status === 400 ? "PIN salah." : (e instanceof TypeError ? "Tidak ada koneksi internet." : e.message); }
+  } catch(e){ memuat(false); m.textContent = /banned/i.test(e.message) ? "Akun ini diblokir karena PIN belum diganti sampai Kamis, 17 Desember 2026. Tekan “Lupa PIN?” lalu hubungi Ust. Raihan untuk mendapat PIN acak." : e.status === 400 ? "PIN salah." : (e instanceof TypeError ? "Tidak ada koneksi internet." : e.message); }
   finally { b.disabled = false; b.textContent = "Masuk"; }
 }
 function masukDemo(){
@@ -1937,7 +1969,7 @@ function lihatSebagai(id){
   ui.tab = "ringkasan"; ui.kelas = a.kelas || null; ui.naBag = null; ui.naSantri = null; mulai(); scrollTo(0, 0);
   if (!isDemo()) tarik();   // ambil data terbaru dari server agar sama dengan yang dilihat akun tersebut
 }
-const VERSI_APP = "raport-v56";   // samakan dengan VERSI di sw.js
+const VERSI_APP = "raport-v57";   // samakan dengan VERSI di sw.js
 function bannerVersiBaru(){
   if ($("#banVersi")) return;
   const d = document.createElement("div"); d.id = "banVersi"; d.setAttribute("role", "status");
